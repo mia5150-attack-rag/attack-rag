@@ -1,0 +1,31 @@
+# Single source of truth for a run. Its hash is written to every run manifest.
+seed: 42
+
+paths:
+  raw: data/raw            # downloaded Mordor captures (log JSON + metadata YAML), not committed
+  processed: data/processed
+  labels: data/labels      # ground truth lives here and is read ONLY by attack_rag.eval
+  eval: data/eval          # evaluation query set
+  runs: runs
+  prompts: prompts
+
+embedding:
+  provider: sentence-transformers
+  model: null              # candidates in proposal: all-MiniLM-L6-v2, Qwen3-Embedding-0.6B
+
+vector_store:
+  provider: chroma
+  path: data/processed/chroma
+  collection: mordor_logs
+
+retrieval:
+  top_k: 10
+
+llm:
+  provider: anthropic      # anthropic | local
+  model: null              # set per experiment; keep identical across arms of a controlled comparison
+  temperature: 0.0
+  max_tokens: 1024
+
+prompt:
+  version: v0001           # file name under prompts/, edited never, only added
