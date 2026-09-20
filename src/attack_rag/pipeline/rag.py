@@ -16,5 +16,7 @@ class RagPipeline:
         self.prompt_text, self.top_k, self.seed = prompt_text, top_k, seed
 
     def answer(self, query: str, capture_ids: Sequence[str] | None = None) -> TriageResult:
-        """query -> embed -> retrieve -> build prompt -> llm.generate -> resolve techniques."""
+        """query -> embed -> retrieve -> format_context -> llm.generate -> resolve techniques.
+
+        Return TriageResult with system="rag". Capture ids never appear in the prompt text."""
         raise NotImplementedError

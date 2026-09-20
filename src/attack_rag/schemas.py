@@ -45,6 +45,12 @@ class LogChunk:
             )
 
 
+def validate_chunks(chunks) -> None:
+    """Single call point for the leakage guard. Call before anything is written to the index."""
+    for chunk in chunks:
+        chunk.validate()
+
+
 @dataclass(frozen=True)
 class RetrievedChunk:
     chunk: LogChunk
@@ -56,6 +62,8 @@ class LLMResponse:
     text: str
     model: str
     usage: Mapping[str, int] = field(default_factory=dict)
+    adapter: str | None = None            # LoRA/PEFT path, None for the frozen arm
+    quantization: str | None = None       # must match across arms of a controlled comparison
 
 
 @dataclass(frozen=True)
@@ -66,6 +74,7 @@ class TriageResult:
     evidence_chunk_ids: tuple[str, ...]
     raw_model_output: str
     run_id: str | None = None
+    system: str = ""                       # "keyword", "unguided", "rag", "rag+tuned", ...
 
 
 @dataclass(frozen=True)
@@ -82,4 +91,8 @@ class EvalQuery:
     text: str
     capture_ids: tuple[str, ...]               # retrieval scope for this query
     expected_techniques: frozenset[str]
-    split: Literal["dev", "test"]
+    split: Literal["train", "dev", "test"]     # "train" is used only by the tuning arm, split by capture
+
+    def __post_init__(self) -> None:
+        if self.split not in ("train", "dev", "test"):
+            raise ValueError(f"split must be train, dev, or test, got {self.split!r}")

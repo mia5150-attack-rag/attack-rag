@@ -9,10 +9,14 @@ description = "MIA 5150 project: RAG-based ATT&CK technique attribution over sec
 requires-python = ">=3.10"
 dependencies = ["pyyaml>=6"]
 
+# Windows machine: pip install -e ".[dev,rag]"
+# GPU host (Colab, Kaggle, JupyterHub): pip install -e ".[dev,rag,local]"  (add tune for fine-tuning)
+# torch is preinstalled on Colab and Kaggle, so it is not listed here.
 [project.optional-dependencies]
 rag = ["chromadb", "sentence-transformers"]
-claude = ["anthropic"]
-tune = ["transformers", "peft", "bitsandbytes", "datasets", "accelerate"]
+local = ["transformers", "accelerate", "bitsandbytes"]
+tune = ["peft", "datasets", "trl"]
+reference = ["anthropic"]
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]

@@ -12,3 +12,15 @@ def set_prf(predicted: Iterable[str], expected: Iterable[str]) -> tuple[float, f
     is an open decision recorded in docs/DECISIONS.md.
     """
     raise NotImplementedError
+
+
+def bootstrap_ci(per_query_scores: list[float], resamples: int = 1000, seed: int = 42,
+                 alpha: float = 0.05) -> tuple[float, float]:
+    """Percentile bootstrap confidence interval for the mean of per-query scores.
+
+    Resample queries with replacement. The handbook rubric rewards variation across runs and seeds,
+    and a bootstrap over queries is the cheapest defensible interval. Deterministic given seed.
+    Open decision: whether resampling should be by query or by capture (queries on one capture are
+    not independent). Record in docs/DECISIONS.md.
+    """
+    raise NotImplementedError

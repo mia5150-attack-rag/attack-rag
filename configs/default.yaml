@@ -1,4 +1,5 @@
 # Single source of truth for a run. Its hash is written to every run manifest.
+# Override any value from the command line as dotted keys, for example: retrieval.top_k=5
 seed: 42
 
 paths:
@@ -8,6 +9,13 @@ paths:
   eval: data/eval          # evaluation query set
   runs: runs
   prompts: prompts
+  storage_root: null       # durable location that survives session loss (for example a mounted Drive
+                           # folder on Colab). When set, every path above is resolved beneath it.
+
+data:
+  subsample_fraction: 1.0  # use about 0.01 while building until the pipeline runs end to end
+  max_captures: null       # hard cap on captures processed, null means no cap
+  capture_allowlist: null  # explicit list of capture ids, null means all
 
 embedding:
   provider: sentence-transformers
@@ -22,10 +30,24 @@ retrieval:
   top_k: 10
 
 llm:
-  provider: anthropic      # anthropic | local
-  model: null              # set per experiment; keep identical across arms of a controlled comparison
+  provider: local          # local | anthropic (anthropic is a reference point only, cut first)
+  model: Qwen/Qwen2.5-7B-Instruct   # proposal Section 5. A smaller Qwen can override this while piloting.
+  quantization: 4bit       # must be identical in every arm of a controlled comparison
+  adapter_path: null       # null gives the frozen arm, a LoRA/PEFT path gives the tuned arm
   temperature: 0.0
   max_tokens: 1024
 
+unguided:                  # the no-retrieval arm: query plus a sample of the capture's raw events
+  event_sample_token_budget: null   # set equal to the retrieved-context budget of the RAG arm
+  sample_seed: 42
+
 prompt:
   version: v0001           # file name under prompts/, edited never, only added
+
+evaluation:
+  bootstrap_resamples: 1000
+  seeds: [42]
+  hand_review_sample: 10   # outputs read by hand per system, chosen with a fixed seed
+
+runtime:
+  platform: kaggle         # reference environment for every reported number. Recorded in each manifest.

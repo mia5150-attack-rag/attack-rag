@@ -20,5 +20,8 @@ class VectorStore(Protocol):
 
 
 class ChromaStore:
+    """add() must call attack_rag.schemas.validate_chunks(chunks) before writing anything.
+    Chunking already validates, and this second check guards the index itself (leakage rule)."""
+
     def __init__(self, path: str, collection: str):
         raise NotImplementedError

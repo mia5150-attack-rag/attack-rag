@@ -1,0 +1,6 @@
+# Versions the test suite was run with (Linux sandbox, Python 3.12). Not yet confirmed on Windows.
+# Local machines need only these for GPU-free work (tests, ingestion, keyword baseline, metrics):
+#   pip install -r requirements-dev.lock.txt
+#   pip install -e . --no-deps
+pyyaml==6.0.3
+pytest==9.1.1
