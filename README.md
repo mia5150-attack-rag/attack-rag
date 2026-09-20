@@ -49,11 +49,12 @@ per job and about 20 GPU-hours in total. Runbook: `docs/KAGGLE.md`.
 **Local machines (either of us, any OS)** are for writing code and for GPU-free work: tests, ingestion, chunking, the keyword baseline, metrics.
 ```
 python -m venv .venv
-.venv\Scripts\activate               (Windows; use source .venv/bin/activate on Mac or Linux)
-pip install -r requirements-dev.lock.txt
-pip install -e . --no-deps
-pytest
+.venv\Scripts\python.exe -m pip install -r requirements-dev.lock.txt
+.venv\Scripts\python.exe -m pip install -e . --no-deps
+.venv\Scripts\python.exe -m pytest -q
 ```
+These commands are for Windows PowerShell. On Mac or Linux, replace `.venv\Scripts\python.exe` with `.venv/bin/python`. Activating the environment is optional, and PowerShell may block the activation script, so the commands call the environment's Python directly.
+
 Numbers reported in the paper come only from Kaggle runs whose manifest shows the reference platform, the agreed GPU model,
 and `git_dirty: false`. Packages are pinned after the trial (`scripts/pin_env.py`), and every manifest records package versions and the commit.
 Optional local extras (`pip install -e ".[dev,rag]"`) are unpinned and are not a source of reported results.
