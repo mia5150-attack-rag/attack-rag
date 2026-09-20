@@ -2,10 +2,19 @@
 
 MIA 5150 (Fall 2026, University of Ottawa) course project. A retrieval-augmented pipeline that
 answers natural-language queries over Mordor/OTRF security logs and returns MITRE ATT&CK
-technique-mapped triage summaries, evaluated against Mordor's labels and a baseline.
+technique-mapped triage summaries, evaluated against Mordor's labels and two comparison systems.
 
-Scope, motivation, and timeline live in the project proposal. Task breakdown lives in
-`docs/WORKPLAN.md`. Open and settled design questions live in `docs/DECISIONS.md`.
+Scope and motivation live in the project proposal. Task breakdown and dates live in `docs/WORKPLAN.md`.
+Design questions live in `docs/DECISIONS.md`. AI-tool use is logged in `docs/AI_USE.md`.
+
+## Systems compared
+
+| System | Sees | Notes |
+| --- | --- | --- |
+| Keyword baseline | Query and logs, no model | Runs without a GPU. First to run in the trial. |
+| Unguided (no retrieval) | Query plus a seeded sample of raw events | Same model, prompt, and budget as RAG |
+| RAG | Query plus retrieved chunks | Same model as above |
+| RAG + tuned (conditional) | As RAG, with a LoRA adapter | Same base model and quantization, requires instructor clearance |
 
 ## Layout
 
@@ -13,35 +22,55 @@ Scope, motivation, and timeline live in the project proposal. Task breakdown liv
 configs/            run configuration (hash recorded per run)
 data/               raw, processed, labels, eval (contents not committed)
 docs/               WORKPLAN, DECISIONS, AI_USE
+notebooks/trial/    exploratory two-day trial, outside the package
+requirements-*.lock.txt   pinned versions (dev now, GPU after the trial)
 prompts/            append-only prompt versions
 runs/               per-run manifests and outputs (not committed)
+scripts/            entry points (run_eval, download_captures) and environment tools (setup_gpu_host.sh, pin_env.py)
 src/attack_rag/
   schemas.py        shared data contracts, including the label-leakage guard
-  config.py         config loading and hashing
-  runlog.py         seeding and run manifests
+  config.py         config loading, dotted overrides, path resolution
+  runlog.py         seeding, run manifests, compute accounting
+  envinfo.py        package versions for manifests and lock files
   ingest/           A: parse captures, chunk events
   retrieval/        B: embed, vector store, retrieve
-  llm/              B: model interface, clients, factory (the swap point)
-  pipeline/         B: prompt loading, technique resolution, RAG orchestration
-  baseline/         C: keyword or simple-classifier baseline
-  eval/             C: labels, metrics, evaluation runner
+  llm/              B: model interface, local and reference clients, response cache, factory
+  pipeline/         B: prompt and context formatting, technique resolution, RAG and unguided systems
+  baseline/         C: keyword baseline
+  eval/             C: labels, metrics, controls, evaluation runner
 tests/
 ```
 
-## Setup
+## Environments
 
+**Reference environment for results: Kaggle**, on one agreed accelerator type. The project budget is about 15 GB of GPU memory
+per job and about 20 GPU-hours in total. Runbook: `docs/KAGGLE.md`.
+
+**Local machines (either of us, any OS)** are for writing code and for GPU-free work: tests, ingestion, chunking, the keyword baseline, metrics.
 ```
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"            # add ,rag  ,claude  ,tune  as needed
-cp .env.example .env               # add API key locally, never commit
+python -m venv .venv
+.venv\Scripts\activate               (Windows; use source .venv/bin/activate on Mac or Linux)
+pip install -r requirements-dev.lock.txt
+pip install -e . --no-deps
 pytest
 ```
+Numbers reported in the paper come only from Kaggle runs whose manifest shows the reference platform, the agreed GPU model,
+and `git_dirty: false`. Packages are pinned after the trial (`scripts/pin_env.py`), and every manifest records package versions and the commit.
+Optional local extras (`pip install -e ".[dev,rag]"`) are unpinned and are not a source of reported results.
+
+## Reproduce the main table
+
+To be completed once the systems exist. Target: `python scripts/run_eval.py --config configs/default.yaml --system <name> --split test`,
+with seeds taken from the config, and a manifest in `runs/` for every run. The numbers in the report must match the manifests.
+Mordor is public, so `scripts/download_captures.py` rebuilds `data/raw`.
 
 ## Working agreements
 
 1. `schemas.py` and the `Protocol` classes are contracts. Changing one needs review from both of us.
-2. Work on branches, merge through pull requests, and keep `main` runnable.
-3. Ground-truth labels are read only by `attack_rag.eval`. Nothing label-derived enters the index or a prompt.
-4. Prompts are append-only files under `prompts/`. Each run writes a manifest (config hash, prompt hash, seed, git SHA).
-5. The test split of evaluation queries is frozen before prompt iteration and used once per finished configuration.
-6. Any use of AI tools is logged in `docs/AI_USE.md`.
+2. Work on branches, merge through pull requests, and have the other person review every PR. Each of us must be able to explain all of the code.
+3. Ground-truth labels are read only by `attack_rag.eval`. Nothing label-derived enters the index or a prompt, and prompts never contain capture ids.
+4. Evaluation queries never contain technique names or descriptions.
+5. Prompts are append-only files. Each run writes a manifest (config hash, prompt hash, seed, git SHA, timing, GPU, status). Failed runs stay.
+6. The test split is frozen before prompt iteration and used once per finished configuration. Run the label-shuffle control on every system.
+7. AI tools are allowed for coding, debugging, reading, and writing. Record use in `docs/AI_USE.md`, verify everything, and verify every reference against its source.
+8. Repository stays private. Teams may discuss ideas with other teams but may not share code or results.

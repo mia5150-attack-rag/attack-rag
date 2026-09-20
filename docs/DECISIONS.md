@@ -1,21 +1,32 @@
 # Decision log
 
-Status values: **settled** (in the proposal), **proposed** (raised during scaffolding, needs a team decision), **open**.
-Record the date and the decision once made. Do not delete superseded entries; mark them.
+Status values: **settled** (in the proposal), **adopted** (used in the scaffold, confirm with your teammate),
+**proposed** (needs a team decision), **open**. Record the date and outcome once decided. Do not delete superseded
+entries, mark them.
 
 | ID | Decision | Status | Notes |
 | --- | --- | --- | --- |
-| D0 | Dataset: Mordor/OTRF primary, BOTS alternative | settled | Proposal Section 6 |
-| D0b | Vector store: Chroma. Embeddings local. | settled | Proposal appendix; embedding model still open |
-| D0c | Model-agnostic interface behind one call | settled | Proposal appendix; implemented as `llm/base.py` |
-| D1 | Evaluation unit: set of technique IDs per (query, capture) against that capture's `attack_mappings` | proposed | Mordor labels sit in per-capture metadata, not on events (verified on the OTRF metadata schema; confirm on the actual files during the audit) |
-| D2 | Match at technique level, sub-technique level, or report both | open | Affects scores and comparability with published figures |
-| D3 | Aggregation: micro vs macro across queries | open | Test targets in `tests/test_metrics.py` cover the single-query case only |
-| D4 | Leakage rule: no label-derived field in the index or any prompt, including dataset title, description, tags, and path (folder names contain tactics) | proposed | Enforced for metadata by `LogChunk.validate()`. The proposal's mention of filtering on technique ID applies to evaluation scoring only |
-| D5 | Freeze a dev/test split of evaluation queries before prompt iteration; run test once per frozen configuration | proposed | Split by capture where possible so queries about one capture do not sit in both splits |
-| D6 | Separate who builds the evaluation query set from who iterates on prompts | proposed | See WORKPLAN suggested split |
-| D7 | In the tuning comparison, both arms use the same local base model (frozen vs adapter) | proposed | The proposal pairs Claude with RAG-only and a local model with tuning; that pairing confounds model family with tuning. Report Claude results separately |
-| D8 | Technique resolution: model emits IDs (validate against ATT&CK list) or separate lookup step | open | Proposal open decision |
-| D9 | Chunking policy (event, time window, process tree) | open | Decide after audit |
-| D10 | External comparison: the 82% accuracy and 19% improvement figures come from a survey [2]; check what metric and dataset the underlying studies used before treating them as a comparable target | open | Set-based F1 and "accuracy" are different quantities; the proposal's replication framing depends on this |
-| D11 | Local model and compute environment | open | Only if the tuning arm proceeds |
+| D0 | Dataset: Mordor/OTRF. BOTS dropped (about 16 GB against the roughly 10 GB retrieval guidance). | settled | Proposal Section 5 |
+| D0b | Vector store Chroma, embeddings local, model choice open (Qwen3-Embedding-0.6B or all-MiniLM-L6-v2) | settled | Proposal Section 5 |
+| D0c | One model-independent generation interface | settled | Implemented in `llm/base.py` |
+| D1 | Evaluation unit: set of technique IDs per (query, capture) against that capture's `attack_mappings` | settled | Proposal Sections 7 and 10. Confirm the schema on real files in the trial. |
+| D4 | Leakage rule: nothing label-derived in the index or prompts (technique, tactics, title, description, tags, path) | settled | Proposal Section 10. Enforced by `validate_chunks`. |
+| D7 | Frozen vs tuned comparison uses the same base model, dataset, queries, and retrieval setup | settled | Proposal Sections 2 and 5 |
+| D11a | Base model Qwen2.5-7B-Instruct, run locally | settled | Proposal Section 5 |
+| D11b | Final model size, and whether to pilot on a smaller Qwen | open | Handbook: a smaller model with more conditions beats a bigger model with one. Decide after trial timings. |
+| D12 | No-retrieval arm sees the query plus a seeded, fixed-budget sample of raw events, budget matched to the RAG arm | adopted | Option A. Option B (query only) can be added as a floor. Needed because the claim is RAG vs unguided prompting. |
+| D13 | Scope tiers: must, conditional, cut first (see WORKPLAN) | proposed | Handbook warns against stapled ideas |
+| D14 | Evaluation queries never contain technique names or descriptions | proposed | Otherwise the query leaks the answer, even without logs |
+| D15 | Contamination controls: no capture ids or metadata in prompts, label-shuffle control, hand review of 10 outputs, limitation stated in proposal Section 7 | proposed | Cannot verify what Qwen saw in pretraining |
+| D16 | Variance and ablation: bootstrap intervals over queries or captures, one retrieval ablation run through config overrides | proposed | Handbook rubric for benchmark studies expects both |
+| D17 | Quantization identical across all arms | proposed | A different quantization would confound the tuning comparison |
+| D5 | Freeze splits before prompt iteration. Split by capture. Add a train split only if tuning proceeds. Use test once per frozen configuration. | proposed | |
+| D6 | Whoever builds the evaluation queries does not iterate on prompts | proposed | Proposal Section 9 states the rationale, owners to be confirmed |
+| D2 | Match at technique level, sub-technique level, or report both | open | Proposal Section 7 lists this as open |
+| D3 | Aggregation: micro vs macro. Resample by query or by capture in the bootstrap. | open | Queries on one capture are not independent |
+| D8 | Technique resolution: model emits IDs (validate against ATT&CK list) or separate lookup step | open | |
+| D9 | Chunking policy: event, time window, or process tree | open | Decide after the audit |
+| D10 | External comparison to the 82% and 19% figures | open | Check what metric and dataset the underlying studies used. Set-based F1 and "accuracy" differ. |
+| D18 | Keyword baseline design: term matching against technique names and descriptions, or a simple classifier on dev captures only | open | Must be a fair baseline a reviewer would accept |
+| D19 | Reference environment for all reported results: Kaggle, one accelerator type, one GPU per job. Local machines are for code and GPU-free work. | adopted | Chosen by Michel to avoid maintaining different environments. Confirm with Michael. Reopen if the trial shows install failures or unusable timing. Not chosen: Colab, local GPU (12 GB, and Michael's hardware unknown). |
+| D20 | Environment control: lock file written from the environment after a successful trial run, manifest records packages, commit, GPU and `git_dirty`, results valid only from clean-tree runs on the reference platform | adopted | Nothing is pinned before the trial, because a pin does not show that a set of versions works |

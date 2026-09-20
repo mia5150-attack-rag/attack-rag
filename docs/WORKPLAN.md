@@ -1,63 +1,79 @@
 # Workplan
 
-Status of this document: proposed for discussion between the two team members. Owners are blank until agreed.
-Timeline dates come from the proposal appendix. Nothing here overrides the assignment instructions on Brightspace.
+Status: proposed for discussion between the two team members. Owners stay blank until agreed.
+
+Date sources: the Project Brief and the online Project Handbook, which agree with each other. The syllabus
+calendar lists different dates for some items (for example a proposal date of 6 Oct and presentations on 1 and 8 Dec).
+The Brief and Handbook are the assignment instructions, so they take precedence. Confirm with the instructor if in doubt.
+
+## Scope tiers
+
+| Tier | Contents |
+| --- | --- |
+| Must | Keyword baseline, same-model no-retrieval, same-model RAG, set-valued evaluation against Mordor labels |
+| Conditional | Frozen vs tuned attribution, same base model and quantization. Needs instructor clearance and enough labelled captures per technique |
+| Cut first | Claude reference point (API cost, extra scope). Published-figure comparison stays, with the metric-comparability caveat |
+
+The Handbook warns against several ideas stapled together and rewards depth over breadth.
 
 ## Workstreams
 
 | Stream | Scope | Modules | Owner |
 | --- | --- | --- | --- |
-| A. Data and labels | Dataset audit, log parsing, chunking policy, label loading | `ingest/`, `eval/labels.py` | TBD |
-| B. Retrieval and generation | Embeddings, vector store, LLM clients, prompt, technique resolution, RAG orchestration | `retrieval/`, `llm/`, `pipeline/` | TBD |
-| C. Baseline and evaluation | Evaluation query set, metrics, baseline, evaluation runner, comparison to published figures | `baseline/`, `eval/` | TBD |
-| D. Conditional tuning | Same-base-model frozen vs PEFT arms. Starts only if the instructor clears it and the Week 9 decision goes that way | `llm/local_client.py`, new tuning module | TBD |
-| Shared | Team registration, proposal revision, report, presentation (all members present) | docs | Both |
+| A. Data and labels | Trial, dataset audit, parsing, chunking, label loading, capture download | `ingest/`, `eval/labels.py`, `scripts/download_captures.py` | TBD |
+| B. Retrieval and generation | Embeddings, Chroma, local client, cache, prompt and context, technique resolution, RAG and unguided systems | `retrieval/`, `llm/`, `pipeline/` | TBD |
+| C. Baseline and evaluation | Evaluation query set, keyword baseline, metrics with intervals, controls, runner | `baseline/`, `eval/` | TBD |
+| D. Conditional tuning | Same-base-model frozen vs adapter arms | `llm/local_client.py`, new tuning module | TBD |
+| Shared | Registration, proposal in NeurIPS LaTeX, check-in, report, presentation, contributions appendix, AI-use paragraph | docs | Both |
 
-Suggested default split: one person takes A and C, the other takes B. This keeps the person who builds the
-evaluation query set separate from the person who iterates on prompts, which reduces the risk of tuning to the test.
-Adjust to each person's strengths.
+Suggested split: one person takes A and C, the other takes B, so whoever builds the evaluation queries is not the one
+tuning prompts against them (proposal Section 9). Both review each other's pull requests, since either of you can be asked about any part.
 
-## Interfaces to agree first (about one hour)
+## Dates (Brief and Handbook)
 
-Read `schemas.py` together and settle: the shape of `LogChunk`, `EvalQuery`, and `TriageResult`; the
-`LLMClient` signature; the technique ID format (`T1078.004`). After that, A and B can work in parallel against stubs.
+| When | Item | Notes |
+| --- | --- | --- |
+| Fri 18 Sep (Week 2) | Team registration on Brightspace | Check status now. If closed, email the instructor. |
+| Week 3 to 4 | Two-day trial | Checklist in `notebooks/trial/README.md` |
+| Fri 25 Sep (Week 3) | Shortlist, office hours | Bring the plan and the trial findings |
+| Fri 2 Oct (Week 4) | Proposal, 15% | 2 to 3 pages, NeurIPS LaTeX PDF. Feasibility is 30% of the mark. |
+| Weeks 5 to 7 | Baseline working end to end | Handbook: no baseline number by Week 7 means the project is too big |
+| Fri 30 Oct (Week 8) | Reading week | Good time for related work and drafting the method section |
+| Fri 6 Nov (Week 9) | Progress check-in, no marks | Working number, blockers, changes, original plan or backup |
+| Early to mid Nov | Fine-tuning decision | Needs per-technique coverage from the audit and instructor clearance |
+| Weeks 9 to 11 | Main experiments, then stop | Anything still running in Week 12 will not make the report |
+| Fri 27 Nov or Fri 4 Dec | Presentation, 20% | 10 minutes plus 5 for questions. Everyone speaks. |
+| Fri 4 Dec (Week 13) | Final report, 25% | 6 pages, code link, README, seeds, contributions appendix, AI-use paragraph |
 
-## Sequence
+Late penalty: 5% immediately, then 5% per day, zero after three days. The presentation cannot be rescheduled.
 
-| Week | Date | Work | Gate |
-| --- | --- | --- | --- |
-| 2 | Sep 22 | Register team on Brightspace. Dataset audit (see below). Agree interfaces. | Team registered |
-| 3 | Sep 29 | Audit results written up. Decide evaluation unit and label granularity. Draft proposal revision naming both authors and the division of work. | Audit numbers exist before the proposal is finalized |
-| 4 | Oct 6 | Proposal due. First-pass parser on one capture. | Proposal submitted |
-| 5-6 | Oct 13, 20 | Core pipeline: ingest, embed, index. Draft evaluation queries and freeze the dev/test split. | Index builds reproducibly from config |
-| 7 | Oct 27 | Buffer (reading week). | None |
-| 8 | Nov 3 | Query interface, technique resolution. Assignment 1 due. | End-to-end run on dev queries |
-| 9 | Nov 10 | Decision: RAG-only, or start tuning arm (requires instructor clearance). | Recorded in DECISIONS.md |
-| 10 | Nov 17 | Finish build. Assignment 2 due. | All systems runnable through one eval command |
-| 11 | Nov 24 | Evaluation: RAG, baseline, published-figure comparison, and tuning arms if pursued. | Test split run once per frozen configuration |
-| 12-13 | Dec 1, 8 | Presentation (10 min plus 5 min Q&A, all members). Final report due Dec 8. | Submitted |
+## First tasks
 
-## First task: dataset audit (Week 2)
+1. **Confirm registration** (above).
+2. **Run the two-day trial** in `notebooks/trial/`. It produces the number the proposal needs and, on Kaggle, tests whether the model fits in memory, how long a generation takes, and whether installs work (`docs/KAGGLE.md`). Pin the working package versions afterward.
+3. **Dataset audit**, in a notebook that feeds nothing into the index or prompts:
+   1. How many captures, by platform, and how many have at least one ATT&CK mapping?
+   2. Distribution of techniques and sub-techniques. How many appear in only one capture?
+   3. Labels per capture. How many techniques does a typical capture map to?
+   4. Log volume per capture and dominant event types and fields.
+   5. How much of a capture is the attack versus surrounding activity, and can that be told apart without labels?
+   6. Which captures are compound and which atomic?
+   7. Licence and download size.
+4. **Draft the compute arithmetic** from trial timings: queries x systems x seconds per query, multiplied by three, against about 20 GPU-hours.
 
-Answer these from the actual data, in a notebook that does not feed anything into the index or prompts:
-
-1. How many captures, by platform, and how many carry at least one ATT&CK mapping?
-2. Distribution of techniques and sub-techniques. How many techniques appear in only one capture?
-3. Labels per capture: how many techniques does a typical capture map to?
-4. Log volume per capture (events, size) and which event types and fields dominate.
-5. How much of a capture is the attack itself versus surrounding activity, and can that be told apart without labels?
-6. Which captures are compound (multiple techniques) and which are atomic?
-
-The answers decide chunking, the evaluation unit, whether the tuning arm has enough labelled examples to be
-meaningful, and what the proposal can honestly promise.
-
-## Risks to watch
+## Risks
 
 | Risk | Why it matters | Mitigation |
 | --- | --- | --- |
-| Label leakage into index or prompt | Inflates results; invalidates the benchmark | `LogChunk.validate()`, separate label loader, leakage tests |
-| Labels are per capture, not per event | Evaluation unit must be set-valued per (query, capture) | Decision D1 |
-| Too few captures per technique for a tuning arm | A train/test split by capture may leave thin coverage | Audit item 2 before committing to Week 9 fork |
-| Comparing a tuned local model with a prompted commercial model | Confounds model family with tuning | Decision D7 |
-| API cost from repeated evaluation runs | Budget overrun | Estimate before full runs; cache responses keyed by prompt hash |
-| Two authors, one proposal | Proposal currently names one author | Revise before Oct 6 |
+| Label leakage into index or prompt | Inflates results, invalidates the benchmark | `validate_chunks`, `format_context`, separate label loader, tests |
+| Contamination of the base model | Qwen may have seen public Mordor or ATT&CK material. Cannot be ruled out. | State as a limitation, strip identifiers from prompts, label-shuffle control, read the no-retrieval arm as the model's own contribution |
+| Labels are per capture, not per event | Evaluation is set-valued per (query, capture) | Decision D1 |
+| Too few captures per technique for tuning | A capture-level split may leave thin coverage | Audit item 2 before the fine-tuning decision |
+| GPU-hour overrun | Ceiling is about 20 GPU-hours in total | Timings from the trial, times three, response cache, subsample while building |
+| Lost sessions | Kaggle sessions end and the filesystem is wiped | Resumable eval runs, `paths.storage_root`, copy outputs out before the session ends |
+| Environment drift between two people | Different package versions or GPU models change numbers | Kaggle as the only source of reported results, lock file after the trial, manifest records packages, commit, GPU and `git_dirty` |
+| Kaggle quota | Handbook cites a weekly quota of around 30 hours per account (verify) | Timings from the trial, response cache, subsample while building, split runs across both accounts on the same accelerator type |
+| Kaggle setup friction | Verification, internet access and token handling (verify) | Do the one-time setup this week, before the trial |
+| Scope creep | Handbook names it as a common failure | Scope tiers above, fix scope at the proposal |
+| Uneven contribution | Individual marks can be adjusted, and either of you may be asked about any part | Cross-review, contributions log, commits under each person's own identity |
+| A pipeline that was wrong all along | Results look good and are not | Label-shuffle control, hand-read 10 outputs, run on a subsample first |
