@@ -9,8 +9,8 @@ paths:
   eval: data/eval          # evaluation query set
   runs: runs
   prompts: prompts
-  storage_root: null       # durable location that survives session loss (for example a mounted Drive
-                           # folder on Colab). When set, every path above is resolved beneath it.
+  storage_root: null       # durable location that survives session loss (for example /kaggle/working
+                           # folder on Kaggle). When set, every path above is resolved beneath it.
 
 data:
   subsample_fraction: 1.0  # use about 0.01 while building until the pipeline runs end to end
