@@ -1,0 +1,670 @@
+{
+ "meta": {
+  "generator": "ChatGPT, model GPT-5.6 Sol",
+  "generated": "2026-09-27",
+  "run_by": "Michel",
+  "prompt": "prompts/query_generation/v0001.md",
+  "prompt_sha256": "4b3f6a0e7099b4f61dd9b9aaf384e1ada355880dcc41ab9e098586be34fc9ad4",
+  "capture": "SDWIN-201018195009",
+  "label": [
+   "T1003.001"
+  ],
+  "attack_source": "mitre/cti commit 8543c5b",
+  "decoy_seed": 42,
+  "decoy_exclusions": [
+   "T1003",
+   "T1003.001",
+   "T1059",
+   "T1059.001",
+   "T1070",
+   "T1070.001",
+   "T1218",
+   "T1218.011"
+  ],
+  "status": "Reviewed by Michel 2026-09-27: 23 accepted (13 as generated, 10 with edits), 7 rejected. Trial query set.",
+  "review": "Filters re-run on edited wording: no forbidden terms."
+ },
+ "queries": [
+  {
+   "id": "A1",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "short",
+   "template": "Which of {candidates} occurred on WORKSTATION5?",
+   "candidates": [
+    "T1003.001",
+    "T1008",
+    "T1563.002"
+   ],
+   "decoys": [
+    "T1008",
+    "T1563.002"
+   ],
+   "query": "Which of T1003.001 (LSASS Memory), T1008 (Fallback Channels), T1563.002 (RDP Hijacking) occurred on WORKSTATION5?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Clean verification question; neutral wording; no assumption that candidates occurred.",
+    "original": "Which of {candidates} occurred on WORKSTATION5?"
+   }
+  },
+  {
+   "id": "A2",
+   "use": "Advisory",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "medium",
+   "template": "Which of {candidates} appeared on WORKSTATION5 on 18 October 2020, and in what order?",
+   "candidates": [
+    "T1003.001",
+    "T1561.002",
+    "T1036",
+    "T1048.001"
+   ],
+   "decoys": [
+    "T1048.001",
+    "T1561.002",
+    "T1036"
+   ],
+   "query": "Which of T1003.001 (LSASS Memory), T1561.002 (Disk Structure Wipe), T1036 (Masquerading), T1048.001 (Exfiltration Over Symmetric Encrypted Non-C2 Protocol) appeared on WORKSTATION5 on 18 October 2020, and in what order?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Removed assumption that all candidates occurred; timeline intent kept.",
+    "original": "In what order did {candidates} appear on WORKSTATION5 on 18 October 2020?"
+   }
+  },
+  {
+   "id": "A3",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "Review Sysmon and Security logs from WORKSTATION5 on 18 October 2020 against {candidates}. Which of them occurred, and what should we contain, collect or check first?",
+   "candidates": [
+    "T1027.017",
+    "T1003.001",
+    "T1011.001"
+   ],
+   "decoys": [
+    "T1011.001",
+    "T1027.017"
+   ],
+   "query": "Review Sysmon and Security logs from WORKSTATION5 on 18 October 2020 against T1027.017 (SVG Smuggling), T1003.001 (LSASS Memory), T1011.001 (Exfiltration Over Bluetooth). Which of them occurred, and what should we contain, collect or check first?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "check",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Clarified wording; split into identification then remediation; meaning unchanged.",
+    "original": "Review Sysmon and Security logs from WORKSTATION5 on 18 October 2020 against {candidates}; which observed techniques indicate what we should contain, collect, or check first?"
+   }
+  },
+  {
+   "id": "A4",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "Which techniques from {candidates} are supported by the available host logs?",
+   "candidates": [
+    "T1505.001",
+    "T1059.011",
+    "T1003.001"
+   ],
+   "decoys": [
+    "T1505.001",
+    "T1059.011"
+   ],
+   "query": "Which techniques from T1505.001 (SQL Stored Procedures), T1059.011 (Lua), T1003.001 (LSASS Memory) are supported by the available host logs?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "host"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Neutral verification question; asks for evidence-backed answers; no assumption that candidates occurred.",
+    "original": "Which techniques from {candidates} are supported by the available host logs?"
+   }
+  },
+  {
+   "id": "A6",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "A group targeting our sector has been associated with {candidates}. Based only on the available Sysmon and Security evidence from WORKSTATION5, which techniques occurred and what should we collect or check?",
+   "candidates": [
+    "T1003.001",
+    "T1053.005",
+    "T1564.011",
+    "T1095",
+    "T1070.007"
+   ],
+   "decoys": [
+    "T1095",
+    "T1053.005",
+    "T1070.007",
+    "T1564.011"
+   ],
+   "query": "A group targeting our sector has been associated with T1003.001 (LSASS Memory), T1053.005 (Scheduled Task), T1564.011 (Ignore Process Interrupts), T1095 (Non-Application Layer Protocol), T1070.007 (Clear Network Connection History and Configurations). Based only on the available Sysmon and Security evidence from WORKSTATION5, which techniques occurred and what should we collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "been",
+     "check",
+     "group",
+     "only",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Realistic advisory framing; explicitly asks for evidence-based answers; no assumption that candidates occurred.",
+    "original": "A group targeting our sector has been associated with {candidates}. Based only on the available Sysmon and Security evidence from WORKSTATION5, which techniques occurred and what should we collect or check?"
+   }
+  },
+  {
+   "id": "A7",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "long",
+   "template": "Please compare {candidates} with the evidence recorded on WORKSTATION5 between approximately 07:49 and 07:51 and identify which listed techniques are actually supported by the logs.",
+   "candidates": [
+    "T1134.002",
+    "T1003.001",
+    "T1614"
+   ],
+   "decoys": [
+    "T1134.002",
+    "T1614"
+   ],
+   "query": "Please compare T1134.002 (Create Process with Token), T1003.001 (LSASS Memory), T1614 (System Location Discovery) with the evidence recorded on WORKSTATION5 between approximately 07:49 and 07:51 and identify which listed techniques are actually supported by the logs.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Formal long-form phrasing of the A4 intent; kept as a style variant; no assumption that candidates occurred.",
+    "original": "Please compare {candidates} with the evidence recorded on WORKSTATION5 between approximately 07:49 and 07:51 and identify which listed techniques are actually supported by the logs."
+   }
+  },
+  {
+   "id": "A9",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "short",
+   "template": "Which of {candidates} were observed, and which need follow-up?",
+   "candidates": [
+    "T1574.010",
+    "T1027.010",
+    "T1003.001",
+    "T1499.001",
+    "T1102.003",
+    "T1547.002"
+   ],
+   "decoys": [
+    "T1027.010",
+    "T1499.001",
+    "T1102.003",
+    "T1574.010",
+    "T1547.002"
+   ],
+   "query": "Which of T1574.010 (Services File Permissions Weakness), T1027.010 (Command Obfuscation), T1003.001 (LSASS Memory), T1499.001 (OS Exhaustion Flood), T1102.003 (One-Way Communication), T1547.002 (Authentication Package) were observed, and which need follow-up?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "require"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Removed assumption that all candidates were observed; short remediation variant of A3; largest decoy set.",
+    "original": "Which observed {candidates} require follow-up checks?"
+   }
+  },
+  {
+   "id": "P1",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "short",
+   "template": "What techniques occurred on WORKSTATION5?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques occurred on WORKSTATION5?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Plainest open-attribution question; low scores expected; exposes the label-completeness problem (D24).",
+    "original": "What techniques occurred on WORKSTATION5?"
+   }
+  },
+  {
+   "id": "P2",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "medium",
+   "template": "What sequence of techniques appears between 07:49 and 07:51?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What sequence of techniques appears between 07:49 and 07:51?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Proactive timeline scoped by time only; adds variety; same label-completeness caveat as P1.",
+    "original": "What sequence of techniques appears between 07:49 and 07:51?"
+   }
+  },
+  {
+   "id": "P3",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "As part of our standing review, examine the available Sysmon and Security logs for WORKSTATION5 on 18 October 2020 and identify techniques that warrant collection, containment, or further checking.",
+   "candidates": [],
+   "decoys": [],
+   "query": "As part of our standing review, examine the available Sysmon and Security logs for WORKSTATION5 on 18 October 2020 and identify techniques that warrant collection, containment, or further checking.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "checking",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Explicit standing-review framing; full scope without behaviour; clear remediation intent.",
+    "original": "As part of our standing review, examine the available Sysmon and Security logs for WORKSTATION5 on 18 October 2020 and identify techniques that warrant collection, containment, or further checking."
+   }
+  },
+  {
+   "id": "P4",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "Review WORKSTATION5 for 18 October 2020; which techniques are supported by the host logs?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Review WORKSTATION5 for 18 October 2020; which techniques are supported by the host logs?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "host",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Medium rung of the proactive identification set; asks for evidence-backed answers.",
+    "original": "Review WORKSTATION5 for 18 October 2020; which techniques are supported by the host logs?"
+   }
+  },
+  {
+   "id": "P5",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "short",
+   "template": "On WORKSTATION5, which techniques came first, and which followed?",
+   "candidates": [],
+   "decoys": [],
+   "query": "On WORKSTATION5, which techniques came first, and which followed?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Added minimal scope required for proactive questions; kept as short timeline variant.",
+    "original": "Which techniques came first and next?"
+   }
+  },
+  {
+   "id": "P6",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "medium",
+   "template": "Which techniques are present on WORKSTATION5, and what should we collect or check?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques are present on WORKSTATION5, and what should we collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "check",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Made technique identification explicit so answers are scoreable; medium remediation variant.",
+    "original": "Based on the techniques present on WORKSTATION5, what should we collect or check?"
+   }
+  },
+  {
+   "id": "P7",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "long",
+   "template": "Using only the Sysmon and Windows Security event logs available for WORKSTATION5 during the approximately 07:49 to 07:51 logging window, identify the techniques represented in the evidence.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Using only the Sysmon and Windows Security event logs available for WORKSTATION5 during the approximately 07:49 to 07:51 logging window, identify the techniques represented in the evidence.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [
+     "windows security"
+    ],
+    "event_word_overlap": [
+     "only",
+     "security",
+     "sysmon",
+     "using",
+     "windows",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Long rung of the proactive identification set; full scope; restricts the answer to log evidence.",
+    "original": "Using only the Sysmon and Windows Security event logs available for WORKSTATION5 during the approximately 07:49 to 07:51 logging window, identify the techniques represented in the evidence."
+   }
+  },
+  {
+   "id": "P8",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "long",
+   "template": "Please reconstruct the technique-level sequence visible in the Sysmon and Security logs for WORKSTATION5 on 18 October 2020, stating which techniques appear earlier and which follow later.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Please reconstruct the technique-level sequence visible in the Sysmon and Security logs for WORKSTATION5 on 18 October 2020, stating which techniques appear earlier and which follow later.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Long rung of the proactive timeline set; full scope; same label-completeness caveat as P1.",
+    "original": "Please reconstruct the technique-level sequence visible in the Sysmon and Security logs for WORKSTATION5 on 18 October 2020, stating which techniques appear earlier and which follow later."
+   }
+  },
+  {
+   "id": "P9",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "short",
+   "template": "Which techniques on WORKSTATION5 warrant follow-up?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques on WORKSTATION5 warrant follow-up?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "host"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Named the host for consistency with other proactive questions; short remediation variant.",
+    "original": "Which techniques warrant follow-up on this host?"
+   }
+  },
+  {
+   "id": "I1",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "user",
+   "length": "short",
+   "template": "What techniques are associated with wardog?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques are associated with wardog?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "wardog"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Short user-anchored identification; clean. Flags the identifier-contamination issue (D22).",
+    "original": "What techniques are associated with wardog?"
+   }
+  },
+  {
+   "id": "I2",
+   "use": "Incident",
+   "qtype": "Timeline",
+   "anchor": "process ID",
+   "length": "medium",
+   "template": "What techniques occurred before and after process ID 6100?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques occurred before and after process ID 6100?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "6100",
+     "process"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Process-anchored timeline; middle-difficulty anchor (parent of the attack, not the attacking process).",
+    "original": "What techniques occurred before and after process ID 6100?"
+   }
+  },
+  {
+   "id": "I3",
+   "use": "Incident",
+   "qtype": "Remediation",
+   "anchor": "process ID",
+   "length": "long",
+   "template": "Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "4824",
+     "host",
+     "process"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Well-formed remediation request; easiest anchor (the attacking process), kept once as the easy end of the difficulty range (D25).",
+    "original": "Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response."
+   }
+  },
+  {
+   "id": "I4",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "exact time",
+   "length": "medium",
+   "template": "What techniques are evidenced around 07:50:06?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques are evidenced around 07:50:06?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Time-anchored identification; easy anchor (attack second, chosen by a drafter who had seen the events) (D25).",
+    "original": "What techniques are evidenced around 07:50:06?"
+   }
+  },
+  {
+   "id": "I5",
+   "use": "Incident",
+   "qtype": "Timeline",
+   "anchor": "host",
+   "length": "long",
+   "template": "WORKSTATION5 has been isolated after a suspected compromise. Reconstruct what happened: which techniques came first, what followed, and which best account for the evidence?",
+   "candidates": [],
+   "decoys": [],
+   "query": "WORKSTATION5 has been isolated after a suspected compromise. Reconstruct what happened: which techniques came first, what followed, and which best account for the evidence?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "account",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Added incident framing; host anchor kept as broadest incident starting point; pairs with P8 to test the effect of framing.",
+    "original": "Reconstruct the technique-level sequence around WORKSTATION5, identifying what appears first, what follows, and which techniques best account for the relevant evidence in the surrounding records."
+   }
+  },
+  {
+   "id": "I6",
+   "use": "Incident",
+   "qtype": "Remediation",
+   "anchor": "user",
+   "length": "medium",
+   "template": "Which techniques involve the account wardog, and what should we collect or check?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques involve the account wardog, and what should we collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "check",
+     "wardog"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept with edits",
+    "reason": "Untangled wording: techniques first, then actions; user-anchored remediation.",
+    "original": "Around wardog, which observed techniques indicate what we should collect or check?"
+   }
+  },
+  {
+   "id": "I7",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "process ID",
+   "length": "short",
+   "template": "What techniques surround process ID 6100?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques surround process ID 6100?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "6100",
+     "process"
+    ],
+    "placeholder_ok": true
+   },
+   "review": {
+    "decision": "Accept",
+    "reason": "Short process-anchored identification; same anchor as I2 with a different question type.",
+    "original": "What techniques surround process ID 6100?"
+   }
+  }
+ ]
+}
