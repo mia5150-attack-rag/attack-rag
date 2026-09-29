@@ -11,7 +11,13 @@ def set_prf(predicted: Iterable[str], expected: Iterable[str]) -> tuple[float, f
     predicted; F1 is 0.0 when precision + recall is 0. Aggregation across queries (micro vs macro)
     is an open decision recorded in docs/DECISIONS.md.
     """
-    raise NotImplementedError
+    pred, gold = set(predicted), set(expected)
+    tp = len(pred & gold)
+    precision = tp / len(pred) if pred else 0.0
+    recall = tp / len(gold) if gold else 0.0
+    if precision + recall == 0:
+        return 0.0, 0.0, 0.0
+    return precision, recall, 2 * precision * recall / (precision + recall)
 
 
 def bootstrap_ci(per_query_scores: list[float], resamples: int = 1000, seed: int = 42,

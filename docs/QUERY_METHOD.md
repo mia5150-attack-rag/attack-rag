@@ -66,6 +66,9 @@ Every question must be answerable by naming techniques, because that is what is 
   the label's parent technique. Otherwise a correct answer is scored as wrong.
 - For the full study, near-miss decoys (sibling sub-techniques) are drawn alongside random ones, which are easy to
   rule out.
+- Map revoked technique IDs to their replacements (ATT&CK `revoked-by` relationships) before building exclusions,
+  labels and candidate sets. In the trial, T1070.001 was excluded but the pinned ATT&CK version replaces it with
+  T1685.005, which was therefore still eligible as a decoy (not drawn).
 
 ## 7. Choose incident anchors
 
