@@ -147,160 +147,44 @@ number. Its purpose is to find problems while they are cheap. Our checklist is i
 2. Open it and read events by hand. **In progress.**
 3. Confirm how labels are stored. **Done** at the schema level: one YAML per capture, `attack_mappings` lists technique,
    sub-technique and tactics.
-4. Write about 10 queries for that capture, without technique names. These become the hand-written check set (Section 6).
+4. Write queries for that capture. **Done:** 23 reviewed queries (Section 6).
 5. Run a keyword baseline and print one number.
 6. On Kaggle: load Qwen in 4-bit, time one answer, note peak GPU memory.
 7. Put the number, or what went wrong, in the proposal.
 
 ## 6. How we write the queries
 
-Status: proposed method, 2026-09-27. Michel's decisions, to be confirmed by the team and recorded in `docs/DECISIONS.md`.
+The queries are the questions every system answers, so they decide what the project measures. A query that hints at
+the answer makes the test too easy; one no analyst would ask makes it unrealistic. The full method, with its sources
+and how the trial applied it, is in `docs/QUERY_METHOD.md`. It is Michel's proposal, pending team agreement.
 
-The queries are the questions every system answers, so they decide what the project actually measures. Write them
-badly and the test is either too easy (the question gives away the answer) or not realistic (no analyst would ask it).
-This section explains how we write them and why.
+**Use cases.** We write queries for three situations an analyst faces. An **advisory** names a threat actor's
+techniques. A **proactive review** looks at a host with no specific suspicion. An **incident** starts from something
+already flagged, such as an account, a process or an alert time.
 
-### Start from the use cases
+**Tasks.** Each use case tests something different, so each is scored and reported separately. Advisory queries are
+**verification**: the query lists candidate techniques, the real ones plus decoys that did not happen, and the system
+says which are present. Proactive queries are **open attribution**: they give only scope (host, time, log sources),
+which makes them the purest and hardest test of retrieval. Incident queries are **chain attribution**: they give one
+anchor, an identifier such as a user or process ID and never a behaviour, and the system reconstructs what happened
+around it.
 
-The proposal names three situations where an analyst needs technique-level answers from logs. Threat-hunting
-practice already has names for them, and each one tells us how much the analyst knows before asking.
+**Template.** Every query fills the same four slots, adapted from the ABLE structure used in threat hunting (Actor,
+Behaviour, Location, Evidence); the use case decides which slots are filled. Each query also takes one of three
+question types: identification, timeline or remediation. Every question must be answerable by naming ATT&CK
+techniques, since that is what we score.
 
-| Use case | What triggers it | What the analyst already knows | Threat-hunting equivalent |
-| --- | --- | --- | --- |
-| **Advisory** | A threat advisory names an actor and the techniques it uses | The candidate techniques. Real advisories list them by ATT&CK ID. | Hypothesis-driven or intelligence-led hunt |
-| **Proactive review** | A routine, standing review of a host or time period | Almost nothing | Baseline hunt |
-| **Incident** | Something already went wrong: an alert, a suspicious host, a known account | A starting point (a host, user, time or process) but not what happened | Incident-triggered hunt |
+**An LLM with constraints.** An LLM drafts the queries from the templates, so we can write enough of them. It sees
+only the template: never the labels, the metadata or the raw logs, because questions written from the logs tend to
+borrow their words. It comes from a different model family than Qwen, its prompt is versioned in
+`prompts/query_generation/`, and the query set is frozen before anyone tunes the systems. Decoys are drawn by code,
+after a person has read the capture and excluded techniques that happened but are not labelled.
 
-The three sit on a scale of specificity. Advisory queries are the most specific, proactive queries the most general,
-and incident queries sit in between.
-
-### Each use case is a different task
-
-This is the key point of the method. The three use cases do not all test the same thing, so they cannot all be
-scored the same way.
-
-**Advisory: verification.** The analyst already has a list of techniques and wants to know which ones happened. If
-the query says "look for T1003.001" and the system answers "T1003.001", that is a confirmation, and scoring it as
-attribution would inflate the result. So advisory queries are scored as verification:
-
-- The query names a **candidate set**: the techniques really present in the capture, plus **decoys** that are not.
-- The system must say which candidates are present.
-- Precision catches a system that confirms everything. Recall catches one that misses real techniques.
-- The candidate set is built by code from the labels plus randomly drawn decoys, never by the LLM.
-
-**Proactive review: open attribution.** The query gives only scope ("this host, this period, these logs"). No
-behaviour, no technique. This is the purest test of the main claim, and the hardest for retrieval, because the
-query gives the retriever almost nothing to match against.
-
-**Incident: chain attribution.** The query gives an **anchor**, a known starting point, and asks what happened around
-it. The system has to follow a chain of events, like the six events we traced in the trial capture. Anchors follow a
-rule:
-
-- Allowed: identifiers such as a host name, a user, a time window, a process ID.
-- Not allowed: anything that describes behaviour. The command line `rundll32 ... comsvcs.dll MiniDump` is the answer,
-  so it cannot be the anchor.
-
-Results are always **reported separately for each use case**, never pooled. Pooling would mix an easy task with a
-hard one and hide what retrieval actually does.
-
-### Build each query from a template
-
-Each query is built from a template with four slots, taken from the ABLE structure used in threat hunting
-(Actor, Behaviour, Location, Evidence). Which slots are filled depends on the use case.
-
-| Slot | Advisory | Proactive | Incident |
-| --- | --- | --- | --- |
-| Actor | Yes (from the advisory framing) | No | No |
-| Behaviour | The candidate set, built by code | No | No |
-| Location | Host or environment | Host or time period | Host, plus the anchor |
-| Evidence | Log sources available (for example Sysmon, Windows Security) | Same | Same |
-
-Each template also takes a question type from Cadet et al. [3]:
-
-- **Identification:** what happened, which host, process, account or file.
-- **Timeline:** what came first, what came next.
-- **Remediation:** what to contain, collect or check.
-
-Every question type still has to be answerable by naming techniques, because that is what we score.
-
-### Let an LLM fill the templates, under constraints
-
-Writing hundreds of queries by hand is not feasible, so an LLM fills the templates. Its freedom is limited on purpose.
-
-1. **It sees only what the template allows**: the use case, the filled slots, the question type. It never sees the
-   labels or the capture's metadata. It also does not see the raw events, because questions written while looking at
-   a text tend to reuse its words, which would favour the keyword baseline.
-2. **It comes from a different model family than Qwen.** Some studies find that a system scores better on questions
-   written by its own model. The evidence is mixed, but avoiding the overlap costs nothing.
-3. **Its prompt is versioned** like every other prompt in the project, and the query set is frozen before anyone
-   works on the systems' prompts (D5, D6).
-
-### Check every query before it is used
-
-Generated queries are drafts. They pass two checks.
-
-**Automatic filters**, run first:
-
-- A forbidden-term list: technique IDs and names, sub-technique names, words from the capture metadata, and
-  distinctive phrases from ATT&CK technique descriptions. Advisory candidate sets are exempt, since they name
-  techniques by design.
-- A word-overlap check against the capture's events, to catch queries that copy the logs.
-
-**Human review**, second:
-
-- Each query is accepted, edited or rejected, with the reason logged.
-- Expect to reject many. In a large information-retrieval study, only about a third of generated queries survived
-  expert review.
-- A second team member reviews a sample, so no single person's judgement shapes the whole set.
-
-### Keep a hand-written set as a check
-
-The 10 queries written by hand in the trial are kept as a small human-written set. We run every system on both sets
-and compare the rankings. If RAG beats no-retrieval on the generated queries but not on the human ones, the generated
-queries are the problem.
-
-### Vary the wording
-
-Real analysts write short, direct questions. LLMs tend to write longer, more formal ones. So each query intent gets
-several phrasings of different length and style, and results are checked for stability across them.
-
-### What this method can and cannot show
-
-- **Generated queries make tests easier.** Studies of generated test sets find that every system scores higher on
-  them than on real queries. Our absolute scores may be optimistic, and we will say so.
-- **They preserve comparisons.** The same studies find that the ranking of systems mostly holds. Our claim is a
-  comparison (RAG against no-retrieval against baseline), which is the use these test sets support best.
-- **The method must be described in the report.** The Brief requires any LLM used as part of the method, including
-  to write evaluation queries, to be described in the Method section.
-
-### What we use for the trial
-
-The trial uses hand-written queries only (`notebooks/trial/queries.md`), because the generation pipeline is Weeks 5
-to 7 work. The proposal describes this method; the trial proves the pipeline runs.
-
-### Where this comes from
-
-| Idea | Source | How strong |
-| --- | --- | --- |
-| Generated queries can replace human ones for comparing systems, and make tests easier | Rahmani et al., SIGIR 2024; bias study, CIKM 2025 | Moderate to strong, but from web search, not logs |
-| A system may do better on questions written by its own model | Bias study, CIKM 2025 (yes); Rahmani et al. (no) | Weak, the evidence conflicts |
-| Many generated queries fail review | Rahmani et al.; CyberSOCEval [7] | Moderate |
-| Questions shaped by the text favour keyword methods | BEIR, NeurIPS 2021, applied to query wording by us | Moderate, partly our inference |
-| Human queries are shorter and more direct | Bias study, CIKM 2025 | Moderate, one study |
-| Hunt types and the ABLE template | PEAK (Splunk); TaHiTI (Dutch financial sector) | Practitioner frameworks, not studies |
-| Advisories name techniques by ATT&CK ID | CISA advisory AA25-266A | Strong |
-| Map only from explicit evidence; compare mappings with peers | CISA, Best Practices for MITRE ATT&CK Mapping | Guidance |
-| Question types: identification, timeline, remediation | Cadet et al. [3] | Direct precedent |
-| Verification scoring with decoys for advisory queries | Our design | Needs team agreement |
-
-Links: [Rahmani et al.](https://arxiv.org/abs/2405.07767) ·
-[Bias study](https://arxiv.org/html/2506.10301v1) · [BEIR](https://arxiv.org/abs/2104.08663) ·
-[PEAK](https://www.splunk.com/en_us/blog/security/peak-threat-hunting-framework.html) ·
-[PEAK hypotheses and ABLE](https://www.splunk.com/en_us/blog/security/peak-hypothesis-driven-threat-hunting.html) ·
-[TaHiTI](https://www.betaalvereniging.nl/wp-content/uploads/2026/03/TaHiTI-Threat-Hunting-Methodology-whitepaper.pdf) ·
-[CISA AA25-266A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-266a) ·
-[CISA ATT&CK mapping guide](https://www.cisa.gov/sites/default/files/publications/Best%20Practices%20for%20MITRE%20ATTCK%20Mapping.pdf) ·
-[CyberSOCEval](https://arxiv.org/abs/2509.20166) · [Cadet et al.](https://arxiv.org/abs/2603.18196)
+**Filters and human review.** Code rejects queries that contain technique names, words from the capture metadata, or
+phrasing shared with the ATT&CK description of the answer. A person then reviews every query: does it hint at the
+answer, assume something happened, fit its use case, allow scoring by technique, and read like an analyst's question?
+Each is accepted, edited or rejected with a logged reason, and near-duplicates are dropped. In the trial, ChatGPT
+drafted 30 queries and the review kept 23 (`notebooks/trial/queries.md`).
 
 ## 7. Why this dataset
 
