@@ -102,6 +102,46 @@ What the number can and cannot show:
   T1685.005, so the trial set is unaffected; the method needs a revoked-ID mapping (`docs/QUERY_METHOD.md`
   Section 6).
 
-## Step 6: Kaggle timing
+## Step 6: Kaggle timing (done 2026-09-28)
 
-Not started. CPU session only so far (clone, install, tests passed; 32 passed, 5 expected-fail).
+Kaggle notebook `attack-rag-trial`, accelerator GPU T4 x2, one GPU used (`CUDA_VISIBLE_DEVICES=0`; PyTorch saw 1
+device). Clone at commit `fa3e6fa`, clean tree. Script: `step6_qwen_timing.py`.
+
+**Install.** `scripts/setup_gpu_host.sh`, unpinned: 36 s, tests 36 passed and 1 expected-fail. Key versions:
+transformers 5.0.0, bitsandbytes 0.50.2, accelerate 1.13.0, torch 2.10.0+cu128 (Kaggle image), Python 3.12.13.
+pip reported conflicts with packages preinstalled in the Kaggle image: chromadb pulled opentelemetry 1.45, while
+`google-adk` 1.29.0 and `opentelemetry-exporter-gcp-logging` want below 1.39, and `google-adk` wants
+`google-cloud-bigquery-storage`. None is used by this project; chromadb uses opentelemetry, so check this first if
+Chroma misbehaves. Lock file written from this environment: `requirements-gpu.lock.txt` (key packages only;
+transitive dependencies such as opentelemetry are not pinned).
+
+**Timing.** Qwen/Qwen2.5-7B-Instruct, 4-bit NF4, double quantization, float16 compute. Prompt: system instruction,
+the first events of the capture in file order up to 3,000 tokens, and query P1. Greedy decoding, up to 256 new
+tokens, one warm-up then 3 timed runs.
+
+| Measure | Run 1 (weights downloaded) | Run 2 (weights cached) |
+| --- | --- | --- |
+| Load time | 420.7 s (includes download of about 15 GB, no HF token) | 14.1 s |
+| Memory after load | 5.18 GiB | 5.18 GiB |
+| Prompt | 2,106 tokens, 5 events | same |
+| Generation, 3 timed runs | 86 new tokens in 8.30, 8.44, 8.55 s (10.1 to 10.4 tokens/s) | 86 new tokens in 8.1, 8.2, 8.3 s (10.3 to 10.6 tokens/s) |
+| Peak GPU memory | 6.54 GiB allocated, 7.39 GiB reserved (of 15 GiB) | 6.54 GiB allocated, 6.73 GiB reserved |
+
+Run 1 record: `step6_qwen7b_4bit_run1.json`. Run 2 wrote to the same file name on Kaggle, which was not downloaded;
+its numbers above are transcribed from the notebook output. Answers were identical in both runs (greedy decoding).
+
+For Section 8: about 8.5 s per call at 2,106 prompt tokens and 86 output tokens; about 14 s to load per session once
+weights are cached. The script does not separate prompt processing from generation, so time for longer outputs
+is an extrapolation (about 0.1 s per extra output token at the measured rate).
+
+**Findings.**
+
+- Raw event JSON costs about 400 tokens per event, so only 5 of 184 events fit in 3,000 tokens. At that rate the
+  whole capture is roughly 115,000 tokens (estimate from file size), beyond the model's context. A no-retrieval arm
+  with a budget matched to RAG (D12) sees about 3% of a capture. Event formatting (D9) sets how many events fit.
+- The answer was wrong: T1005 and T1021 for label T1003.001 (set F1 0 for this query). The evidence it cited was in
+  its input: the first 5 events are Security 4689, 4658 and 4663 records in which rundll32 (user wardog) holds a
+  handle to lsass. The mapping from evidence to technique failed, not the reading.
+- Attack evidence is wider than the six events traced in step 2: these Security events mention rundll32 and lsass
+  but not comsvcs, so the step 2 search missed them.
+- Not done: the optional smaller Qwen in 16-bit.

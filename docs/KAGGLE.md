@@ -15,7 +15,8 @@ Plan for about 15 GB of GPU memory per job.
    the two GPUs per job. The manifest records the GPU name, and results from different GPU models must not sit in
    one comparison.
 4. On GitHub, create a fine-grained personal access token limited to this one repository, read-only, with an expiry date.
-5. In the notebook's Add-ons > Secrets (verify), store it under the name GITHUB_TOKEN. Never paste a token into a cell.
+5. In the notebook editor's top menu, Add-ons > Secrets, store it under the name GITHUB_TOKEN. Never paste a token into a cell.
+   Optionally add a Hugging Face read token as HF_TOKEN: without it, the first 7B download took about 7 minutes.
 
 ## First cell of every session
 Kaggle's filesystem is wiped when a session ends, so each session starts by cloning the repository at a known commit.
