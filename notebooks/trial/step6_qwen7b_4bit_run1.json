@@ -1,0 +1,53 @@
+{
+  "step": "trial step 6",
+  "utc": "2026-09-29T01:12:15+00:00",
+  "commit": "fa3e6fa",
+  "git_dirty": false,
+  "gpu": "Tesla T4",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "quant": "4bit",
+  "bnb_config": "nf4, double quant, float16 compute",
+  "context_token_budget": 3000,
+  "events_in_prompt": 5,
+  "query_id": "P1",
+  "max_new_tokens": 256,
+  "load_seconds": 420.7,
+  "runs": [
+    {
+      "prompt_tokens": 2106,
+      "new_tokens": 86,
+      "seconds": 8.3,
+      "new_tokens_per_second": 10.37
+    },
+    {
+      "prompt_tokens": 2106,
+      "new_tokens": 86,
+      "seconds": 8.44,
+      "new_tokens_per_second": 10.19
+    },
+    {
+      "prompt_tokens": 2106,
+      "new_tokens": 86,
+      "seconds": 8.55,
+      "new_tokens_per_second": 10.06
+    }
+  ],
+  "peak_allocated_gib": 6.54,
+  "peak_reserved_gib": 7.39,
+  "packages": {
+    "pyyaml": "6.0.3",
+    "chromadb": "1.5.9",
+    "sentence-transformers": "5.4.1",
+    "transformers": "5.0.0",
+    "accelerate": "1.13.0",
+    "bitsandbytes": "0.50.2",
+    "peft": "0.19.1",
+    "datasets": "5.0.0",
+    "trl": "1.14.0",
+    "anthropic": null,
+    "pytest": "8.4.2",
+    "ruff": "0.15.11",
+    "torch": "2.10.0+cu128"
+  },
+  "answer": "T1005 - The event shows that a user named \"wardog\" accessed the lsass.exe process, which is indicative of lateral movement or privilege escalation activities.\nT1021 - The use of rundll32.exe to interact with system processes like lsass.exe can be a sign of this technique, as it involves the execution of native code or the use of less common APIs for malicious purposes."
+}

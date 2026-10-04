@@ -14,35 +14,36 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
-### Where we are (2026-09-27, end of Week 3)
+### Where we are (2026-09-28 evening, Week 4)
 
 | Workplan item | Due | Status |
 | --- | --- | --- |
-| Team registration on Brightspace | Fri 18 Sep | Not confirmed. Past due. Must include all three members. |
+| Team registration on Brightspace | Fri 18 Sep | Done. All three members registered. |
 | Shortlist, office hours | Fri 25 Sep | Not recorded (update) |
-| Two-day trial | Weeks 3 to 4 | Not started. Critical path for the proposal. Checklist: `notebooks/trial/README.md` |
-| Proposal (15%) | **Fri 2 Oct** | Draft exists outside the repo. Missing trial number, compute arithmetic, final author list. |
+| Two-day trial | Weeks 3 to 4 | Steps 1 to 6 done (capture, events, labels, 23 queries, keyword baseline, Qwen 7B 4-bit timing on one T4). Step 7 next: numbers into the proposal. Findings: `notebooks/trial/NOTES.md` |
+| Proposal (15%) | **Fri 2 Oct** | Draft exists outside the repo. Missing: trial numbers (available in NOTES.md steps 5 and 6), compute arithmetic, Xin on author list, no-retrieval arm in Section 5, query method in Section 7, verified source for the 82%/19% figures (D10). |
 | Workstream owners (WORKPLAN A to D) | Before build starts | Not assigned. WORKPLAN still written for two people. |
 
-Repository: scaffold complete at `d2da637`, nothing in `src/` implemented, tests 32 passed and 5 expected-fail.
-Kaggle: only GPU accelerator offered is T4 x2 (see D19). Clone, install and tests passed on a CPU session. No GPU session yet.
+Repository: scaffold complete at `d2da637`. On `trial/two-day-trial`: `set_prf` implemented (tests 36 passed, 1 expected-fail),
+other `src/` modules not implemented. Kaggle: T4 x2 is the only GPU accelerator (D19). GPU session tested 2026-09-28: Qwen 7B
+in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environment.
 
 ### Next steps
 
 | # | Item | Owner |
 | --- | --- | --- |
-| 1 | Check Brightspace registration and confirm all three names are on it. If closed, email the instructor. | Michel |
+| 1 | ~~Check Brightspace registration~~ Done 2026-09-27: all three registered | Michel |
 | 2 | Accept the GitHub org invite (Owner), set up own Kaggle account and token, send OS and tool info | Michael |
 | 3 | Set up own Kaggle account and read-only token, clone and run the tests locally, send OS and tool info | Xin |
-| 4 | Run the two-day trial: one capture, label schema, about 10 queries, keyword baseline number, Qwen 4-bit timing and peak memory on one T4 | Michel (others join as onboarded) |
+| 4 | ~~Finish the trial: keyword baseline number (step 5), Qwen 4-bit timing and peak memory on one T4 (step 6)~~ Done 2026-09-28 | Michel |
 | 5 | Agree workstreams for three people. D6 constraint: whoever builds evaluation queries does not tune prompts. | All |
-| 6 | Review and confirm the adopted decisions (D12, D19, D20, D21) | Michael, Xin |
-| 7 | Proposal: trial number (Section 6), compute arithmetic (Section 8), claim sentence, contamination limitation (Section 7), author list of three, NeurIPS LaTeX PDF of 2 to 3 pages | All |
-| 8 | After the trial: trial notebook by branch and PR, write `requirements-gpu.lock.txt` with `scripts/pin_env.py` | Michel |
+| 6 | Review and confirm the adopted decisions (D12, D19, D20, D21); read the open ones raised in the trial (D22 to D25) | Michael, Xin |
+| 7 | Proposal: trial numbers from `notebooks/trial/NOTES.md` steps 5 and 6 (Section 6), compute arithmetic (Section 8), claim sentence, contamination limitation (Section 7), author list of three, NeurIPS LaTeX PDF of 2 to 3 pages | All |
+| 8 | After the trial: open the PR for `trial/two-day-trial` (lock file written 2026-09-28) | Michel |
 
 ### Member status
 
-- **Michel:** Scaffold, docs and Kaggle CPU path done. Next: registration check, then the trial.
+- **Michel:** Trial steps 1 to 6 done. Next: proposal edits (due Fri 2 Oct), open the trial PR.
 - **Michael:** Invited to the org as Owner, not yet accepted. No pre-flight info yet. No workstream.
 - **Xin:** Joined 2026-09-27. Owner in the GitHub org. Kaggle setup and workstream not started.
 
@@ -50,20 +51,40 @@ Kaggle: only GPU accelerator offered is T4 x2 (see D19). Clone, install and test
 
 ## Michel's working log
 
-### Where we stopped (2026-09-27)
+### Where we stopped (2026-09-28, evening)
 
-- Created this file and D21. Added the Kaggle accelerator finding to D19.
-- Editor: VS Code, with `C:\dev\attack-rag` in its own window (separate from other projects) and this repo's `.venv` as the interpreter.
-- Working tree read through a local link. The AI assistant's GitHub App is not yet installed on the org, so it cannot
-  open the repository directly.
+- Trial step 5 done: `notebooks/trial/step5_keyword_baseline.py`, TF-IDF match of the whole capture against ATT&CK
+  (mitre/cti 8543c5b), top 3. F1 0.50 in each use case, the ceiling for k = 3 with one label; sensitivity rows range
+  0 to 1.0. D18 provisional. `set_prf` implemented. Revoked-ID mapping added to the decoy method.
+- Trial step 6 done on Kaggle (notebook `attack-rag-trial`, commit `fa3e6fa`): Qwen2.5-7B 4-bit on one T4, about
+  8.5 s per call at 2,106 prompt and 86 output tokens, peak 6.5 GiB, load 14 s cached. Lock file committed.
+  Findings recorded in NOTES.md and noted on D11b, D12, D17 and D19; the one bearing most on the proposal is that
+  raw events cost about 400 tokens each, so a matched budget shows the no-retrieval arm about 3% of a capture.
+- Commits `c22254f`, `fa3e6fa`, `4d084af` on `trial/two-day-trial`, pushed. PR not yet opened.
+- Kaggle notebook reduced to five cells: A clone at a commit (token masked in all output), B install with a saved log,
+  C timing run, D results, E lock file. Kaggle group created; its name reads MIA5310A (check against MIA 5150).
+- Git runs on Michel's Windows machine. Seen from the assistant's side of the folder link, files show permission and
+  line-ending differences that are not real, so the assistant only reads git state and Michel runs git.
+
+### Where we stopped (2026-09-27, evening)
+
+- Trial steps 1 to 4 done on branch `trial/two-day-trial`: capture downloaded and verified, six attack events traced,
+  label schema confirmed, 23 reviewed queries. Recorded in `notebooks/trial/NOTES.md` and `notebooks/trial/queries.*`.
+- Query method written (primer Section 6; the Word copy on OneDrive is the working version). Queries generated with
+  ChatGPT from `prompts/query_generation/v0001.md`, then reviewed one by one.
+- Open decisions D22 to D25 recorded. Proposal changes listed in the team table above.
+- Editor: VS Code, with `C:\dev\attack-rag` in its own window and this repo's `.venv` as the interpreter.
 
 ### Open for Michel
 
 | # | Item |
 | --- | --- |
-| 1 | Install the Claude GitHub App (publisher Anthropic) on the org, limited to `attack-rag` |
-| 2 | Update WORKPLAN, README and working agreements from two people to three, by PR for team review |
-| 3 | Fix `docs/KAGGLE.md`: accelerator wording (T4 x2 only), OWNER/REPO placeholders to the org URL. Good first review for Michael or Xin. |
-| 4 | Add `docs/AI_USE.md` rows for the Kaggle setup work and this session |
-| 5 | Prepare the trial notebook, one step at a time |
-| 6 | Parked: `.gitattributes`, pin pytest helper packages, GitHub Actions, PR template with an AI-use line |
+| 1 | Open a PR for `trial/two-day-trial` for team review (branch pushed at `4d084af`) |
+| 2 | Proposal edits (team table, row "Proposal"): trial numbers, and Section 8 arithmetic from about 8.5 s per call and 14 s load per session |
+| 3 | Decide which primer is the master: `docs/PRIMER.md` (committed, older) or the Word copy on OneDrive (current) |
+| 4 | Install the Claude GitHub App on the org, limited to `attack-rag` |
+| 5 | Update WORKPLAN, README and working agreements from two people to three |
+| 6 | `docs/KAGGLE.md`: replace the `%%bash` clone cell with the notebook's Cells A to E (masks the token in all output). Accelerator wording and repo URL fixed 2026-09-28. |
+| 7 | Optional: time a smaller Qwen in 16-bit (`--model Qwen/Qwen2.5-3B-Instruct --quant none`) for D11b |
+| 8 | Kaggle group name: MIA5310A or MIA 5150, and its URL |
+| 9 | Parked: `.gitattributes` (Windows line-ending warnings now appear on every `git add`), pin pytest helper packages, GitHub Actions, PR template with an AI-use line |

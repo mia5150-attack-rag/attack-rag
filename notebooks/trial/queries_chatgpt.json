@@ -1,0 +1,704 @@
+{
+ "meta": {
+  "generator": "ChatGPT, model GPT-5.6 Sol",
+  "generated": "2026-09-27",
+  "run_by": "Michel",
+  "prompt": "prompts/query_generation/v0001.md",
+  "prompt_sha256": "4b3f6a0e7099b4f61dd9b9aaf384e1ada355880dcc41ab9e098586be34fc9ad4",
+  "capture": "SDWIN-201018195009",
+  "label": [
+   "T1003.001"
+  ],
+  "attack_source": "mitre/cti commit 8543c5b",
+  "decoy_seed": 42,
+  "decoy_exclusions": [
+   "T1003",
+   "T1003.001",
+   "T1059",
+   "T1059.001",
+   "T1070",
+   "T1070.001",
+   "T1218",
+   "T1218.011"
+  ],
+  "status": "raw generator output with candidate sets filled; pending Michel's review"
+ },
+ "queries": [
+  {
+   "id": "A1",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "short",
+   "template": "Which of {candidates} occurred on WORKSTATION5?",
+   "candidates": [
+    "T1003.001",
+    "T1008",
+    "T1563.002"
+   ],
+   "decoys": [
+    "T1008",
+    "T1563.002"
+   ],
+   "query": "Which of T1003.001 (LSASS Memory), T1008 (Fallback Channels), T1563.002 (RDP Hijacking) occurred on WORKSTATION5?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A2",
+   "use": "Advisory",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "medium",
+   "template": "In what order did {candidates} appear on WORKSTATION5 on 18 October 2020?",
+   "candidates": [
+    "T1003.001",
+    "T1561.002",
+    "T1036",
+    "T1048.001"
+   ],
+   "decoys": [
+    "T1048.001",
+    "T1561.002",
+    "T1036"
+   ],
+   "query": "In what order did T1003.001 (LSASS Memory), T1561.002 (Disk Structure Wipe), T1036 (Masquerading), T1048.001 (Exfiltration Over Symmetric Encrypted Non-C2 Protocol) appear on WORKSTATION5 on 18 October 2020?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A3",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "Review Sysmon and Security logs from WORKSTATION5 on 18 October 2020 against {candidates}; which observed techniques indicate what we should contain, collect, or check first?",
+   "candidates": [
+    "T1027.017",
+    "T1003.001",
+    "T1011.001"
+   ],
+   "decoys": [
+    "T1011.001",
+    "T1027.017"
+   ],
+   "query": "Review Sysmon and Security logs from WORKSTATION5 on 18 October 2020 against T1027.017 (SVG Smuggling), T1003.001 (LSASS Memory), T1011.001 (Exfiltration Over Bluetooth); which observed techniques indicate what we should contain, collect, or check first?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "check",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A4",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "Which techniques from {candidates} are supported by the available host logs?",
+   "candidates": [
+    "T1505.001",
+    "T1059.011",
+    "T1003.001"
+   ],
+   "decoys": [
+    "T1505.001",
+    "T1059.011"
+   ],
+   "query": "Which techniques from T1505.001 (SQL Stored Procedures), T1059.011 (Lua), T1003.001 (LSASS Memory) are supported by the available host logs?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "host"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A5",
+   "use": "Advisory",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "short",
+   "template": "What sequence of {candidates} is supported?",
+   "candidates": [
+    "T1095",
+    "T1542.002",
+    "T1003.001",
+    "T1213.002"
+   ],
+   "decoys": [
+    "T1213.002",
+    "T1542.002",
+    "T1095"
+   ],
+   "query": "What sequence of T1095 (Non-Application Layer Protocol), T1542.002 (Component Firmware), T1003.001 (LSASS Memory), T1213.002 (Sharepoint) is supported?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A6",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "A group targeting our sector has been associated with {candidates}. Based only on the available Sysmon and Security evidence from WORKSTATION5, which techniques occurred and what should we collect or check?",
+   "candidates": [
+    "T1003.001",
+    "T1053.005",
+    "T1564.011",
+    "T1095",
+    "T1070.007"
+   ],
+   "decoys": [
+    "T1095",
+    "T1053.005",
+    "T1070.007",
+    "T1564.011"
+   ],
+   "query": "A group targeting our sector has been associated with T1003.001 (LSASS Memory), T1053.005 (Scheduled Task), T1564.011 (Ignore Process Interrupts), T1095 (Non-Application Layer Protocol), T1070.007 (Clear Network Connection History and Configurations). Based only on the available Sysmon and Security evidence from WORKSTATION5, which techniques occurred and what should we collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "been",
+     "check",
+     "group",
+     "only",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A7",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "long",
+   "template": "Please compare {candidates} with the evidence recorded on WORKSTATION5 between approximately 07:49 and 07:51 and identify which listed techniques are actually supported by the logs.",
+   "candidates": [
+    "T1134.002",
+    "T1003.001",
+    "T1614"
+   ],
+   "decoys": [
+    "T1134.002",
+    "T1614"
+   ],
+   "query": "Please compare T1134.002 (Create Process with Token), T1003.001 (LSASS Memory), T1614 (System Location Discovery) with the evidence recorded on WORKSTATION5 between approximately 07:49 and 07:51 and identify which listed techniques are actually supported by the logs.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A8",
+   "use": "Advisory",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "medium",
+   "template": "Between 07:49 and 07:51, which of {candidates} occurred first and what followed?",
+   "candidates": [
+    "T1218.001",
+    "T1560.002",
+    "T1003.001"
+   ],
+   "decoys": [
+    "T1560.002",
+    "T1218.001"
+   ],
+   "query": "Between 07:49 and 07:51, which of T1218.001 (Compiled HTML File), T1560.002 (Archive via Library), T1003.001 (LSASS Memory) occurred first and what followed?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A9",
+   "use": "Advisory",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "short",
+   "template": "Which observed {candidates} require follow-up checks?",
+   "candidates": [
+    "T1574.010",
+    "T1027.010",
+    "T1003.001",
+    "T1499.001",
+    "T1102.003",
+    "T1547.002"
+   ],
+   "decoys": [
+    "T1027.010",
+    "T1499.001",
+    "T1102.003",
+    "T1574.010",
+    "T1547.002"
+   ],
+   "query": "Which observed T1574.010 (Services File Permissions Weakness), T1027.010 (Command Obfuscation), T1003.001 (LSASS Memory), T1499.001 (OS Exhaustion Flood), T1102.003 (One-Way Communication), T1547.002 (Authentication Package) require follow-up checks?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "require"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "A10",
+   "use": "Advisory",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "From {candidates}, what can Sysmon and Security logs confirm on this host?",
+   "candidates": [
+    "T1003.001",
+    "T1552.003",
+    "T1071.002"
+   ],
+   "decoys": [
+    "T1552.003",
+    "T1071.002"
+   ],
+   "query": "From T1003.001 (LSASS Memory), T1552.003 (Shell History), T1071.002 (File Transfer Protocols), what can Sysmon and Security logs confirm on this host?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "host",
+     "security",
+     "sysmon"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P1",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "short",
+   "template": "What techniques occurred on WORKSTATION5?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques occurred on WORKSTATION5?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P2",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "medium",
+   "template": "What sequence of techniques appears between 07:49 and 07:51?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What sequence of techniques appears between 07:49 and 07:51?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P3",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "long",
+   "template": "As part of our standing review, examine the available Sysmon and Security logs for WORKSTATION5 on 18 October 2020 and identify techniques that warrant collection, containment, or further checking.",
+   "candidates": [],
+   "decoys": [],
+   "query": "As part of our standing review, examine the available Sysmon and Security logs for WORKSTATION5 on 18 October 2020 and identify techniques that warrant collection, containment, or further checking.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "checking",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P4",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "Review WORKSTATION5 for 18 October 2020; which techniques are supported by the host logs?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Review WORKSTATION5 for 18 October 2020; which techniques are supported by the host logs?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "host",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P5",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "short",
+   "template": "Which techniques came first and next?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques came first and next?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P6",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "medium",
+   "template": "Based on the techniques present on WORKSTATION5, what should we collect or check?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Based on the techniques present on WORKSTATION5, what should we collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "check",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P7",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "long",
+   "template": "Using only the Sysmon and Windows Security event logs available for WORKSTATION5 during the approximately 07:49 to 07:51 logging window, identify the techniques represented in the evidence.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Using only the Sysmon and Windows Security event logs available for WORKSTATION5 during the approximately 07:49 to 07:51 logging window, identify the techniques represented in the evidence.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [
+     "windows security"
+    ],
+    "event_word_overlap": [
+     "only",
+     "security",
+     "sysmon",
+     "using",
+     "windows",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P8",
+   "use": "Proactive review",
+   "qtype": "Timeline",
+   "anchor": "",
+   "length": "long",
+   "template": "Please reconstruct the technique-level sequence visible in the Sysmon and Security logs for WORKSTATION5 on 18 October 2020, stating which techniques appear earlier and which follow later.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Please reconstruct the technique-level sequence visible in the Sysmon and Security logs for WORKSTATION5 on 18 October 2020, stating which techniques appear earlier and which follow later.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "2020",
+     "security",
+     "sysmon",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P9",
+   "use": "Proactive review",
+   "qtype": "Remediation",
+   "anchor": "",
+   "length": "short",
+   "template": "Which techniques warrant follow-up on this host?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques warrant follow-up on this host?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "host"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "P10",
+   "use": "Proactive review",
+   "qtype": "Identification",
+   "anchor": "",
+   "length": "medium",
+   "template": "What techniques are observable in the available logs from this date?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques are observable in the available logs from this date?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I1",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "user",
+   "length": "short",
+   "template": "What techniques are associated with wardog?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques are associated with wardog?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "wardog"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I2",
+   "use": "Incident",
+   "qtype": "Timeline",
+   "anchor": "process ID",
+   "length": "medium",
+   "template": "What techniques occurred before and after process ID 6100?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques occurred before and after process ID 6100?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "6100",
+     "process"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I3",
+   "use": "Incident",
+   "qtype": "Remediation",
+   "anchor": "process ID",
+   "length": "long",
+   "template": "Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "4824",
+     "host",
+     "process"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I4",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "exact time",
+   "length": "medium",
+   "template": "What techniques are evidenced around 07:50:06?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques are evidenced around 07:50:06?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I5",
+   "use": "Incident",
+   "qtype": "Timeline",
+   "anchor": "host",
+   "length": "long",
+   "template": "Reconstruct the technique-level sequence around WORKSTATION5, identifying what appears first, what follows, and which techniques best account for the relevant evidence in the surrounding records.",
+   "candidates": [],
+   "decoys": [],
+   "query": "Reconstruct the technique-level sequence around WORKSTATION5, identifying what appears first, what follows, and which techniques best account for the relevant evidence in the surrounding records.",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "account",
+     "workstation5"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I6",
+   "use": "Incident",
+   "qtype": "Remediation",
+   "anchor": "user",
+   "length": "medium",
+   "template": "Around wardog, which observed techniques indicate what we should collect or check?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Around wardog, which observed techniques indicate what we should collect or check?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "check",
+     "wardog"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I7",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "process ID",
+   "length": "short",
+   "template": "What techniques surround process ID 6100?",
+   "candidates": [],
+   "decoys": [],
+   "query": "What techniques surround process ID 6100?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "6100",
+     "process"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I8",
+   "use": "Incident",
+   "qtype": "Timeline",
+   "anchor": "time window",
+   "length": "long",
+   "template": "Within 07:49 to 07:51, what is the chronological sequence of supported techniques, and which technique-level events appear to precede or follow the others in the available records?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Within 07:49 to 07:51, what is the chronological sequence of supported techniques, and which technique-level events appear to precede or follow the others in the available records?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I9",
+   "use": "Incident",
+   "qtype": "Remediation",
+   "anchor": "process ID",
+   "length": "short",
+   "template": "Which techniques around process ID 4824 require follow-up?",
+   "candidates": [],
+   "decoys": [],
+   "query": "Which techniques around process ID 4824 require follow-up?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [
+     "4824",
+     "process",
+     "require"
+    ],
+    "placeholder_ok": true
+   }
+  },
+  {
+   "id": "I10",
+   "use": "Incident",
+   "qtype": "Identification",
+   "anchor": "exact time",
+   "length": "medium",
+   "template": "At 07:50:06, which techniques are supported by the surrounding log evidence?",
+   "candidates": [],
+   "decoys": [],
+   "query": "At 07:50:06, which techniques are supported by the surrounding log evidence?",
+   "check": {
+    "forbidden": [],
+    "attck_bigrams": [],
+    "event_word_overlap": [],
+    "placeholder_ok": true
+   }
+  }
+ ]
+}
