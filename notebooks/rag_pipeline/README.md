@@ -6,6 +6,7 @@ and verified progress. It follows the trial's documentation pattern; implementat
 
 ## Read the trial first
 
+- [Chunking policy record](../../docs/CHUNKING_POLICY.md): current field choices, grouping, limitations and revision history.
 - [Trial checklist](../trial/README.md): what the feasibility trial set out to do.
 - [Trial findings](../trial/NOTES.md): data inspection, label schema, baseline and Qwen timing.
 - [Reviewed queries](../trial/queries.json): the final trial questions; use these rather than the raw drafts.
@@ -94,3 +95,47 @@ examples, but are not an exhaustive event-level ground-truth set.
 
 Append concrete findings as each step runs. Add a separate NOTES.md when we have measured retrieval
 results or failures to preserve. Do not mark proposed settings as settled team decisions.
+
+### Trial parsing milestone — 2026-10-11
+
+Run from the repository root:
+
+```sh
+.venv/bin/python scripts/download_trial_capture.py
+.venv/bin/python -m pytest -q -p no:cacheprovider
+```
+
+The downloader uses the pinned trial URL, verifies the archive SHA-256, checks its ZIP member,
+and extracts to ignored `data/raw/trial/`. Existing differing logs are rejected rather than overwritten.
+Verified: 184 events, 148 Sysmon / 36 Security, 88 distinct fields. Tests: 42 passed, 1 existing
+expected failure. Rows 1, 17 and 107 are printed for inspection.
+
+`parse_capture()` preserves raw fields and file order, copies TimeCreated, SourceName and Hostname
+when strings, and rejects malformed JSON, blank lines and non-object records with a source line.
+It reads no YAML. Source line is the 1-based position in the parser output; no new schema field
+was introduced. Downstream code must retain that position before filtering or sorting events.
+This pilot does not normalize timestamps or generalize field mappings to all dataset formats.
+Next: inspect representative event types and agree on a compact event formatting/chunking pilot.
+
+### Event chunking pilot — 2026-10-11
+
+Implemented `ingest/chunk.py`: one original-order event per chunk, with a deterministic ID
+whose suffix identifies the source line. Chunk text excludes the capture ID; index metadata
+uses only the existing allowed keys. Always chunk a complete capture before filtering/sorting.
+
+Retained fields cover process creation/termination, process access, DLL loading, file creation,
+registry changes, object handles and network activity, including process IDs/GUIDs, parent links,
+command lines, paths, access masks and full call traces. Both timestamp fields remain unchanged.
+Omitted fields: Message (usually repeats structured fields), Company, Product, FileVersion,
+Description, OriginalFileName, Hashes and RuleName. Eventlog 1102 keeps Message because its
+action lacks a structured field. These exclusions are a pilot choice, not universally noise:
+hashes, descriptions and detection-rule names may be useful in other captures. Raw events remain intact.
+Unknown fields or source/event-type combinations raise an error for review before indexing.
+This is deliberately limited to the inspected trial formats, not a general Mordor cleaner.
+
+Run `PYTHONPATH=src .venv/bin/python scripts/preview_trial_chunks.py` from the repo root.
+It saves 184 chunks to ignored `data/processed/trial/event_chunks.jsonl` and prints source
+rows 1, 17, 74, 75, 83 and 107. This is a preview; it has not embedded or indexed anything.
+One-event grouping remains provisional under D9. Identifier replacement remains open under D22;
+real trial host/user names are retained so existing queries match. Resolve before the full index.
+For a fair final comparison, coordinate event formatting and context budgets for both model arms.
