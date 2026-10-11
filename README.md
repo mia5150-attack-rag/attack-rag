@@ -23,6 +23,7 @@ configs/            run configuration (hash recorded per run)
 data/               raw, processed, labels, eval (contents not committed)
 docs/               WORKPLAN, DECISIONS, AI_USE
 notebooks/trial/    exploratory two-day trial, outside the package
+notebooks/rag_pipeline/   RAG walkthrough, development steps and progress log
 requirements-*.lock.txt   pinned versions (dev now, GPU after the trial)
 prompts/            append-only prompt versions
 runs/               per-run manifests and outputs (not committed)
