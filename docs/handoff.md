@@ -92,6 +92,9 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   captures can be checked by hand does not hold.
 - Cleaning proposal drafted for Michael. Findings that need his decisions: 14 zips with several JSON files, invalid
   UTF-8 in 14 files, 14 invalid JSON lines, 4% exact duplicates, a `tags: ["mordorDataset"]` field on 240k events.
+- Primer updated for data selection and cleaning. The Word document Michel keeps is the master (resolves open
+  item 3 below); `docs/PRIMER.md` is a Markdown export of it. OTRF licence notice added to `data/raw/otrf/LICENSE`,
+  as the MIT licence requires for the copies.
 
 ### Where we stopped (2026-09-28, evening)
 
