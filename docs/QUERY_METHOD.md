@@ -197,3 +197,53 @@ Chen et al. (not accessible; the 82% and 19% figures remain unverified, D10).
 [CISA AA25-266A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-266a) ·
 [CISA ATT&CK mapping guide](https://www.cisa.gov/sites/default/files/publications/Best%20Practices%20for%20MITRE%20ATTCK%20Mapping.pdf) ·
 [Ragas](https://docs.ragas.io/en/stable/concepts/test_data_generation/rag/)
+
+## 16. Record how the full-study pool was built (2026-10-11)
+
+**Design.** One shared pool of question wordings with placeholders (`{host}`, `{time_window}`, `{log_sources}`,
+`{candidates}`, `{anchor}`), reviewed once and filled per capture by code. The generator sees no capture details.
+Wording is held constant across captures, so differences between captures come from the data.
+
+| Item | Value |
+| --- | --- |
+| Use cases per capture | 59 single-technique captures: advisory and proactive. 7 LSASS campaigns: advisory, proactive and incident. |
+| Queries per capture | 3 advisory and 3 proactive (one per question type); 6 incident per LSASS campaign (two per question type). About 440 query-capture pairs. |
+| Prompt | `prompts/query_generation/v0002.md`, SHA-256 `516a745007e99dac3d3b3901c003a6f87748c85a63a043aadf6d86bbe3a8acce` |
+| Generator | ChatGPT, model GPT-6.1 Sol Medium, run by Michel, 2026-10-11 |
+| Output | 96 wordings (30 advisory, 30 proactive, 36 incident), raw in `data/eval/query_pool/v0002_raw.md` |
+| Filters | `scripts/check_query_pool.py` (ATT&CK mitre/cti 8543c5b). Hits only "collection" (tactic name, used as evidence collection) and "responder" (tool name, used as incident responder); judged benign, since no labelled technique belongs to that tactic or uses that tool. |
+
+**Review by Michel.** Every decision and reason is in `data/eval/query_pool/v0002_review.xlsx`; the frozen pool is
+`data/eval/query_pool/v0002_pool.json` (use the `final` field).
+
+| Decision | Count | Queries |
+| --- | --- | --- |
+| Accepted as generated | 55 | All others |
+| Accepted with edits | 21 | A05, A13, A15, A21, A22, P03, P07, P11, P12, P13, P14, P17, P18, P24, P27, P29, I13, I16, I25, I28, I34 |
+| Rejected | 20 | A23, A25, P02, P05, P21, P22, P23, P25, P26, P28, P30, I07, I08, I09, I19, I20, I21, I31, I32, I33 |
+
+Rejection and edit patterns:
+
+- **Not scorable by technique** (review question 4): questions answerable by listing entities or records to
+  collect, or by generic advice, without identifying any activity. Rejected, or edited so the answer depends on
+  what the activity shows.
+- **Capability or raw-event framing**: "Can {log_sources} ..." and "put the events in order" edited to ask about
+  activity.
+- **Host anchors**: all 7 LSASS campaigns log from a single host, so a host anchor equals the whole scope and the
+  question reduces to proactive review (section 13). All nine rejected; incident anchor types are user, process and
+  time.
+
+Frozen pool per use case and question type (short / medium / long):
+
+| Use case | Identification | Timeline | Remediation |
+| --- | --- | --- | --- |
+| Advisory | 10 (3/4/3) | 10 (3/4/3) | 8 (1/4/3) |
+| Proactive | 8 (2/3/3) | 10 (2/5/3) | 3 (0/3/0) |
+| Incident | 9 (3/3/3) | 9 (2/4/3) | 9 (1/5/3) |
+
+**Limitation.** Proactive remediation keeps only three medium-length wordings: with no suspicion, "what next"
+rarely depends on identifying activity, and only the wordings conditioned on findings survived.
+
+**Still needed before filling slots.** Per-capture decoy exclusions (section 6) and incident anchors (section 7,
+D25), both by a team member who does not write queries. Candidate order is shuffled with a fixed seed for every
+query, since the trial listed the true technique first.
