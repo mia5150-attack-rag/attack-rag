@@ -1,4 +1,4 @@
-# Raw logs → generated chunks: trial examples
+# Chunking examples: raw logs → generated chunks
 
 Recorded 2026-10-11, using policy `trial-event-v1`. These three pairs show complete raw event
 objects and the exact chunk text produced by the current formatter. JSON is pretty-printed for
@@ -240,4 +240,3 @@ internal metadata and chunk IDs must be excluded from the later Qwen prompt.
 Check the [chunking policy](../../docs/CHUNKING_POLICY.md) before changing field choices.
 Embedding token-length checks are still pending, so these examples do not establish that every
 chunk will fit the embedding model's input limit.
-

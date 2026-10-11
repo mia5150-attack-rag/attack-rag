@@ -6,7 +6,7 @@ and verified progress. It follows the trial's documentation pattern; implementat
 
 ## Read the trial first
 
-- [Raw-to-chunk examples](EXAMPLES.md): three complete trial events beside their generated text and metadata.
+- [Chunking examples](CHUNKING_EXAMPLES.md): three complete trial events beside their generated text and metadata.
 - [Chunking policy record](../../docs/CHUNKING_POLICY.md): current field choices, grouping, limitations and revision history.
 - [Trial checklist](../trial/README.md): what the feasibility trial set out to do.
 - [Trial findings](../trial/NOTES.md): data inspection, label schema, baseline and Qwen timing.
