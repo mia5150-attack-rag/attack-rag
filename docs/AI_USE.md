@@ -22,6 +22,10 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-10-11 | Xin | OpenAI Codex | Recorded the pilot chunking exercise in pipeline NOTES, added complete v2 split examples, and cross-linked policy/results. | Split texts and token counts taken directly from generated chunks and independent audit; documentation checked against those outputs. |
+| 2026-10-11 | Xin | OpenAI Codex | Implemented token-bounded event splitting, repeated context, part/source-span provenance and tests; updated policy to trial-event-v2. | 184 events reconstructed exactly; 418 final chunks independently audited at 73–256 tokens, zero oversized. 53 tests passed, 1 existing expected failure. Human review pending. |
+| 2026-10-11 | Xin | OpenAI Codex | Recorded Xin's agreed overflow-handling direction: split oversized events, preserve source references/context, and repeat token/evidence checks before indexing. | Documentation only; splitting implementation and verification remain pending. |
+| 2026-10-11 | Xin | OpenAI Codex | Added and ran `scripts/audit_chunk_tokens.py`; recorded actual MiniLM input lengths and overflow findings. | All 184 chunks tokenized without truncation; 74 exceed configured 256-token limit. No vectors/index created; overflow policy pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Added three complete raw-event/chunk pairs in `notebooks/rag_pipeline/CHUNKING_EXAMPLES.md` (originally EXAMPLES.md; renamed for clarity) with provenance, field explanations and limitations. | Examples extracted directly from verified trial logs and current formatter; paired content checked before publication. |
 | 2026-10-11 | Xin | OpenAI Codex | Documented incomplete-sequence retrieval and embedding-length limitations in `docs/CHUNKING_POLICY.md`. | Character sizes checked from the 184 generated chunks; tokenizer measurement remains pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Created `docs/CHUNKING_POLICY.md` and linked it from the pipeline walkthrough. | Policy checked against current chunker and recorded preview/test results; pending team review. |

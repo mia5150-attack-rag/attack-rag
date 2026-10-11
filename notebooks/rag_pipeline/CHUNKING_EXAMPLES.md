@@ -238,5 +238,93 @@ Host/user identifiers remain for the trial. Chunk text has no added technique la
 internal metadata and chunk IDs must be excluded from the later Qwen prompt.
 
 Check the [chunking policy](../../docs/CHUNKING_POLICY.md) before changing field choices.
-Embedding token-length checks are still pending, so these examples do not establish that every
-chunk will fit the embedding model's input limit.
+The v1 chunks above are event-formatting examples; some exceed the embedding limit. The
+pilot splitting stage and its verified final parts are shown below.
+
+## Pilot chunking exercise: token-bounded parts (trial-event-v2)
+
+This adds a second stage to the v1 examples above. Source row 76's formatted process-access
+event exceeds MiniLM's configured 256-token limit and is subdivided below. These are the
+complete final part texts, copied from the generated output—not shortened excerpts.
+
+Each part repeats event/source/process IDs and image names. Its ID retains source line 76
+and adds a part number. Source IDs remain outside the searchable text. Full formatted evidence
+is preserved across the parts, with repeated context removed for the reconstruction check.
+
+### Source line 76, part 1 — 250 tokens
+
+Chunk ID: `SDWIN-201018195009:line:000076:part:001`.
+
+```text
+Event context:
+TimeCreated: 2020-10-18 07:50:06.001
+Hostname: WORKSTATION5
+SourceName: Microsoft-Windows-Sysmon
+EventID: 10
+SourceImage: C:\Windows\System32\rundll32.exe
+SourceProcessId: 4824
+TargetImage: C:\windows\system32\lsass.exe
+TargetProcessId: 756
+Event evidence:
+TimeCreated: 2020-10-18 07:50:06.001
+UtcTime: 2020-10-18 23:50:05.963
+Hostname: WORKSTATION5
+SourceName: Microsoft-Windows-Sysmon
+Channel: Microsoft-Windows-Sysmon/Operational
+EventID: 10
+Task: 10
+SourceImage: C:\Windows\System32\rundll32.exe
+SourceProcessId: 4824
+SourceProcessGUID: {39e4a257-d4ad-5f8c-3303-000000000700}
+SourceThreadId: 4372
+TargetImage: C:\windows\system32\lsass.exe
+
+```
+
+### Source line 76, part 2 — 147 tokens
+
+Chunk ID: `SDWIN-201018195009:line:000076:part:002`.
+
+```text
+Event context:
+TimeCreated: 2020-10-18 07:50:06.001
+Hostname: WORKSTATION5
+SourceName: Microsoft-Windows-Sysmon
+EventID: 10
+SourceImage: C:\Windows\System32\rundll32.exe
+SourceProcessId: 4824
+TargetImage: C:\windows\system32\lsass.exe
+TargetProcessId: 756
+Event evidence:
+TargetProcessId: 756
+TargetProcessGUID: {39e4a257-f131-5f8b-0c00-000000000700}
+GrantedAccess: 0x1410
+
+```
+
+### Source line 76, part 3 — 235 tokens
+
+Chunk ID: `SDWIN-201018195009:line:000076:part:003`.
+
+```text
+Event context:
+TimeCreated: 2020-10-18 07:50:06.001
+Hostname: WORKSTATION5
+SourceName: Microsoft-Windows-Sysmon
+EventID: 10
+SourceImage: C:\Windows\System32\rundll32.exe
+SourceProcessId: 4824
+TargetImage: C:\windows\system32\lsass.exe
+TargetProcessId: 756
+Event evidence:
+CallTrace: C:\windows\SYSTEM32\ntdll.dll+9c584|C:\windows\System32\KERNELBASE.dll+305fe|C:\windows\System32\comsvcs.dll+3c56f|C:\Windows\System32\rundll32.exe+3bcf|C:\Windows\System32\rundll32.exe+62d9|C:\windows\System32\KERNEL32.DLL+17c24|C:\windows\SYSTEM32\ntdll.dll+6cea1
+```
+
+All 184 events produced 418 final chunks; 74 events were split and 110 stayed unchanged.
+The independent audit measured 73–256 tokens per final chunk, including special tokens,
+with zero oversized chunks. All original formatted events reconstruct exactly from their parts.
+This preserves the v1 formatting output; it does not restore fields omitted by that policy.
+
+Parts can be retrieved separately, so not every returned part necessarily includes the full
+call trace or sequence. We have not evaluated retrieval or attribution yet. See
+[NOTES](NOTES.md) for the pilot findings and reproduction commands.

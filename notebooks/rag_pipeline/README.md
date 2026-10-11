@@ -6,6 +6,7 @@ and verified progress. It follows the trial's documentation pattern; implementat
 
 ## Read the trial first
 
+- [Pilot exercise notes](NOTES.md): measured chunking/token-audit findings and remaining limitations.
 - [Chunking examples](CHUNKING_EXAMPLES.md): three complete trial events beside their generated text and metadata.
 - [Chunking policy record](../../docs/CHUNKING_POLICY.md): current field choices, grouping, limitations and revision history.
 - [Trial checklist](../trial/README.md): what the feasibility trial set out to do.
@@ -140,3 +141,25 @@ rows 1, 17, 74, 75, 83 and 107. This is a preview; it has not embedded or indexe
 One-event grouping remains provisional under D9. Identifier replacement remains open under D22;
 real trial host/user names are retained so existing queries match. Resolve before the full index.
 For a fair final comparison, coordinate event formatting and context budgets for both model arms.
+
+### Embedding token audit — 2026-10-11
+
+`PYTHONPATH=src .venv/bin/python scripts/audit_chunk_tokens.py` loads pretrained MiniLM on CPU
+and counts all chunk tokens without truncation, including special tokens. Configured limit: 256.
+Results: minimum 108, median 196.5, maximum 862 tokens; 74/184 chunks exceed the limit.
+Report: ignored `data/processed/trial/embedding_token_audit.json`.
+No embeddings or Chroma index created. Next: choose/document overflow handling and re-audit
+before indexing. See [chunking policy](../../docs/CHUNKING_POLICY.md) for details.
+
+### Token-bounded splitting — 2026-10-11
+
+Implemented `ingest/token_split.py` and `scripts/split_trial_chunks.py`. Policy trial-event-v2
+keeps fitting events unchanged and splits oversized ones with repeated source/event/process
+context and deterministic part IDs. Exact original formatted text is reconstructable from
+the parts after removing repeated prefixes; spans are recorded in local split provenance.
+184 events → 418 chunks; 74 events split, 110 unchanged. Repeat tokenizer audit: 73–256 tokens,
+median 210.5, zero oversized parts. Tests: 53 passed, 1 existing expected failure.
+Final local input for embedding: `data/processed/trial/embedding_chunks.jsonl`.
+No vectors/index created yet. Next: add an embedding-boundary length guard, create vectors,
+then build and test the capture-filtered Chroma index. Partial-event/sequence retrieval remains
+a limitation to inspect once retrieval runs.
