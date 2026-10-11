@@ -22,6 +22,7 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-10-11 | Xin | OpenAI Codex | Implemented pretrained embedding inference with length guard, persistent cosine Chroma store, scoped retrieval, pilot runner and tests. | 418 vectors indexed/reopened; replay count unchanged; P1/I3 top-5 outputs inspected and poor evidence selection recorded. 56 tests passed, 1 existing expected failure. Human review pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Recorded the pilot chunking exercise in pipeline NOTES, added complete v2 split examples, and cross-linked policy/results. | Split texts and token counts taken directly from generated chunks and independent audit; documentation checked against those outputs. |
 | 2026-10-11 | Xin | OpenAI Codex | Implemented token-bounded event splitting, repeated context, part/source-span provenance and tests; updated policy to trial-event-v2. | 184 events reconstructed exactly; 418 final chunks independently audited at 73–256 tokens, zero oversized. 53 tests passed, 1 existing expected failure. Human review pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Recorded Xin's agreed overflow-handling direction: split oversized events, preserve source references/context, and repeat token/evidence checks before indexing. | Documentation only; splitting implementation and verification remain pending. |

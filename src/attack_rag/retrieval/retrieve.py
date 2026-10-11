@@ -10,4 +10,8 @@ from .store import VectorStore
 
 def retrieve(query: str, embedder: Embedder, store: VectorStore, top_k: int,
              capture_ids: Sequence[str] | None = None) -> list[RetrievedChunk]:
-    raise NotImplementedError
+    if not query.strip():
+        raise ValueError("Query must be nonempty")
+    if top_k <= 0:
+        raise ValueError("top_k must be positive")
+    return store.query(embedder.embed([query])[0], top_k, capture_ids=capture_ids)

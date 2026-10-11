@@ -163,3 +163,12 @@ Final local input for embedding: `data/processed/trial/embedding_chunks.jsonl`.
 No vectors/index created yet. Next: add an embedding-boundary length guard, create vectors,
 then build and test the capture-filtered Chroma index. Partial-event/sequence retrieval remains
 a limitation to inspect once retrieval runs.
+
+### Local embeddings and retrieval — 2026-10-11
+
+Generated 418 normalized 384-dimensional MiniLM vectors on CPU, indexed them in persistent
+Chroma, reopened it and queried with capture filtering. Repeat indexing preserves 418 records.
+The embedding boundary rejects over-limit text. Tests: 56 passed, 1 existing expected failure.
+Top-5 results for reviewed queries P1 and I3 did not include the clear LSASS dump sequence;
+retrieval quality still needs work. No Qwen calls or attribution scores yet.
+See [NOTES](NOTES.md) for exact results, reproduction commands and limitations.

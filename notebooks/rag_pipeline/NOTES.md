@@ -69,3 +69,61 @@ Next: add a length guard at the embedding boundary, generate vectors, then test 
 Chroma retrieval and inspect its evidence coverage. See the [policy](../../docs/CHUNKING_POLICY.md)
 and [chunking examples](CHUNKING_EXAMPLES.md) for the exact rules and a real split event.
 
+## Local embedding and Chroma retrieval pilot — 2026-10-11
+
+Implemented the existing embedding factory, persistent Chroma store and retrieval function,
+plus `scripts/trial_retrieval.py`. Uses cached pretrained MiniLM on CPU, explicit vectors
+(no Chroma default embedding model), normalized embeddings and cosine distance.
+The embedding boundary checks every chunk/query length before encoding the batch; oversized
+input raises an error rather than being silently truncated. No training or Qwen call occurs.
+
+Verified: 418 chunks indexed as 384-dimensional vectors. The store was reopened before queries;
+rerunning the pilot left 418 records, using stable IDs and upsert. Tests exercise replay,
+persistence, capture filtering, cosine score semantics, invalid-vector/leakage rejection,
+query orchestration and pre-encoding length validation. Tests: 56 passed, 1 existing expected
+failure for the unimplemented Qwen context formatter. Some Chroma tests require optional extras.
+
+### Retrieval findings (top-k = 5)
+
+| Trial question | Returned source rows, ranked | Inspection |
+| --- | --- | --- |
+| P1: What techniques occurred on WORKSTATION5? | 11, 22, 27, 8, 16 | All Security 4690 handle-duplication events; no clear LSASS dump sequence in these chunks. |
+| I3: Starting from process ID 4824, identify the techniques supported by the surrounding host evidence and determine what should be contained, collected, or checked as part of the response. | 11, 10, 15, 12, 22 | Security 4690/4658 events; no lsass/comsvcs text in the returned chunks, despite the process anchor. |
+
+These are unchanged, existing reviewed trial queries, not questions rewritten using the gold
+technique. I3's process anchor has the trial's existing selection-bias caveat. Scores are cosine
+similarities (1 minus Chroma distance), not threat probabilities or confidence in ATT&CK labels.
+Similarity search does not guarantee exact matching of process IDs, especially hexadecimal
+versus decimal representations. The cause of this ranking has not been isolated.
+
+Follow-up inspection: all P1 results match the requested host. Four I3 results involve
+hexadecimal process ID 0x12d8 (= 4824); the fifth involves 0x17d4 (= 6100). I3 therefore has
+some process relevance, but its returned text lacks LSASS, comsvcs and dump-file evidence.
+These chunks can support descriptions of handle activity, not a confident memory-dumping
+conclusion or specific response actions. Actual Qwen behavior remains untested.
+
+The machinery works, but these two inspections do not establish useful evidence selection.
+They also do not constitute event-level retrieval recall or model attribution accuracy: no
+exhaustive event-level gold set was used, and no Qwen predictions were generated. Preserve
+these poor results as development findings; do not call the final research pipeline complete.
+
+### Reproduce and saved outputs
+
+```sh
+HF_HUB_OFFLINE=1 PYTHONPATH=src .venv/bin/python scripts/trial_retrieval.py
+HF_HUB_OFFLINE=1 PYTHONPATH=src .venv/bin/python scripts/trial_retrieval.py --query-id I3
+```
+
+Run from the repository root after creating `embedding_chunks.jsonl` and caching MiniLM.
+Chroma files: ignored `data/processed/trial/chroma/`.
+Results: ignored `data/processed/trial/retrieval_P1.json` and `retrieval_I3.json`.
+Results record query text, model, dimensionality, collection and returned text/IDs/metadata/scores.
+Collections are isolated by a hash of input chunks and available model settings; source/policy
+changes create a new collection rather than leaving stale part IDs in the same collection.
+Model revision remains unresolved (`null`); pin model/tokenizer and reference versions before
+reported experiments. Local CPU results are development checks, not Kaggle paper results.
+
+Next: inspect retrieval ranking and evidence coverage on development examples. Possible options
+to discuss are event-text formatting, exact identifier filtering, hybrid retrieval and expansion
+to sibling parts/events. None is implemented or selected from these results yet. Define the
+retrieval protocol before wiring Qwen and running fair attribution comparisons.
