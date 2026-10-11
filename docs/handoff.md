@@ -14,7 +14,36 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
-### Where we are (2026-09-28 evening, Week 4)
+### Where we are (2026-10-11)
+
+| Workplan item | Due | Status |
+| --- | --- | --- |
+| Proposal (15%) | Fri 2 Oct | Submitted, reviewed and approved. |
+| Two-day trial | Weeks 3 to 4 | Done. PR #2 merged into `main` 2026-10-04. |
+| Subset of techniques and log sources (proposal Table 2, Michel) | 11 Oct | Done on `main`, pending team confirmation: 66 captures, Windows host logs, committed with checksums (D26, D27). `docs/DATA_SELECTION.md`. |
+| Data cleaning (Xin, Michael) | Mid Oct | Proposal for Michael in `docs/CLEANING_WORKFLOW.md`. Not started. |
+| Core RAG pipeline (Xin, Michael) | Mid Oct | Xin's pilot on the trial capture is on `main` (six commits, 2026-10-11): parser, chunking v2, MiniLM embeddings, Chroma retrieval. Retrieval missed the LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`). |
+| Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. |
+
+### Next steps
+
+| # | Item | Owner |
+| --- | --- | --- |
+| 1 | Read the selection on `main`: confirm D26 and D27, decide D28 | Michael, Xin |
+| 2 | Accept, change or reject the cleaning workflow; decide its open points (Section 3 of `docs/CLEANING_WORKFLOW.md`) | Michael |
+| 3 | Extend the chunker's field and event-type allowlist for the selection (237 event types, 380 fields); agree the event key format for several files per capture | Xin, with Michael |
+| 4 | Decide D22 (identifier replacement) before the first full index | All |
+| 5 | Read Xin's pilot commits on `main`, so everyone can explain that code | Michel, Michael |
+| 6 | Record the embedding model actually in use (MiniLM, 256-token limit) against D0b | Xin |
+| 7 | Update WORKPLAN and the README working agreements from two people to three (agreement 2 already changed, D29) | Michel |
+
+### Member status
+
+- **Michel:** Selected the data (D26 to D28), committed it with a manifest, drafted the cleaning proposal. Next: query set for the selection, without reading events (D6, D25).
+- **Michael:** Leads data cleaning (proposal Table 2). Proposal in `docs/CLEANING_WORKFLOW.md` awaiting his review.
+- **Xin:** Built the RAG pilot on the trial capture (parser, chunking v2, embeddings, Chroma). Next: extend it to the selection with Michael.
+
+### Where we were (2026-09-28 evening, Week 4)
 
 | Workplan item | Due | Status |
 | --- | --- | --- |
@@ -50,6 +79,19 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 ---
 
 ## Michel's working log
+
+### Where we stopped (2026-10-11, afternoon)
+
+- Data selection settled with Claude, building on the 4 Oct draft (chat only, never committed): all four groups kept;
+  rule "at least 6 single-label captures per parent technique" kept and applied literally, which adds T1055 and T1562;
+  three captures with contradictory labels dropped. 66 captures, 77 files, 55 MB zipped, about 832,000 events.
+- Raw zips committed under `data/raw/otrf/` with a label-free manifest; labels and metadata under `data/labels/otrf/`.
+  Scripts: `select_otrf_captures.py` (rebuilds the selection from an OTRF checkout), `verify_otrf_data.py`,
+  `profile_otrf_data.py` (pooled counts only). Committed straight to `main` under the new working agreement 2 (D29).
+- Most captures are far larger than the trial capture (median about 5,500 events), so the 4 Oct claim that atomic
+  captures can be checked by hand does not hold.
+- Cleaning proposal drafted for Michael. Findings that need his decisions: 14 zips with several JSON files, invalid
+  UTF-8 in 14 files, 14 invalid JSON lines, 4% exact duplicates, a `tags: ["mordorDataset"]` field on 240k events.
 
 ### Where we stopped (2026-09-28, evening)
 

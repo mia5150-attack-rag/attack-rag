@@ -20,7 +20,7 @@ Design questions live in `docs/DECISIONS.md`. AI-tool use is logged in `docs/AI_
 
 ```
 configs/            run configuration (hash recorded per run)
-data/               raw, processed, labels, eval (contents not committed)
+data/               raw, processed, labels, eval (only the selected OTRF captures and their labels are committed)
 docs/               WORKPLAN, DECISIONS, AI_USE
 notebooks/trial/    exploratory two-day trial, outside the package
 notebooks/rag_pipeline/   RAG walkthrough, development steps and progress log
@@ -64,12 +64,12 @@ Optional local extras (`pip install -e ".[dev,rag]"`) are unpinned and are not a
 
 To be completed once the systems exist. Target: `python scripts/run_eval.py --config configs/default.yaml --system <name> --split test`,
 with seeds taken from the config, and a manifest in `runs/` for every run. The numbers in the report must match the manifests.
-Mordor is public, so `scripts/download_captures.py` rebuilds `data/raw`.
+The selected Mordor/OTRF captures are committed under `data/raw/otrf/` as published (pinned commit, SHA-256 per file in `MANIFEST.csv`). Check them with `python scripts/verify_otrf_data.py`; rebuild the selection from an OTRF checkout with `scripts/select_otrf_captures.py`. See `docs/DATA_SELECTION.md`.
 
 ## Working agreements
 
 1. `schemas.py` and the `Protocol` classes are contracts. Changing one needs review from both of us.
-2. Work on branches, merge through pull requests, and have the other person review every PR. Each of us must be able to explain all of the code.
+2. Committing straight to `main` is allowed. Branches and pull requests are optional, for work someone wants reviewed first. Each of us must still be able to explain all of the code, so read teammates' commits on `main`.
 3. Ground-truth labels are read only by `attack_rag.eval`. Nothing label-derived enters the index or a prompt, and prompts never contain capture ids.
 4. Evaluation queries never contain technique names or descriptions.
 5. Prompts are append-only files. Each run writes a manifest (config hash, prompt hash, seed, git SHA, timing, GPU, status). Failed runs stay.

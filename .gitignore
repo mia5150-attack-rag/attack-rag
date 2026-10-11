@@ -4,6 +4,7 @@ __pycache__/
 .env
 .ipynb_checkpoints/
 data/raw/*
+!data/raw/otrf/
 data/processed/*
 !data/*/.gitkeep
 runs/*
