@@ -44,6 +44,9 @@ tests/
 
 ## Environments
 
+For the current CPU trial pipeline on Mac/Linux or Windows, follow [PIPELINE_SETUP](docs/PIPELINE_SETUP.md).
+It covers dependencies, token-bounded chunks, local MiniLM/Chroma and saved retrieval results.
+
 **Reference environment for results: Kaggle**, on one agreed accelerator type. The project budget is about 15 GB of GPU memory
 per job and about 20 GPU-hours in total. Runbook: `docs/KAGGLE.md`.
 

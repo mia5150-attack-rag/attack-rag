@@ -6,6 +6,7 @@ and verified progress. It follows the trial's documentation pattern; implementat
 
 ## Read the trial first
 
+- [Teammate setup guide](../../docs/PIPELINE_SETUP.md): reproduce the local trial pipeline on Mac/Linux or Windows.
 - [Pilot exercise notes](NOTES.md): measured chunking/token-audit findings and remaining limitations.
 - [Chunking examples](CHUNKING_EXAMPLES.md): three complete trial events beside their generated text and metadata.
 - [Chunking policy record](../../docs/CHUNKING_POLICY.md): current field choices, grouping, limitations and revision history.
