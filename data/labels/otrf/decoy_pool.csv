@@ -1,0 +1,30 @@
+technique_id,name,label_id_in_dataset,family,host_log_evidence
+T1003.001,LSASS Memory,T1003.001,credential dumping,"Process access to lsass.exe (Sysmon 10) with read rights such as 0x1010, 0x1410 or 0x1fffff; dump tools or comsvcs.dll MiniDump on the command line; .dmp file created (Sysmon 11); Mimikatz sekurlsa commands in PowerShell script blocks"
+T1003.002,Security Account Manager,T1003.002,credential dumping,"reg save or reg export of HKLM\SAM or HKLM\SYSTEM; copies of the SAM hive from a shadow copy or with esentutl; access to SAM registry keys; Mimikatz lsadump::sam"
+T1003.003,NTDS,T1003.003,credential dumping,"ntdsutil 'ac i ntds' 'ifm'; vssadmin create shadow or copying ntds.dit from a shadow copy; ntds.dit file creation outside its normal path; NinjaCopy or Invoke-NinjaCopy"
+T1003.004,LSA Secrets,T1003.004,credential dumping,"reg save of HKLM\SECURITY; access to HKLM\SECURITY\Policy\Secrets; Mimikatz lsadump::secrets"
+T1003.006,DCSync,T1003.006,credential dumping,"Directory replication requests: Security 4662 with replication rights (GUIDs 1131f6aa-..., 1131f6ad-..., 89e95b76-...) from a non-domain-controller account; Mimikatz lsadump::dcsync"
+T1012,Query Registry,T1012,discovery,"reg query commands; PowerShell Get-ItemProperty or Get-ChildItem on registry paths, used to read configuration rather than change it"
+T1021.002,SMB/Windows Admin Shares,T1021.002,remote execution,"Network logon (Security 4624 type 3) followed by access to ADMIN$, C$ or IPC$ (5140, 5145); service binaries written to ADMIN$; remote service control over the svcctl named pipe; PsExec-style service creation"
+T1021.003,Distributed Component Object Model,T1021.003,remote execution,"Processes spawned by DCOM hosts such as mmc.exe, explorer.exe (ShellWindows), excel.exe or dllhost.exe on the target; RPC connections to port 135 followed by process creation"
+T1021.006,Windows Remote Management,T1021.006,remote execution,"wsmprovhost.exe spawning commands; connections to port 5985 or 5986; PowerShell remoting (Enter-PSSession, Invoke-Command -ComputerName)"
+T1033,System Owner/User Discovery,T1033,discovery,"whoami, query user, quser, or equivalent PowerShell ($env:USERNAME, [Security.Principal.WindowsIdentity]::GetCurrent())"
+T1041,Exfiltration Over C2 Channel,T1041,exfiltration,"An established remote control connection (Sysmon 3) used to send collected files, for example a dump file read and then sent by the same process that holds the outbound connection"
+T1047,Windows Management Instrumentation,T1047,remote execution,"wmic process call create; processes spawned by WmiPrvSE.exe; WMI event subscriptions (Sysmon 19, 20, 21); Microsoft-Windows-WMI-Activity events; Invoke-WmiMethod or Win32_Process Create"
+T1055.001,Dynamic-link Library Injection,T1055.001,process injection,"Remote thread creation (Sysmon 8) into another process followed by a DLL load in that process; process access with write and thread rights; mavinject /INJECTRUNNING"
+T1055.002,Portable Executable Injection,T1055.002,process injection,"Process access with memory-write rights followed by remote thread creation (Sysmon 8) where the thread start is not in a loaded module"
+T1055.003,Thread Execution Hijacking,T1055.003,process injection,"Process access with thread suspend/resume and context rights; a target thread redirected to injected code (often shows as unusual access masks on a target process)"
+T1057,Process Discovery,T1057,discovery,"tasklist, Get-Process, wmic process list, or code enumerating running processes"
+T1082,System Information Discovery,T1082,discovery,"systeminfo, hostname, ver, Get-ComputerInfo, wmic os get, or reading OS version information"
+T1105,Ingress Tool Transfer,T1105,command and control,"Files downloaded onto the host: certutil -urlcache, bitsadmin, Invoke-WebRequest, curl or wget, or a remote-control process writing an executable or script to disk"
+T1134.001,Token Impersonation/Theft,T1134.001,privilege escalation,"Duplicating or impersonating another process's token: Mimikatz token::elevate, incognito, or a process running as a different user than its parent without a logon"
+T1204.002,Malicious File,T1204.002,execution,"A user opening or running a file that starts the attack: Office or explorer.exe spawning a dropped executable or script"
+T1218.001,Compiled HTML File,T1218.001,proxy execution,hh.exe opening a .chm file and spawning a child process or script
+T1218.002,Control Panel,T1218.002,proxy execution,control.exe or rundll32 shell32.dll Control_RunDLL loading a .cpl file
+T1218.003,CMSTP,T1218.003,proxy execution,cmstp.exe run with an .inf file (often /s /ns or /au); cmstp spawning a child or making a COM connection
+T1218.004,InstallUtil,T1218.004,proxy execution,InstallUtil.exe run with a non-installer assembly (often /logfile= /LogToConsole=false /U)
+T1218.005,Mshta,T1218.005,proxy execution,mshta.exe running an .hta file or inline vbscript: or javascript: code; mshta spawning PowerShell or cmd
+T1218.010,Regsvr32,T1218.010,proxy execution,regsvr32.exe with /s /n /u /i: pointing at a script (.sct) or remote URL
+T1543.003,Windows Service,T1543.003,persistence,"New service installed: System 7045, Security 4697, or registry writes under HKLM\SYSTEM\CurrentControlSet\Services; sc create"
+T1685.001,Disable or Modify Windows Event Log,T1562.002,impair defences,"Event logging stopped or altered: auditpol changes; the EventLog service stopped or its start type changed; writes under ...\Services\EventLog or the MiniNt key; wevtutil changing a log's path or settings"
+T1686,Disable or Modify System Firewall,T1562.004,impair defences,"netsh advfirewall or netsh firewall rule changes; firewall registry policy changes; Set-NetFirewallRule or New-NetFirewallRule"
