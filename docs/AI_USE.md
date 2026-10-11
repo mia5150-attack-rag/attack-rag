@@ -22,6 +22,7 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-10-11 | Xin | OpenAI Codex | Added three complete raw-event/chunk pairs in `notebooks/rag_pipeline/EXAMPLES.md` with provenance, field explanations and limitations. | Examples extracted directly from verified trial logs and current formatter; paired content checked before publication. |
 | 2026-10-11 | Xin | OpenAI Codex | Documented incomplete-sequence retrieval and embedding-length limitations in `docs/CHUNKING_POLICY.md`. | Character sizes checked from the 184 generated chunks; tokenizer measurement remains pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Created `docs/CHUNKING_POLICY.md` and linked it from the pipeline walkthrough. | Policy checked against current chunker and recorded preview/test results; pending team review. |
 | 2026-10-11 | Xin | OpenAI Codex | Inspected trial field schemas; implemented provisional one-event chunks, explicit Windows field policy, preview exporter and tests. | All 184 trial events formatted; representative process, DLL, access and file evidence inspected. Automated tests run; final chunking policy and human review pending. |
