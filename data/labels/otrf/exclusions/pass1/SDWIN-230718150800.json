@@ -1,0 +1,54 @@
+{
+ "capture_id": "SDWIN-230718150800",
+ "labels_mapped": [
+  "T1003.003"
+ ],
+ "present": [
+  {
+   "id": "T1003.002",
+   "refs": [
+    "cmd_dumping_ntds_dit_file_volume_shadow_copy.zip#cmd_dumping_ntds_dit_file_volume_shadow_copy.json:697",
+    "cmd_dumping_ntds_dit_file_volume_shadow_copy.zip#cmd_dumping_ntds_dit_file_volume_shadow_copy.json:15505"
+   ],
+   "note": "reg save of HKLM\\SYSTEM hive to temp folder by attacker cmd session"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1685.001",
+   "note": "Event logs cleared and audit policy registry keys rewritten; likely data-collection prep and GPO refresh"
+  },
+  {
+   "id": "T1003.004",
+   "note": "LSASS writes under HKLM\\SECURITY\\Policy near the attack; appear to be audit policy refresh, not secrets access"
+  }
+ ],
+ "absent": [
+  "T1003.001",
+  "T1003.006",
+  "T1012",
+  "T1021.002",
+  "T1021.003",
+  "T1021.006",
+  "T1033",
+  "T1041",
+  "T1047",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1057",
+  "T1082",
+  "T1105",
+  "T1134.001",
+  "T1204.002",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1543.003",
+  "T1686"
+ ],
+ "evidence_truncated_sections": []
+}

@@ -1,0 +1,95 @@
+{
+ "capture_id": "17b6c633-1946-4894-b4d8-2ab4503b0707",
+ "labels_mapped": [
+  "T1003.001",
+  "T1033",
+  "T1041",
+  "T1055.002",
+  "T1057",
+  "T1082",
+  "T1204.002",
+  "T1543.003",
+  "T1587.001",
+  "T1608.001"
+ ],
+ "present": [
+  {
+   "id": "T1105",
+   "refs": [
+    "metasploit_comsvcs_lsass_memory_dump.zip#metasploit_comsvcs_lsass_memory_dump.json:15862"
+   ],
+   "note": "payload process wrote qfhaer.dll to the user's Temp directory"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1003.006",
+   "note": "Invoke-DcSync functions loaded into the Meterpreter PowerShell session (lines 38865-38879); no invocation visible; powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1003.002",
+   "note": "reg export of HKLM\\SYSTEM subkeys by collection script (lines 35337, 36407); not the SAM or whole hive; powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1003.003",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1003.004",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1012",
+   "note": "reg export of configuration keys from a script run as the same account (lines 35337-36997); unclear if part of attack tooling"
+  },
+  {
+   "id": "T1047",
+   "note": "WmiPrvSE access to lsass and WMI provider processes during recon (lines 960, 12769); powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1055.001",
+   "note": "remote thread from payload into svchost (line 18156) with no DLL load shown; powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1055.003",
+   "note": "payload opened svchost with access 0x147a (line 18155); powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1134.001",
+   "note": "payload ran as a different user than its launcher and later SYSTEM processes via services (lines 7375, 15872, 38368); cannot confirm token theft"
+  },
+  {
+   "id": "T1685.001",
+   "note": "Log-cleared events 104 and a ClearLog call at capture start (lines 38349-38354, 38354); likely collection preparation"
+  },
+  {
+   "id": "T1686",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1021.002",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1021.003",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  },
+  {
+   "id": "T1021.006",
+   "note": "powershell, powershell_host and process_access are truncated; cannot exclude"
+  }
+ ],
+ "absent": [
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010"
+ ],
+ "evidence_truncated_sections": [
+  "powershell",
+  "powershell_host",
+  "process_access"
+ ]
+}

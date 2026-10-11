@@ -1,0 +1,109 @@
+{
+ "capture_id": "SDWIN-190518211456",
+ "labels_mapped": [
+  "T1021.006"
+ ],
+ "present": [
+  {
+   "id": "T1033",
+   "refs": [
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:2152",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:2174",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:2209"
+   ],
+   "note": "whoami executed from the remote PowerShell session"
+  },
+  {
+   "id": "T1082",
+   "refs": [
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1533"
+   ],
+   "note": "Get-WmiObject Win32_OperatingSystem run by the stager"
+  },
+  {
+   "id": "T1047",
+   "refs": [
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1531",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1533",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1846",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1897",
+    "empire_psremoting_stager.zip#empire_psremoting_stager_2020-09-20170827.json:1492"
+   ],
+   "note": "Get-WmiObject queries with WmiPrvSE.exe started and WMI-Activity provider event"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1685.001",
+   "note": "Script block logging disabled via reflection in the stager (line 947); not clearly event log tampering"
+  },
+  {
+   "id": "T1105",
+   "note": "Stager uses WebClient to fetch from 10.10.10.5:80 (line 1987); file writes not shown; powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1041",
+   "note": "C2 traffic from powershell to 10.10.10.5:80; data sent unknown; powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1021.002",
+   "note": "IPC$ access by WEC$ over type 3 logon (lines 2120, 2122), probably routine; cannot tell"
+  },
+  {
+   "id": "T1543.003",
+   "note": "Service start value for NdisCap changed with event 7040 (lines 2540-2541); likely routine; powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1012",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1057",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1134.001",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1686",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1003.001",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1003.002",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1003.003",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1003.004",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  },
+  {
+   "id": "T1003.006",
+   "note": "powershell_host truncated (121 more unique entries); PowerShell-observable activity cannot be excluded"
+  }
+ ],
+ "absent": [
+  "T1021.003",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1204.002",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010"
+ ],
+ "evidence_truncated_sections": [
+  "powershell_host"
+ ]
+}

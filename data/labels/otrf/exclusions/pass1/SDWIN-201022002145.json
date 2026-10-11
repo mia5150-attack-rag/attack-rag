@@ -1,0 +1,55 @@
+{
+ "capture_id": "SDWIN-201022002145",
+ "labels_mapped": [
+  "T1218.001"
+ ],
+ "present": [
+  {
+   "id": "T1105",
+   "refs": [
+    "psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:185",
+    "psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:188",
+    "psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:328"
+   ],
+   "note": "powershell wrote C:\\ProgramData\\T1218.001.chm right after outbound 443 connections from powershell"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1204.002",
+   "note": "hh.exe launched on a dropped file by powershell, not an Office/explorer user open; cannot tell"
+  },
+  {
+   "id": "T1685.001",
+   "note": "Security 1102 and System 104 log-cleared events at capture start (lines 1, 1221); cannot tell if part of the attack"
+  }
+ ],
+ "absent": [
+  "T1003.001",
+  "T1003.002",
+  "T1003.003",
+  "T1003.004",
+  "T1003.006",
+  "T1012",
+  "T1021.002",
+  "T1021.003",
+  "T1021.006",
+  "T1033",
+  "T1041",
+  "T1047",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1057",
+  "T1082",
+  "T1134.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1543.003",
+  "T1686"
+ ],
+ "evidence_truncated_sections": []
+}

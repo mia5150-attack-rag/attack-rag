@@ -1,0 +1,64 @@
+{
+ "capture_id": "SDWIN-200806022635",
+ "labels_mapped": [
+  "T1021.002"
+ ],
+ "present": [
+  {
+   "id": "T1543.003",
+   "refs": [
+    "covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:1011",
+    "covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:1020",
+    "covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:997"
+   ],
+   "note": "New service Cyb3rWard0g with ImagePath GruntHTTP2.exe created (7045, 4697, Services registry keys)"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1105",
+   "note": "Service binary GruntHTTP2.exe and GruntHTTP.exe present but no file-creation evidence to show how they arrived"
+  },
+  {
+   "id": "T1204.002",
+   "note": "GruntHTTP.exe ran from user Desktop (network events) but its launch is not shown"
+  },
+  {
+   "id": "T1021.003",
+   "note": "GruntHTTP.exe connected to port 135 on another host; WmiPrvSE launched; cannot tell DCOM use"
+  },
+  {
+   "id": "T1047",
+   "note": "WmiPrvSE.exe processes and WMI provider activity; may be routine or remote WMI"
+  },
+  {
+   "id": "T1041",
+   "note": "GruntHTTP.exe is attacker C2 tooling with network activity; no file sending visible, cannot rule out"
+  }
+ ],
+ "absent": [
+  "T1003.001",
+  "T1003.002",
+  "T1003.003",
+  "T1003.004",
+  "T1003.006",
+  "T1012",
+  "T1021.006",
+  "T1033",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1057",
+  "T1082",
+  "T1134.001",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1685.001",
+  "T1686"
+ ],
+ "evidence_truncated_sections": []
+}

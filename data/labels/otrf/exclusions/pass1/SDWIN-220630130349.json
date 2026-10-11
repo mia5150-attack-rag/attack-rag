@@ -1,0 +1,57 @@
+{
+ "capture_id": "SDWIN-220630130349",
+ "labels_mapped": [
+  "T1685.001"
+ ],
+ "present": [
+  {
+   "id": "T1204.002",
+   "refs": [
+    "auditpol_system_user_auditpolicy_modification.zip#auditpol_system_user_auditpolicy_modification.json:103",
+    "auditpol_system_user_auditpolicy_modification.zip#auditpol_system_user_auditpolicy_modification.json:3453"
+   ],
+   "note": "explorer.exe launched payload.exe from user Downloads folder, which drives the attack"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1105",
+   "note": "payload.exe resides in Downloads but its download is not shown in evidence"
+  },
+  {
+   "id": "T1134.001",
+   "note": "payload.exe recorded under different user contexts after UAC consent; most likely elevation, not token theft"
+  },
+  {
+   "id": "T1041",
+   "note": "payload.exe holds outbound connection to remote host on 8443; no exfiltration shown"
+  }
+ ],
+ "absent": [
+  "T1003.001",
+  "T1003.002",
+  "T1003.003",
+  "T1003.004",
+  "T1003.006",
+  "T1012",
+  "T1021.002",
+  "T1021.003",
+  "T1021.006",
+  "T1033",
+  "T1047",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1057",
+  "T1082",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1543.003",
+  "T1686"
+ ],
+ "evidence_truncated_sections": []
+}

@@ -1,0 +1,108 @@
+{
+ "capture_id": "SDWIN-220708104215",
+ "labels_mapped": [
+  "T1685.001"
+ ],
+ "present": [
+  {
+   "id": "T1204.002",
+   "refs": [
+    "psh_disable_eventlog_service_startuptype_modification.zip#psh_disable_eventlog_service_startuptype_modification.json:69",
+    "psh_disable_eventlog_service_startuptype_modification.zip#psh_disable_eventlog_service_startuptype_modification.json:2867"
+   ],
+   "note": "explorer.exe launched payload.exe from Downloads, starting the attack"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1003.001",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1003.003",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1003.004",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1012",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1057",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1134.001",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1055.001",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1055.002",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1055.003",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1686",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1021.003",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1021.006",
+   "note": "possible via PowerShell or implant tooling; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1105",
+   "note": "payload.exe present in Downloads; arrival not shown; remote-control tool"
+  },
+  {
+   "id": "T1041",
+   "note": "payload.exe holds an outbound connection to 192.168.56.40:8443; file sending cannot be ruled out"
+  },
+  {
+   "id": "T1033",
+   "note": "implant session active; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1082",
+   "note": "implant session active; powershell_host section truncated, so PowerShell-driven activity cannot be ruled out"
+  },
+  {
+   "id": "T1047",
+   "note": "Management.Infrastructure and System.Management loaded by payload.exe; WMI use not shown"
+  },
+  {
+   "id": "T1003.006",
+   "note": "Invoke-DcSync functions loaded into implant session; no invocation seen; section truncated"
+  },
+  {
+   "id": "T1003.002",
+   "note": "lsass wrote HKLM\\SAM\\SAM\\...\\000003E9\\F around payload.exe start; likely routine, cannot tell"
+  }
+ ],
+ "absent": [
+  "T1021.002",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1543.003"
+ ],
+ "evidence_truncated_sections": [
+  "powershell_host (19 more unique entries not shown)",
+  "3 unreadable lines"
+ ]
+}

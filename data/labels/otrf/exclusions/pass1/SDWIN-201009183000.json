@@ -1,0 +1,79 @@
+{
+ "capture_id": "SDWIN-201009183000",
+ "labels_mapped": [
+  "T1021.003"
+ ],
+ "present": [
+  {
+   "id": "T1021.002",
+   "refs": [
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:12879",
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:12883",
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:12885",
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:12888"
+   ],
+   "note": "Network logon by attacker account followed by C$ share access writing iertutil.dll"
+  },
+  {
+   "id": "T1105",
+   "refs": [
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:22621",
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:12873"
+   ],
+   "note": "Remote-control process wrote a DLL to disk; DLL also written to target over SMB"
+  },
+  {
+   "id": "T1055.002",
+   "refs": [
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:21280",
+    "covenant_dcom_iertutil_dll_hijack.zip#covenant_dcom_iertutil_dll_hijack_2020-10-09183000.json:21274"
+   ],
+   "note": "Remote thread from iexplore into unknown process with start address outside a module; full-access handle to notepad"
+  }
+ ],
+ "unsure": [
+  {
+   "id": "T1055.001",
+   "note": "Injected remote thread observed; cannot tell whether a DLL was loaded in target"
+  },
+  {
+   "id": "T1055.003",
+   "note": "Injection observed; thread hijack variant cannot be excluded from evidence"
+  },
+  {
+   "id": "T1041",
+   "note": "Spawned process holds outbound connection to external host on port 80; no data collection shown, cannot rule out"
+  },
+  {
+   "id": "T1021.006",
+   "note": "svchost connections to local port 5985 and a WMI watch for wsmprovhost; probably routine lab WinRM listener, but cannot rule out"
+  }
+ ],
+ "absent": [
+  "T1003.001",
+  "T1003.002",
+  "T1003.003",
+  "T1003.004",
+  "T1003.006",
+  "T1012",
+  "T1033",
+  "T1047",
+  "T1057",
+  "T1082",
+  "T1134.001",
+  "T1204.002",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010",
+  "T1543.003",
+  "T1685.001",
+  "T1686"
+ ],
+ "evidence_truncated_sections": [
+  "process_access",
+  "registry"
+ ]
+}

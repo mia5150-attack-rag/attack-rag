@@ -1,0 +1,97 @@
+{
+ "capture_id": "SDWIN-200918145959",
+ "labels_mapped": [
+  "T1021.003"
+ ],
+ "present": [],
+ "unsure": [
+  {
+   "id": "T1105",
+   "note": "MoveExcelXLL.exe targets 172.18.39.6 with C:\\programdata\\calc.xll (line 2621); remote file write not shown; powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1204.002",
+   "note": "EXCEL.EXE started via automation and loaded C:\\ProgramData\\calc.xll (lines 2957, 3876); cannot tell if part of labelled technique only"
+  },
+  {
+   "id": "T1021.002",
+   "note": "Type 3 logon by pgustavo from 172.18.39.5 (line 2921); no ADMIN$/C$ share events shown, remote file placement possible"
+  },
+  {
+   "id": "T1047",
+   "note": "WMI-Activity ExecQuery events by pgustavo on WORKSTATION6 (lines 3578, 3582) and WmiPrvSE starts; origin unclear"
+  },
+  {
+   "id": "T1082",
+   "note": "Win32_ComputerSystemProduct/DiskDrive WMI queries by pgustavo (lines 3578, 3582); powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1012",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1033",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1041",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1057",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1134.001",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1543.003",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1685.001",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1686",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1003.001",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1003.002",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1003.003",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1003.004",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  },
+  {
+   "id": "T1003.006",
+   "note": "powershell and powershell_host truncated (44 and 94 more unique entries); visible entries are routine system configuration activity"
+  }
+ ],
+ "absent": [
+  "T1021.006",
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1218.001",
+  "T1218.002",
+  "T1218.003",
+  "T1218.004",
+  "T1218.005",
+  "T1218.010"
+ ],
+ "evidence_truncated_sections": [
+  "powershell",
+  "powershell_host"
+ ]
+}
