@@ -1,0 +1,40 @@
+technique_id,name,revoked,deprecated,source
+T1003,OS Credential Dumping,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1003.001,LSASS Memory,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1003.002,Security Account Manager,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1003.003,NTDS,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1003.004,LSA Secrets,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1003.006,DCSync,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1012,Query Registry,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1021,Remote Services,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1021.002,SMB/Windows Admin Shares,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1021.003,Distributed Component Object Model,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1021.006,Windows Remote Management,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1033,System Owner/User Discovery,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1041,Exfiltration Over C2 Channel,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1047,Windows Management Instrumentation,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1055,Process Injection,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1055.001,Dynamic-link Library Injection,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1055.002,Portable Executable Injection,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1055.003,Thread Execution Hijacking,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1057,Process Discovery,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1082,System Information Discovery,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1105,Ingress Tool Transfer,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1134.001,Token Impersonation/Theft,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1204.002,Malicious File,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218,System Binary Proxy Execution,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.001,Compiled HTML File,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.002,Control Panel,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.003,CMSTP,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.004,InstallUtil,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.005,Mshta,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1218.010,Regsvr32,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1543.003,Windows Service,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1562,Impair Defenses,True,False,mitre/cti 8543c5b enterprise-attack.json
+T1562.002,Disable Windows Event Logging,True,False,mitre/cti 8543c5b enterprise-attack.json
+T1562.004,Disable or Modify System Firewall,True,False,mitre/cti 8543c5b enterprise-attack.json
+T1587.001,Malware,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1608.001,Upload Malware,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1685,Disable or Modify Tools,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1685.001,Disable or Modify Windows Event Log,False,False,mitre/cti 8543c5b enterprise-attack.json
+T1686,Disable or Modify System Firewall,False,False,mitre/cti 8543c5b enterprise-attack.json
