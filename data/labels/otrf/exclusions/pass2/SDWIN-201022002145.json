@@ -1,0 +1,8 @@
+{"capture_id": "SDWIN-201022002145", "labels_mapped": ["T1218.001"], "present": [
+{"id": "T1105", "refs": ["psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:185", "psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:188", "psh_hh_local_html_payload.zip#psh_hh_local_html_payload_2020-10-2200214526.json:328"], "note": "powershell wrote C:\\ProgramData\\T1218.001.chm right after outbound 443 connections from powershell"}
+], "unsure": [
+{"id": "T1685.001", "note": "Security 1102 and System 104 log-cleared events sit at the very start of the capture and no command, process or registry change explains them, so whether they belong to the attack cannot be settled."}
+], "absent": ["T1003.001", "T1003.002", "T1003.003", "T1003.004", "T1003.006", "T1012", "T1021.002", "T1021.003", "T1021.006", "T1033", "T1041", "T1047", "T1055.001", "T1055.002", "T1055.003", "T1057", "T1082", "T1134.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1543.003", "T1686", "T1204.002"], "resolved": [
+{"id": "T1204.002", "from": "unsure", "to": "absent", "searches": [". (events 1,4688; hh.exe has powershell as parent and cmd /c calc.exe as child, no Office or explorer launch)"]},
+{"id": "T1685.001", "from": "unsure", "to": "unsure", "searches": [". (events 1102,104)", "wevtutil|auditpol|Clear-EventLog|EventLog\\|MiniNt|Remove-EventLog|Limit-EventLog", "powershell (events 4103,4104)", "Clear|wevt (events 4103,4104,1,4688,12,13)"]}
+]}

@@ -1,0 +1,11 @@
+{"capture_id": "SDWIN-200806022635", "labels_mapped": ["T1021.002"], "present": [
+{"id": "T1543.003", "refs": ["covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:1011", "covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:1020", "covenant_sharpsc_create_dcerpc_smb_svcctl.zip#covenant_sharpsc_create_dcerpc_smb_svcctl_2020-08-06022635.json:997"], "note": "New service Cyb3rWard0g with ImagePath GruntHTTP2.exe created (7045, 4697, Services registry keys)"}
+], "unsure": [
+{"id": "T1204.002", "note": "GruntHTTP.exe runs from the user Desktop but the capture holds no process-creation event for it, so who launched it cannot be shown."}
+], "absent": ["T1003.001", "T1003.002", "T1003.003", "T1003.004", "T1003.006", "T1012", "T1021.006", "T1033", "T1055.001", "T1055.002", "T1055.003", "T1057", "T1082", "T1134.001", "T1218.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1685.001", "T1686", "T1105", "T1021.003", "T1047", "T1041"], "resolved": [
+{"id": "T1105", "from": "unsure", "to": "absent", "searches": ["Grunt", "\\.(exe|dll|ps1|bat|vbs|dmp) (events 11,15,23,26)", "Security 5140,5145 (share access)", "DownloadFile|DownloadString|Invoke-WebRequest|certutil|bitsadmin|curl|wget|Start-BitsTransfer"]},
+{"id": "T1204.002", "from": "unsure", "to": "unsure", "searches": ["Grunt", "Desktop", "GruntHTTP|explorer (events 1,4688)", "Image.*(Grunt|Desktop) (events 11,15)", ". (Sysmon 1)"]},
+{"id": "T1021.003", "from": "unsure", "to": "absent", "searches": ["Grunt", ". (Sysmon 1)", ". (Security 4688)", "wmic|Invoke-WmiMethod|Win32_Process", ". (Sysmon 3)"]},
+{"id": "T1047", "from": "unsure", "to": "absent", "searches": ["wmi (events 5857,5858,5860,5861,19,20,21)", "wmic|Invoke-WmiMethod|Win32_Process", ". (Sysmon 1)", "ProcessId.{1,5}(3256|0xcb8)", ". (Sysmon 22)"]},
+{"id": "T1041", "from": "unsure", "to": "absent", "searches": ["Grunt", "Image.*(GruntHTTP) (events 3,22,5156)", ". (Sysmon 3)", "DownloadFile|DownloadString|Invoke-WebRequest|certutil|bitsadmin|curl|wget|Start-BitsTransfer"]}
+]}
