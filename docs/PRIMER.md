@@ -6,7 +6,7 @@ _Exported 2026-10-12 from the Word master kept by Michel (Primer - attack-rag.do
 
 A plain-language explanation of the project for the team. The proposal is the formal version; this file is for understanding it well enough to explain any part of it, which the Brief requires of every member.
 
-Status: working draft, updated 2026-10-11 (proposal approved; data selected).
+Status: working draft, updated 2026-10-12 (proposal approved; data selected; query set built).
 
 Where something is still undecided, it says so and points to docs/DECISIONS.md.
 
@@ -82,11 +82,11 @@ The other 178 events are ordinary background activity.
 
 Take a sample query, such as "Did anything on this host try to read credential material from memory?" The system could take three approaches:
 
-1.  **Keyword baseline:** searches the logs for words tied to technique descriptions. May find "lsass" and do well here; will struggle when the evidence is spread across fields or phrased differently.
+- **Keyword baseline:** searches the logs for words tied to technique descriptions. May find "lsass" and do well here; will struggle when the evidence is spread across fields or phrased differently.
 
-2.  **No-retrieval:** gets a random sample of events. With 6 relevant events out of 184, a random sample will often miss all of them, and the model must guess.
+- **No-retrieval:** gets a random sample of events. With 6 relevant events out of 184, a random sample will often miss all of them, and the model must guess.
 
-3.  **RAG:** retrieves the chunks most similar to the query. If retrieval works, the LSASS access and dump events are in the prompt, and the model can name T1003.001 from evidence.
+- **RAG:** retrieves the chunks most similar to the query. If retrieval works, the LSASS access and dump events are in the prompt, and the model can name T1003.001 from evidence.
 
 ### Scoring:
 
@@ -124,15 +124,15 @@ The no-retrieval arm replaces step 6 with a seeded random sample of the same siz
 
 ### Controls
 
-4.  **Queries never name the technique** (D14), or the question would give away the answer.
+- **Queries never name the technique** (D14), or the question would give away the answer.
 
-5.  **Test split frozen first** (D5): the captures used for the final numbers are set aside before anyone tunes prompts, and whoever writes the evaluation queries does not tune prompts (D6).
+- **Test split frozen first** (D5): the captures used for the final numbers are set aside before anyone tunes prompts, and whoever writes the evaluation queries does not tune prompts (D6).
 
-6.  **Label-shuffle control** (D15): score each system against deliberately wrong labels. A good score there means something is broken.
+- **Label-shuffle control** (D15): score each system against deliberately wrong labels. A good score there means something is broken.
 
-7.  **Hand-read 10 outputs**: check that correct answers are correct for the right reasons.
+- **Hand-read 10 outputs**: check that correct answers are correct for the right reasons.
 
-8.  **Intervals** (D16): report bootstrap confidence intervals, so a small difference is not mistaken for a real one.
+- **Intervals** (D16): report bootstrap confidence intervals, so a small difference is not mistaken for a real one.
 
 ### The project timeline (from the approved proposal, Table 2)
 
@@ -226,11 +226,11 @@ It meets all four. Each capture is a recording of one simulated attack in a lab,
 
 Chosen for the trial only:
 
-9.  **Small** (184 events), so it can be read by hand.
+- **Small** (184 events), so it can be read by hand.
 
-10. **One technique** (T1003.001), so the "correct answer" is unambiguous.
+- **One technique** (T1003.001), so the "correct answer" is unambiguous.
 
-11. **Host logs only**, which is what the pipeline reads first.
+- **Host logs only**, which is what the pipeline reads first.
 
 Trade-off: credential dumping via comsvcs.dll is widely written about, so contamination risk is high. Acceptable for a feasibility check; it is not evidence about the main claim.
 
@@ -252,25 +252,25 @@ Trade-off: credential dumping via comsvcs.dll is widely written about, so contam
 
 The main open decisions, all in docs/DECISIONS.md:
 
-12. **D2**: score at technique level (T1003), sub-technique level (T1003.001), or report both.
+- **D2**: score at technique level (T1003), sub-technique level (T1003.001), or report both.
 
-13. **D3**: how to average scores across queries and captures.
+- **D3**: how to average scores across queries and captures.
 
-14. **D8**: whether the model emits IDs directly or a separate step maps its answer to IDs.
+- **D8**: whether the model emits IDs directly or a separate step maps its answer to IDs.
 
-15. **D9**: how to chunk events.
+- **D9**: how to chunk events.
 
-16. **D10**: whether the published 82% and 19% figures are comparable to our metric at all.
+- **D10**: whether the published 82% and 19% figures are comparable to our metric at all.
 
-17. **D11b**: whether to pilot on a smaller Qwen, decided after trial timings.
+- **D11b**: whether to pilot on a smaller Qwen, decided after trial timings.
 
-18. **D18**: exact design of the keyword baseline.
+- **D18**: exact design of the keyword baseline.
 
-19. **D22**: whether to replace the lab's user, machine and domain names with neutral stand-ins before indexing, so the model cannot recognise the public dataset. Decide before the first full index.
+- **D22**: whether to replace the lab's user, machine and domain names with neutral stand-ins before indexing, so the model cannot recognise the public dataset. Decide before the first full index.
 
-20. **D24**: how to score labels that cannot show up in the logs we use (for example "developed a tool", which happens before the attack).
+- **D24**: how to score labels that cannot show up in the logs we use (for example "developed a tool", which happens before the attack).
 
-21. **D28**: some captures come as several files; we propose treating them as one capture.
+- **D28**: some captures come as several files; we propose treating them as one capture.
 
 # Appendix: The Trial
 
