@@ -32,6 +32,9 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
   term hits only, recorded on D33).
 - Filling the check set on the 30-capture sample and the event-word overlap filter wait on the spot check, since
   incident anchors may change.
+- Decisions moved to adopted (Michel, pending Michael and Xin): D6 (query writer does not tune prompts; blinding rule),
+  D14 (no technique names in queries; enforced by filters), D25 (anchor rules plus spot check; settled once the spot
+  check confirms the anchors). D32 notes that the same workflow produced the anchors. Still for the team: D22, D28.
 
 ### Update (2026-10-12, morning)
 
