@@ -86,6 +86,13 @@ Every question must be answerable by naming techniques, because that is what is 
 - two-word overlap with the ATT&CK names and descriptions of the true techniques;
 - word overlap with the capture's events.
 
+At full scale (2026-10-12), plain word overlap flags almost every query, because PowerShell and Message text carry
+ordinary English. The overlap filter is therefore a review aid, defined in `scripts/build_queries.py`: content words of
+the filled query (function words and slot values exempt) that occur in the capture's events and in at most one third
+of the 66 captures (22, above the largest family's 17) are flagged. The threshold was fixed before the flagged words
+were seen. Flags are reviewed at wording level (word and number of captures, no capture IDs), so the query writer can
+review them without reading events. Technical terms are caught earlier by the forbidden-terms filter.
+
 **Human review**, second. Each query is checked against five questions:
 
 1. Does it hint at the answer?

@@ -35,6 +35,14 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 - Decisions moved to adopted (Michel, pending Michael and Xin): D6 (query writer does not tune prompts; blinding rule),
   D14 (no technique names in queries; enforced by filters), D25 (anchor rules plus spot check; settled once the spot
   check confirms the anchors). D32 notes that the same workflow produced the anchors. Still for the team: D22, D28.
+- Query builder extended (plan items 6 and 7): fills the check set (81 queries on the 30-capture sample) and runs the
+  event-word overlap filter on both sets. Filter kept as a review aid (Michel, option 1), definition in
+  `QUERY_METHOD.md` section 8. Dry run: flagged words are all generic question vocabulary; review recorded at the freeze.
+- **For Michael and Xin (cleaning, retrieval):** a pooled check found generic English words (for example "timestamps",
+  "response", "report") concentrated in the captures of single technique families, likely because each family was
+  recorded in its own batches with shared background text. A system could separate families by background text rather
+  than attack evidence. Worth checking in cleaning and in retrieval analysis: `python scripts/family_vocab_check.py`
+  (names families, so Michel does not run it).
 
 ### Update (2026-10-12, morning)
 

@@ -1,0 +1,116 @@
+{
+ "meta": {
+  "source": "data/eval/check_set/check_set_v1.xlsx",
+  "source_sha256": "6769d9c326435b605dfb1012a65c87b6adc117385d83ee274470d2651934f23b",
+  "author": "Michel (D33); placeholders inserted mechanically by Claude",
+  "frozen": "2026-10-12",
+  "note": "Machine-readable copy of the Questions sheet, column F. The workbook is the authoring record."
+ },
+ "wordings": [
+  {
+   "id": "HA01",
+   "use": "advisory",
+   "qtype": "identification",
+   "anchor": "",
+   "template": "Investigate whether activity on {host} matches {candidates} in {time_window}. If so, explain what happened, and which hosts, accounts, processes, or files were involved. Show the supporting evidence. If you find no matches, say so and flag any gaps in the available data."
+  },
+  {
+   "id": "HA02",
+   "use": "advisory",
+   "qtype": "timeline",
+   "anchor": "",
+   "template": "Check {host} for activity that matches {candidates} in {time_window}. If you see matching activity, put it in order. What happened first, and what followed? Include timestamps and supporting evidence. If you find no matches, say so and flag any gaps in the available data."
+  },
+  {
+   "id": "HA03",
+   "use": "advisory",
+   "qtype": "remediation",
+   "anchor": "",
+   "template": "Check {candidates} against {host} in {time_window}. If any match, state which ones. Based on what we've found, identify what we should contain, what evidence we should collect, and what we should check next. Explain what each step would address, and flag anything we need to confirm before acting. If you find no matches, say so and flag any gaps in the available data."
+  },
+  {
+   "id": "HP01",
+   "use": "proactive",
+   "qtype": "identification",
+   "anchor": "",
+   "template": "Evaluate whether any unusual activity on {host} in {time_window} warrants a closer look. Show the evidence and explain what happened. If nothing stands out, say so and flag any gaps in the available data."
+  },
+  {
+   "id": "HP02",
+   "use": "proactive",
+   "qtype": "timeline",
+   "anchor": "",
+   "template": "Investigate {host} for unusual activity in {time_window}. If you find suspicious activity, say what happened, and which hosts, accounts, processes, or files were involved. Walk me through the sequence with timestamps and supporting evidence. Flag any gaps or uncertainty, and don’t assume events are connected just because they happened close together."
+  },
+  {
+   "id": "HP03",
+   "use": "proactive",
+   "qtype": "remediation",
+   "anchor": "",
+   "template": "Investigate {host} for unusual activity in {time_window}. If you find suspicious activity, say what we should contain, what evidence we should collect, and what we should check next. Explain why each step is warranted, and flag anything we need to confirm before acting. If nothing stands out, say so and flag any gaps in the available data."
+  },
+  {
+   "id": "HI01",
+   "use": "incident",
+   "qtype": "identification",
+   "anchor": "user",
+   "template": "An alert names account {anchor} in {time_window}, and we’re investigating it as a security incident. Discover what we can establish from that clue. Identify the activity and any hosts, other accounts, processes, or files involved, with evidence for each finding. What remains unclear?"
+  },
+  {
+   "id": "HI02",
+   "use": "incident",
+   "qtype": "identification",
+   "anchor": "process",
+   "template": "Help me piece together this incident. The only starting clue is an alert naming {anchor} on {host} in {time_window}. Identify the activity and any accounts, hosts, other processes, or files involved. Support the findings with evidence and flag anything we can’t establish."
+  },
+  {
+   "id": "HI03",
+   "use": "incident",
+   "qtype": "identification",
+   "anchor": "time",
+   "template": "An alert fired on {host} at {anchor}, and we’re treating it as a security incident. What can we establish about the activity around that time? Identify the hosts, accounts, processes, or files involved, with supporting evidence, and flag what remains unclear."
+  },
+  {
+   "id": "HI04",
+   "use": "incident",
+   "qtype": "timeline",
+   "anchor": "user",
+   "template": "Help me piece together this incident. The only starting clue is an alert naming account {anchor} on {host} during {time_window}. What’s the earliest relevant activity we can find, and how did events unfold from there? Use timestamps and evidence to establish the order, and flag any connections we can’t confirm."
+  },
+  {
+   "id": "HI05",
+   "use": "incident",
+   "qtype": "timeline",
+   "anchor": "process",
+   "template": "For this incident, trace the sequence around {anchor} in {time_window} on {host}. What led up to it, and what happened afterward? Include timestamps and evidence, and distinguish confirmed links between events from connections that remain uncertain."
+  },
+  {
+   "id": "HI06",
+   "use": "incident",
+   "qtype": "timeline",
+   "anchor": "time",
+   "template": "Help me reconstruct this incident from the alert on {host} at {anchor}. What relevant activity came before that point, and what followed? Include timestamps and evidence, and flag any gaps or connections we can’t confirm."
+  },
+  {
+   "id": "HI07",
+   "use": "incident",
+   "qtype": "remediation",
+   "anchor": "user",
+   "template": "We received an alert involving account {anchor} on {host} during {time_window}, and we’re treating it as a security incident. Recommend containment, evidence collection, and follow-up checks based on what we can establish. Prioritize the steps and explain where we need more information before acting."
+  },
+  {
+   "id": "HI08",
+   "use": "incident",
+   "qtype": "remediation",
+   "anchor": "process",
+   "template": "We have {anchor} in {time_window} on {host} as the starting clue for an incident. Where should we focus our response? Prioritize what to contain, what evidence to preserve, and what to check next. Explain how the findings justify each step and what needs confirmation before we act."
+  },
+  {
+   "id": "HI09",
+   "use": "incident",
+   "qtype": "remediation",
+   "anchor": "time",
+   "template": "Where should we focus our response to the incident flagged at {anchor}? Use the available evidence related to {host} to prioritize containment, evidence collection, and follow-up checks. Explain why each step is warranted and what we need to confirm before acting."
+  }
+ ]
+}

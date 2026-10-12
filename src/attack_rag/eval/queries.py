@@ -22,11 +22,21 @@ Design (decided 2026-10-11 and 2026-10-12):
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass, field
-from typing import Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 QTYPES = ("identification", "timeline", "remediation")
 ANCHOR_TYPES = ("user", "process", "time")
+
+# Function words ignored by the event-word overlap filter: they say nothing about any event.
+STOP = frozenset("""a an the of to in on for and or by with from as at is are be been was were this that these those
+it its into via any all each other their there than then also such not no one two more most some only if so what
+which when where who how whether we our us you your me my i do did does can could should would will may might
+just about after before around up down out over under again further once here both few own same too very has have
+had having being""".split())
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+_WORD = re.compile(r"[a-z0-9]+")
 
 
 def parent(technique_id: str) -> str:
@@ -111,6 +121,99 @@ def render(text: str, values: Mapping[str, str]) -> str:
     if "{" in out:
         raise ValueError(f"unfilled placeholder in: {out}")
     return out
+
+
+def words(text: str) -> set[str]:
+    """Lower-case alphanumeric tokens; camelCase is split first, so 'TargetImage' gives target, image."""
+    return set(_WORD.findall(_CAMEL.sub(" ", text).lower()))
+
+
+def event_words(event: Any) -> set[str]:
+    """Tokens of every field name and value of one event, recursively."""
+    out: set[str] = set()
+    if isinstance(event, Mapping):
+        for k, v in event.items():
+            out |= words(str(k)) | event_words(v)
+    elif isinstance(event, list):
+        for v in event:
+            out |= event_words(v)
+    elif event is not None:
+        out |= words(str(event))
+    return out
+
+
+def content_words(text: str, min_len: int = 3) -> set[str]:
+    """Words of a wording that the overlap filter checks: no function words, no short tokens."""
+    return {w for w in words(text) if len(w) >= min_len and w not in STOP}
+
+
+def event_overlap(text: str, slot_text: str, word_events: Mapping[str, int], n_events: int,
+                  min_len: int = 3) -> list[tuple[str, int, float]]:
+    """Query words that occur in the capture's events (QUERY_METHOD.md section 8).
+
+    Words that come from the filled slots (host, time window, log sources, anchor, candidate
+    list) are exempt: they overlap by design. Returns (word, events containing it, fraction of
+    the capture's events), sorted by word.
+    """
+    if n_events <= 0:
+        raise ValueError("capture has no events")
+    own = content_words(text, min_len) - words(slot_text)
+    return sorted((w, word_events[w], word_events[w] / n_events) for w in own if word_events.get(w, 0) > 0)
+
+
+def build_check_set(captures: Sequence[CaptureInputs], sample_ids: Sequence[str], wordings: Sequence[Wording],
+                    main_queries: Sequence[Mapping], names: Mapping[str, str], seed: int):
+    """Fill the hand-written check set (D33) on its capture sample. Returns (queries, gold).
+
+    Each sampled capture gets one advisory and one proactive query; each campaign also gets three
+    incident queries, one per question type with each anchor type once. Question and anchor types
+    rotate over a seeded order so each is used about equally. An advisory query reuses the
+    candidate list of the main-set advisory query of the same capture and question type, so the
+    two sets differ in wording only.
+    """
+    by_id = {c.capture_id: c for c in captures}
+    missing = [cid for cid in sample_ids if cid not in by_id]
+    if missing:
+        raise ValueError(f"sample captures not in the selection: {missing}")
+    cell: dict[tuple[str, str, str], Wording] = {}
+    for w in wordings:
+        key = (w.use, w.qtype, w.anchor_type)
+        if key in cell:
+            raise ValueError(f"two check-set wordings for {key}")
+        cell[key] = w
+    main_adv = {(q["capture_id"], q["qtype"]): q for q in main_queries if q["use"] == "advisory"}
+
+    order = sorted(sample_ids)
+    random.Random(seed).shuffle(order)
+    camp = [cid for cid in order if by_id[cid].is_campaign]
+    queries, gold = [], []
+    for i, cid in enumerate(order):
+        c = by_id[cid]
+        jobs = [(cell[("advisory", QTYPES[i % 3], "")], ""),
+                (cell[("proactive", QTYPES[(i + 1) % 3], "")], "")]
+        if c.is_campaign:
+            r = camp.index(cid) % 3
+            jobs += [(cell[("incident", qt, ANCHOR_TYPES[(k + r) % 3])], ANCHOR_TYPES[(k + r) % 3])
+                     for k, qt in enumerate(QTYPES)]
+        for n, (w, at) in enumerate(jobs, 1):
+            values = dict(c.scope)
+            cand = None
+            if w.use == "advisory":
+                cand = list(main_adv[(cid, w.qtype)]["candidates"])
+                values["candidates"] = ", ".join(f"{t} ({names[t]})" for t in cand)
+            if at:
+                values["anchor"] = c.anchors[at]
+            qid = f"{cid}:h{n:02d}"
+            q = {"query_id": qid, "capture_id": cid, "use": w.use, "qtype": w.qtype, "anchor_type": at,
+                 "wording_id": w.wording_id, "length": w.length, "text": render(w.text, values)}
+            g = {"query_id": qid, "capture_id": cid, "use": w.use, "family": c.family, "is_campaign": c.is_campaign,
+                 "labels": sorted(c.labels), "labels_expanded": sorted(c.labels | c.present_extra)}
+            if cand is not None:
+                q["candidates"] = cand
+                g["candidates_true"] = sorted(set(cand) & set(c.labels))
+            queries.append(q)
+            gold.append(g)
+    return queries, gold
 
 
 def build(captures: Sequence[CaptureInputs], wordings: Sequence[Wording], pool_ids: set[str],
