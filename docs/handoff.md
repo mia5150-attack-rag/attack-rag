@@ -25,6 +25,14 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Core RAG pipeline (Xin, Michael) | Mid Oct | Xin's pilot on the trial capture is on `main` (six commits, 2026-10-11): parser, chunking v2, MiniLM embeddings, Chroma retrieval. Retrieval missed the LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. |
 
+### Update (2026-10-12, evening)
+
+- Check set (D33): Michel's 15 wordings written and placed in `data/eval/check_set/check_set_v1.xlsx` (Questions sheet,
+  column F). Placeholders inserted mechanically by Claude; all rule fixes written by Michel. Filters pass (benign
+  term hits only, recorded on D33).
+- Filling the check set on the 30-capture sample and the event-word overlap filter wait on the spot check, since
+  incident anchors may change.
+
 ### Update (2026-10-12, morning)
 
 - Scoring decisions settled: D2 (report technique and sub-technique, sub-technique main), D3 (average and bootstrap
@@ -59,7 +67,7 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | 7 | Update WORKPLAN and the README working agreements from two people to three (agreement 2 already changed, D29) | Michel |
 | 8 | Spot-check the LLM decoy exclusions and incident anchors (`data/labels/otrf/spot_check/spot_check_v1.xlsx`, Guide tab) | Michael or Xin |
 | 9 | ~~Write the slot-filling code~~ Done 2026-10-12. After the spot check: apply corrections, run `python scripts/build_queries.py`, commit questions and gold as the frozen set | Michel |
-| 10 | Write the 15 hand-written check-set questions (`data/eval/check_set/check_set_v1.xlsx`), then run filters and fill them on the 30-capture sample | Michel |
+| 10 | ~~Write the 15 hand-written check-set questions~~ Done 2026-10-12, filters pass. After the spot check: fill them on the 30-capture sample, run the event-word overlap filter, commit with the main set | Michel |
 | 11 | Replace the stale primer copy in the Claude project with the current Word master | Michel |
 
 ### Member status
@@ -104,6 +112,12 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 ---
 
 ## Michel's working log
+
+### Where we stopped (2026-10-12, evening)
+
+- Wrote the 15 check-set wordings in three drafts (natural style, own words); Claude inserted placeholders and flagged
+  rule breaks only. Final templates in `data/eval/check_set/check_set_v1.xlsx`; filters pass.
+- Next: after the spot check, fill the check set and the main set together, run the event-word overlap filter, freeze.
 
 ### Where we stopped (2026-10-12, morning)
 
