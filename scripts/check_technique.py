@@ -49,9 +49,15 @@ def main() -> None:
              if r["capture_id"] == a.capture_id]
     if not files:
         raise SystemExit(f"unknown capture {a.capture_id}")
-    compiled = [(p, re.compile(p["pattern"], re.I)) for p in pats]
+    compiled = []
+    for p in pats:
+        pat = p["pattern"]
+        if pat.startswith("(?="):
+            pat = "^" + pat
+        compiled.append((p, re.compile(pat, re.I)))
     hits = {i: {} for i in range(len(compiled))}
     counts = [0] * len(compiled)
+    print(f"Scanning {len(files)} archive(s) for {a.capture_id} / {a.technique_id}...", flush=True)
     for f in files:
         with zipfile.ZipFile(RAW / f) as z:
             for m in z.infolist():
@@ -59,12 +65,13 @@ def main() -> None:
                     for i, (_, rx) in enumerate(compiled):
                         if rx.search(line):
                             counts[i] += 1
-                            try:
-                                s = summary(json.loads(line))
-                            except json.JSONDecodeError:
-                                s = line[:300]
-                            if s not in hits[i] and len(hits[i]) < a.max:
-                                hits[i][s] = f"{Path(f).name}#{m.filename}:{n}"
+                            if len(hits[i]) < a.max:
+                                try:
+                                    s = summary(json.loads(line))
+                                except json.JSONDecodeError:
+                                    s = line[:300]
+                                if s not in hits[i]:
+                                    hits[i][s] = f"{Path(f).name}#{m.filename}:{n}"
     print(f"# {a.capture_id} / {a.technique_id}: {len(pats)} patterns")
     for i, (p, _) in enumerate(compiled):
         print(f"\n## {p['where_it_shows']}  ({counts[i]} matching events)")
