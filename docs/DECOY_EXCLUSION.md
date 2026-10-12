@@ -36,7 +36,7 @@ option; wrongly keeping one can corrupt the score. The workflow therefore over-e
 | 3 | Pass 2: each "unsure" is settled by targeted searches of the full raw capture | `scripts/search_capture.py`, `prompts/decoy_exclusion/v0003.md` (Claude Sonnet 5.5) → `exclusions/pass2/` |
 | 4 | Merge: excluded = present plus remaining unsure | `data/labels/otrf/decoy_exclusions.csv` |
 | 5 | Anchors: an agent applies three fixed rules to the 7 LSASS campaigns and cites the events | `prompts/incident_anchors/v0001.md` → `data/labels/otrf/incident_anchors.csv` |
-| 6 | Human spot check | `scripts/build_spot_check.py` → `data/labels/otrf/spot_check/spot_check_v1.xlsx` |
+| 6 | Human spot check, using generic per-technique search patterns written from ATT&CK (independent of the agents' own searches) | `scripts/build_spot_check.py` → `data/labels/otrf/spot_check/spot_check_v1.xlsx`; `docs/technique_search_patterns.csv`, `scripts/check_technique.py`, `scripts/show_event.py` |
 | 7 | Pooled results | `scripts/summarize_exclusions.py` |
 
 **Firewall.** Agents wrote results straight to files and reported only counts. Nothing about any capture's content
