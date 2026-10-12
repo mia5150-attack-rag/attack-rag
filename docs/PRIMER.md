@@ -1,12 +1,12 @@
 # Project primer
 
-_Exported 2026-10-11 from the Word master kept by Michel (Primer - attack-rag.docx). Edit the Word document, then re-export here; this file is the read-only copy for the repository._
+_Exported 2026-10-12 from the Word master kept by Michel (Primer - attack-rag.docx). Edit the Word document, then re-export here; this file is the read-only copy for the repository._
 
 ## Description
 
 A plain-language explanation of the project for the team. The proposal is the formal version; this file is for understanding it well enough to explain any part of it, which the Brief requires of every member.
 
-Status: working draft, updated 2026-10-11 (proposal approved; data selected).
+Status: working draft, updated 2026-10-12 (proposal approved; data selected; query set built).
 
 Where something is still undecided, it says so and points to `docs/DECISIONS.md`.
 
@@ -177,11 +177,15 @@ Every question type must still be answerable by naming techniques, because that 
 
 ### LLM use with constraints
 
-An LLM drafts the queries from the templates, so we can write enough of them. It sees only the template: never the labels, the metadata or the raw logs, because questions written from the logs tend to borrow their words. It comes from a different model family than Qwen, its prompt is versioned in prompts/query_generation/, and the query set is frozen before anyone tunes the systems. Decoys are drawn by code. A team member who does not write queries reads the capture first and excludes techniques that happened but are not labelled.
+An LLM drafts the queries from the templates, so we can write enough of them. It sees only the template: never the labels, the metadata or the raw logs, because questions written from the logs tend to borrow their words. It comes from a different model family than Qwen, its prompt is versioned in prompts/query_generation/, and the query set is frozen before anyone tunes the systems. Decoys are drawn by code, after the captures have been checked for techniques that happened but are not labelled (see Decoys and incident starting points, below).
 
 ### Filters and human review
 
 Code rejects queries that contain technique names, words from the capture metadata, or phrasing shared with the ATT&CK description of the answer. A person then reviews every query: does it hint at the answer, assume something happened, fit its use case, allow scoring by technique, and read like an analyst's question? Each is accepted, edited or rejected with a logged reason, and near-duplicates are dropped. In the trial, ChatGPT drafted 30 queries and the review kept 23 (notebooks/trial/queries.md).
+
+### Decoys and incident starting points
+
+Advisory questions give the system a list of suspected techniques to confirm or rule out: the real one plus a few fakes, called decoys. That only works if every decoy truly did not happen in the capture. The dataset's labels can't guarantee it. Each capture is labelled with the technique it was built to show, but the attacker usually did other things along the way: the trial capture also used PowerShell, rundll32 and log clearing, none of them labelled. If one of those were offered as a decoy, a system that correctly said "yes, this happened" would be marked wrong, punishing exactly the evidence-reading we want to measure. So before decoys are drawn, someone has to read each capture and strike out anything that happened. Michel writes the questions and must not read the logs, and doing it by hand for 66 captures would have taken 11 to 16 hours. An AI workflow did the reading in two passes, citing the log lines behind every judgement and treating anything uncertain as "happened". It reported only totals, never what it found. It identified 133 cases of a technique from our decoy list that happened but isn't labelled, plus 26 it couldn't settle. All 159 are now barred as decoys for their capture. After that, every capture still has between 19 and 29 usable decoys (typically 26). In 7 captures, every close relative of the real technique was struck out, so their decoys come from other families, which makes those questions somewhat easier. The same workflow picked the starting clue for each of the 21 incident questions by rules written in advance. Michael or Xin will check a sample against the logs before the questions are used. The full method is in docs/DECOY_EXCLUSION.md.
 
 ## 7. Why this dataset
 

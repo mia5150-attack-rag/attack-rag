@@ -25,6 +25,16 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Core RAG pipeline (Xin, Michael) | Mid Oct | Xin's pilot on the trial capture is on `main` (six commits, 2026-10-11): parser, chunking v2, MiniLM embeddings, Chroma retrieval. Retrieval missed the LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. |
 
+### Update (2026-10-11, late evening)
+
+- Query pool frozen: 76 of 96 wordings (D30, D31, `QUERY_METHOD.md` section 16).
+- Decoy exclusions for all 66 captures and incident anchors for the 7 LSASS campaigns done by an LLM workflow behind
+  a firewall (D32, `docs/DECOY_EXCLUSION.md`). Spot check by Michael or Xin pending:
+  `data/labels/otrf/spot_check/spot_check_v1.xlsx`, about 1 to 2 hours. Michel must not open anything under
+  `data/labels/` or `data/processed/`.
+- Next for the query set: code that fills the pool's placeholders per capture (scope, seeded candidates, anchors),
+  then a pooled check of the filled queries. Waits on the spot check.
+
 ### Next steps
 
 | # | Item | Owner |
@@ -36,6 +46,8 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | 5 | Read Xin's pilot commits on `main`, so everyone can explain that code | Michel, Michael |
 | 6 | Record the embedding model actually in use (MiniLM, 256-token limit) against D0b | Xin |
 | 7 | Update WORKPLAN and the README working agreements from two people to three (agreement 2 already changed, D29) | Michel |
+| 8 | Spot-check the LLM decoy exclusions and incident anchors (`data/labels/otrf/spot_check/spot_check_v1.xlsx`, Guide tab) | Michael or Xin |
+| 9 | Write the slot-filling code for the query pool once the spot check is done | Michel |
 
 ### Member status
 
@@ -79,6 +91,16 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 ---
 
 ## Michel's working log
+
+### Where we stopped (2026-10-11, late evening)
+
+- Query set: prompt v0002 run in ChatGPT (GPT-6.1 Sol Medium); 96 wordings reviewed, 76 kept, frozen in
+  `data/eval/query_pool/v0002_pool.json`. Host anchors dropped (all LSASS campaigns are single-host).
+- Decoy pool bounded to the 29 selection techniques; ATT&CK renumbering found (T1562 revoked at 8543c5b).
+- Exclusions and anchors produced by LLM agents (two passes; session limit hit twice, resumed after resets; all work
+  committed per wave). Pooled results in `docs/DECOY_EXCLUSION.md`: eligible decoys 19 to 29 per capture, 26
+  judgements left unsure (excluded), 7 captures without a same-family near-miss.
+- Open: spot check (Michael or Xin), slot-filling code, D22 and D28 before the first full index.
 
 ### Where we stopped (2026-10-11, afternoon)
 

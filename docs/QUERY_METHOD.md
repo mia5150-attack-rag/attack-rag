@@ -61,7 +61,8 @@ Every question must be answerable by naming techniques, because that is what is 
 ## 6. Build advisory candidate sets
 
 - The set is the true label plus 2 to 5 decoys, drawn by code with a fixed seed from Windows techniques in MITRE
-  ATT&CK.
+  ATT&CK. For the full study, decoys come from the 29-technique pool of our selection and exclusions are
+  LLM-assisted with a human spot check (`docs/DECOY_EXCLUSION.md`, D32).
 - Before decoys are drawn, a person reads the capture and excludes techniques that happened but are not labelled, and
   the label's parent technique. Otherwise a correct answer is scored as wrong.
 - For the full study, near-miss decoys (sibling sub-techniques) are drawn alongside random ones, which are easy to
