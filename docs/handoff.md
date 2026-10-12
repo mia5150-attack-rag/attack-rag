@@ -128,6 +128,8 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 
 - Wrote the 15 check-set wordings in three drafts (natural style, own words); Claude inserted placeholders and flagged
   rule breaks only. Final templates in `data/eval/check_set/check_set_v1.xlsx`; filters pass.
+- Next session first: team stock-take against `docs/WORKPLAN.md`, as a spreadsheet of work done and work left
+  (item, owner, status, dates, dependencies).
 - Next: after the spot check, fill the check set and the main set together, run the event-word overlap filter, freeze.
 
 ### Where we stopped (2026-10-12, morning)
