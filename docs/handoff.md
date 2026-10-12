@@ -25,6 +25,17 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Core RAG pipeline (Xin, Michael) | Mid Oct | Xin's pilot on the trial capture is on `main` (six commits, 2026-10-11): parser, chunking v2, MiniLM embeddings, Chroma retrieval. Retrieval missed the LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. |
 
+### Update (2026-10-12, morning)
+
+- Scoring decisions settled: D2 (report technique and sub-technique, sub-technique main), D3 (average and bootstrap
+  by capture, LSASS campaigns separate), D23 (off-list advisory answers ignored, off-list rate reported), D24
+  (published labels main key, labels plus the decoy check's extras as a second column; labels never edited).
+- Query builder written and tested (`src/attack_rag/eval/queries.py`, `scripts/build_queries.py`). Dry run on real
+  inputs: 438 queries, all checks pass. Not yet run for real: waits on the spot check, then build once and freeze.
+- Hand-written check set (D33): blank workbook `data/eval/check_set/check_set_v1.xlsx` with Michel; 30-capture
+  sample drawn (`data/labels/otrf/check_set_sample.csv`).
+- Primer: Michel's style-edited Word file is the master; `docs/PRIMER.md` re-exported from it.
+
 ### Update (2026-10-11, late evening)
 
 - Query pool frozen: 76 of 96 wordings (D30, D31, `QUERY_METHOD.md` section 16).
@@ -47,7 +58,9 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | 6 | Record the embedding model actually in use (MiniLM, 256-token limit) against D0b | Xin |
 | 7 | Update WORKPLAN and the README working agreements from two people to three (agreement 2 already changed, D29) | Michel |
 | 8 | Spot-check the LLM decoy exclusions and incident anchors (`data/labels/otrf/spot_check/spot_check_v1.xlsx`, Guide tab) | Michael or Xin |
-| 9 | Write the slot-filling code for the query pool once the spot check is done | Michel |
+| 9 | ~~Write the slot-filling code~~ Done 2026-10-12. After the spot check: apply corrections, run `python scripts/build_queries.py`, commit questions and gold as the frozen set | Michel |
+| 10 | Write the 15 hand-written check-set questions (`data/eval/check_set/check_set_v1.xlsx`), then run filters and fill them on the 30-capture sample | Michel |
+| 11 | Replace the stale primer copy in the Claude project with the current Word master | Michel |
 
 ### Member status
 
@@ -91,6 +104,14 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 ---
 
 ## Michel's working log
+
+### Where we stopped (2026-10-12, morning)
+
+- Settled D2, D3, D23, D24 (scoring). Built and dry-ran the query builder (438 queries; questions and gold in
+  separate files). Primer paragraph on decoys added; Word master restyled by Michel, lists and status line fixed.
+- Request sent to Michael for the spot check (`data/labels/otrf/spot_check/spot_check_v1.xlsx`).
+- Next: write the check-set questions (natural style, no AI drafting, without consulting the ChatGPT pool), then
+  filters, then build. Start a fresh chat for that work; this one is long.
 
 ### Where we stopped (2026-10-11, late evening)
 
