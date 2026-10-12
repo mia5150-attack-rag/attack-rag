@@ -1,0 +1,14 @@
+{"capture_id": "SDWIN-201026235835", "labels_mapped": ["T1055"], "present": [], "unsure": [], "absent": ["T1012", "T1021.002", "T1021.003", "T1021.006", "T1033", "T1041", "T1047", "T1057", "T1082", "T1218.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1543.003", "T1686", "T1055.001", "T1055.002", "T1055.003", "T1003.001", "T1003.002", "T1003.003", "T1003.004", "T1003.006", "T1134.001", "T1204.002", "T1105", "T1685.001"], "resolved": [
+{"id": "T1055.001", "from": "unsure", "to": "absent", "searches": [". (event 8)", ". (event 10, access masks and source/target pairs)", ". (events 1,4688, process chain)"]},
+{"id": "T1055.002", "from": "unsure", "to": "absent", "searches": [". (event 8)", ". (event 10, access masks and source/target pairs)", "Herpaderping|wardog\\.exe (event 10)"]},
+{"id": "T1055.003", "from": "unsure", "to": "absent", "searches": [". (event 8)", "Herpaderping|wardog\\.exe (event 10, GrantedAccess values)", "lsass (event 10)"]},
+{"id": "T1003.001", "from": "unsure", "to": "absent", "searches": ["sekurlsa|lsadump|privilege::|token::|minidump|comsvcs|\\.dmp", "lsass (event 10)", ". (event 11,15,23)"]},
+{"id": "T1003.002", "from": "unsure", "to": "absent", "searches": ["reg\\s+(save|export)|HKLM.{1,2}(SAM|SECURITY)|ntdsutil|vssadmin|ntds\\.dit|ninjacopy|esentutl", "sekurlsa|lsadump|privilege::|token::|minidump|comsvcs|\\.dmp"]},
+{"id": "T1003.003", "from": "unsure", "to": "absent", "searches": ["reg\\s+(save|export)|HKLM.{1,2}(SAM|SECURITY)|ntdsutil|vssadmin|ntds\\.dit|ninjacopy|esentutl", ". (event 11,15,23)"]},
+{"id": "T1003.004", "from": "unsure", "to": "absent", "searches": ["reg\\s+(save|export)|HKLM.{1,2}(SAM|SECURITY)|ntdsutil|vssadmin|ntds\\.dit|ninjacopy|esentutl", "sekurlsa|lsadump|privilege::|token::|minidump|comsvcs|\\.dmp", ". (events 4662,5140,5145,4656)"]},
+{"id": "T1003.006", "from": "unsure", "to": "absent", "searches": ["1131f6aa|1131f6ad|89e95b76|dcsync", "sekurlsa|lsadump|privilege::|token::|minidump|comsvcs|\\.dmp", ". (event 4662)"]},
+{"id": "T1134.001", "from": "unsure", "to": "absent", "searches": ["incognito|steal_token|getsystem|DuplicateToken|ImpersonateLoggedOn", "sekurlsa|lsadump|privilege::|token::|minidump|comsvcs|\\.dmp", ". (events 1,4688, users of parent and child)"]},
+{"id": "T1204.002", "from": "unsure", "to": "absent", "searches": [". (events 1,4688, parent chain)", "explorer (events 1,4688)", "ParentImage/ParentProcessName of Herpaderping|wardog\\.exe (events 1,4688)"]},
+{"id": "T1105", "from": "unsure", "to": "absent", "searches": ["certutil|bitsadmin|Invoke-WebRequest|curl|wget|DownloadFile|DownloadString", ". (event 11,15,23)", ". (events 3,19,20,21,13,12,14)"]},
+{"id": "T1685.001", "from": "unsure", "to": "absent", "searches": [". (events 1102,104)", "wevtutil|auditpol|MiniNt|Services.EventLog|EventLog.{0,40}(Start|stop)|sc\\.exe|Set-Service|Clear-EventLog|Remove-EventLog"]}
+]}

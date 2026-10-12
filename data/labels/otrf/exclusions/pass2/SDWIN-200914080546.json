@@ -1,0 +1,22 @@
+{"capture_id": "SDWIN-200914080546", "labels_mapped": ["T1047"], "present": [], "unsure": [], "absent": ["T1204.002", "T1218.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1543.003", "T1003.002", "T1021.002", "T1021.003", "T1021.006", "T1685.001", "T1686", "T1105", "T1041", "T1012", "T1033", "T1057", "T1082", "T1134.001", "T1055.001", "T1055.002", "T1055.003", "T1003.001", "T1003.003", "T1003.004", "T1003.006"], "resolved": [
+{"id": "T1003.002", "from": "unsure", "to": "absent", "searches": ["reg(\\.exe)? +(save|export)|\\\\SAM\\b|ntdsutil|vssadmin|sekurlsa|lsadump|comsvcs|procdump", "SAM key hits are only lsass writes coinciding with the net user /add account creation; no hive save, export or copy"]},
+{"id": "T1021.002", "from": "unsure", "to": "absent", "searches": ["ADMIN\\$|\\bC\\$|svcctl|PsExec|IPC\\$", "events 5140,5145,4697,7045,4698 (only SYSVOL policy reads by computer accounts, routine)"]},
+{"id": "T1021.003", "from": "unsure", "to": "absent", "searches": ["DllHost|mmc\\.exe|ShellWindows|excel\\.exe", "wsmprovhost|mmc\\.exe|excel\\.exe|explorer\\.exe in events 1,4688 (none)", "WmiPrvSE in event 1 (only WMI-launched net.exe, which is the labelled WMI use)"]},
+{"id": "T1021.006", "from": "unsure", "to": "absent", "searches": ["wsmprovhost|5985|5986|Enter-PSSession|Invoke-Command", "port 5985/5986 pattern (only unrelated filter-platform events)"]},
+{"id": "T1685.001", "from": "unsure", "to": "absent", "searches": ["auditpol|wevtutil|MiniNt|Services\\\\EventLog", "hits are only message-file and audit-policy registry values written by svchost, routine"]},
+{"id": "T1686", "from": "unsure", "to": "absent", "searches": ["netsh|advfirewall|NetFirewallRule|SharedAccess\\\\Parameters\\\\FirewallPolicy"]},
+{"id": "T1105", "from": "unsure", "to": "absent", "searches": ["Invoke-WebRequest|DownloadFile|DownloadString|certutil|bitsadmin|curl|wget|Start-BitsTransfer", "\\.(exe|dll|ps1|bat|vbs|hta|dmp|cpl|sct)\\b in event 11 (only prefetch and policy store files by svchost), powershell\\.exe in event 11 (none)"]},
+{"id": "T1041", "from": "unsure", "to": "absent", "searches": ["file-write search in event 11 (no collected files)", "CommandInvocation( not routine agent plumbing) in event 4103 (only the WMI command and its text output)"]},
+{"id": "T1012", "from": "unsure", "to": "absent", "searches": ["reg query|Get-ItemProperty|Get-ChildItem", "CommandInvocation( not routine agent plumbing) in event 4103"]},
+{"id": "T1033", "from": "unsure", "to": "absent", "searches": ["whoami|quser|query user|\\$env:USERNAME|WindowsIdentity|GetCurrent\\("]},
+{"id": "T1057", "from": "unsure", "to": "absent", "searches": ["tasklist|Get-Process", "CommandInvocation( not routine agent plumbing) in event 4103"]},
+{"id": "T1082", "from": "unsure", "to": "absent", "searches": ["systeminfo|Get-ComputerInfo|os get|Win32_OperatingSystem"]},
+{"id": "T1134.001", "from": "unsure", "to": "absent", "searches": ["token::|incognito|DuplicateToken|ImpersonateLoggedOnUser|SeDebugPrivilege", "the remote process ran as the calling user through WMI with no token manipulation events"]},
+{"id": "T1055.001", "from": "unsure", "to": "absent", "searches": ["any event 8 (none)", "mavinject|CreateRemoteThread|VirtualAllocEx|WriteProcessMemory"]},
+{"id": "T1055.002", "from": "unsure", "to": "absent", "searches": ["any event 8 (none)", "mavinject|CreateRemoteThread|VirtualAllocEx|WriteProcessMemory"]},
+{"id": "T1055.003", "from": "unsure", "to": "absent", "searches": ["any event 8 (none)", "mavinject|CreateRemoteThread|VirtualAllocEx|WriteProcessMemory"]},
+{"id": "T1003.001", "from": "unsure", "to": "absent", "searches": ["sekurlsa|lsadump|comsvcs|procdump", "\\.dmp in event 11 (none)"]},
+{"id": "T1003.003", "from": "unsure", "to": "absent", "searches": ["ntdsutil|vssadmin|ninjacopy"]},
+{"id": "T1003.004", "from": "unsure", "to": "absent", "searches": ["reg(\\.exe)? +(save|export)", "lsadump"]},
+{"id": "T1003.006", "from": "unsure", "to": "absent", "searches": ["dcsync|DS-Replication|1131f6a|89e95b76|Invoke-Mimikatz"]}
+]}

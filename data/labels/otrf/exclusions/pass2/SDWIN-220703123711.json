@@ -1,0 +1,18 @@
+{"capture_id": "SDWIN-220703123711", "labels_mapped": ["T1685.001"], "present": [{"id": "T1204.002", "refs": ["reg_cmd_process_commandline_logging_disabled.zip#reg_cmd_process_commandline_logging_disabled.json:60", "reg_cmd_process_commandline_logging_disabled.zip#reg_cmd_process_commandline_logging_disabled.json:1697", "reg_meterpreter_process_commandline_logging_disabled.zip#reg_meterpreter_process_commandline_logging_disabled.json:1990"], "note": "explorer.exe launched an unsigned executable from the Downloads folder that began the attack."}], "unsure": [], "absent": ["T1003.003", "T1003.004", "T1003.006", "T1021.002", "T1055.003", "T1218.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1105", "T1134.001", "T1021.003", "T1543.003", "T1047", "T1003.001", "T1003.002", "T1012", "T1033", "T1057", "T1082", "T1686", "T1021.006", "T1055.001", "T1055.002", "T1041"], "resolved": [
+{"id": "T1105", "from": "unsure", "to": "absent", "searches": ["certutil|bitsadmin|Invoke-WebRequest|curl|wget|DownloadFile|DownloadString|Invoke-Expression|IEX", "payload\\.exe (events 3,11,22,23)"]},
+{"id": "T1134.001", "from": "unsure", "to": "absent", "searches": ["token::|incognito|DuplicateToken", "logon events 4624/4648 listing", "Sysmon 1 listing"]},
+{"id": "T1021.003", "from": "unsure", "to": "absent", "searches": ["ParentImage dllhost|mmc|excel|WmiPrvSE|wsmprovhost", "DestinationPort=135|445|5985|5986", "dllhost (events 1,3)"]},
+{"id": "T1543.003", "from": "unsure", "to": "absent", "searches": ["7045|4697|sc\\.exe|sc create|schtasks", "payload.*Services (events 12,13,14)"]},
+{"id": "T1047", "from": "unsure", "to": "absent", "searches": ["ParentImage WmiPrvSE", "wmic|Win32_|Invoke-Wmi", "events 19,20,21"]},
+{"id": "T1003.001", "from": "unsure", "to": "absent", "searches": ["lsass|mimikatz|sekurlsa|comsvcs|minidump|\\.dmp (events 1,10,11,4103,4104)"]},
+{"id": "T1003.002", "from": "unsure", "to": "absent", "searches": ["ntds|vssadmin|reg save|reg export|SECURITY.Policy|Secrets"]},
+{"id": "T1012", "from": "unsure", "to": "absent", "searches": ["reg query|Get-ItemProperty", "Sysmon 1 and 4688 listing"]},
+{"id": "T1033", "from": "unsure", "to": "absent", "searches": ["whoami|query user|quser|WindowsIdentity", "Sysmon 1 listing"]},
+{"id": "T1057", "from": "unsure", "to": "absent", "searches": ["tasklist|Get-Process|wmic", "Sysmon 1 listing"]},
+{"id": "T1082", "from": "unsure", "to": "absent", "searches": ["systeminfo|Get-ComputerInfo|wmic", "Sysmon 1 listing"]},
+{"id": "T1686", "from": "unsure", "to": "absent", "searches": ["netsh|advfirewall|NetFirewallRule|FirewallPolicy|SharedAccess"]},
+{"id": "T1021.006", "from": "unsure", "to": "absent", "searches": ["wsmprovhost|Enter-PSSession|Invoke-Command|5985|5986"]},
+{"id": "T1055.001", "from": "unsure", "to": "absent", "searches": ["mavinject|CreateRemoteThread|WriteProcessMemory|VirtualAllocEx", "event 8 any", "payload SourceImage (events 10,8)"]},
+{"id": "T1055.002", "from": "unsure", "to": "absent", "searches": ["event 8 any", "payload\\.exe (event 10)"]},
+{"id": "T1041", "from": "unsure", "to": "absent", "searches": ["payload\\.exe (events 3,11,22)", "ParentImage payload (4688)"]}
+]}

@@ -1,0 +1,21 @@
+{"capture_id": "SDWIN-190625133822", "labels_mapped": ["T1003.002"], "present": [], "unsure": [], "absent": ["T1021.003", "T1204.002", "T1218.001", "T1218.002", "T1218.003", "T1218.004", "T1218.005", "T1218.010", "T1543.003", "T1003.001", "T1003.003", "T1003.004", "T1003.006", "T1012", "T1033", "T1041", "T1047", "T1055.001", "T1055.002", "T1055.003", "T1057", "T1082", "T1105", "T1134.001", "T1685.001", "T1686", "T1021.006", "T1021.002"], "resolved": [
+{"id": "T1003.001", "from": "unsure", "to": "absent", "searches": ["lsass|mimikatz|sekurlsa|comsvcs|minidump", "Sysmon 10 GrantedAccess filter"]},
+{"id": "T1003.003", "from": "unsure", "to": "absent", "searches": ["ntds|vssadmin|ntdsutil|ninjacopy"]},
+{"id": "T1003.004", "from": "unsure", "to": "absent", "searches": ["SECURITY\\\\Policy|Secrets", "reg save|export|query"]},
+{"id": "T1003.006", "from": "unsure", "to": "absent", "searches": ["1131f6a|89e95b76|dcsync"]},
+{"id": "T1012", "from": "unsure", "to": "absent", "searches": ["reg (query)|Get-ItemProperty|Get-ChildItem HK"]},
+{"id": "T1033", "from": "unsure", "to": "absent", "searches": ["whoami|query user|quser|USERNAME|WindowsIdentity"]},
+{"id": "T1041", "from": "unsure", "to": "absent", "searches": ["upload|WriteAllBytes|\\.dmp|sam", "event 11 powershell"]},
+{"id": "T1047", "from": "unsure", "to": "absent", "searches": ["wmic|Win32_|Invoke-Wmi|WmiPrvSE"]},
+{"id": "T1055.001", "from": "unsure", "to": "absent", "searches": ["event 8 any", "mavinject|CreateRemoteThread|WriteProcessMemory|Invoke-DllInjection"]},
+{"id": "T1055.002", "from": "unsure", "to": "absent", "searches": ["event 8 any", "VirtualAllocEx|Invoke-ReflectivePEInjection"]},
+{"id": "T1055.003", "from": "unsure", "to": "absent", "searches": ["SuspendThread|SetThreadContext", "Sysmon 10 GrantedAccess filter"]},
+{"id": "T1057", "from": "unsure", "to": "absent", "searches": ["tasklist|Get-Process|wmic"]},
+{"id": "T1082", "from": "unsure", "to": "absent", "searches": ["systeminfo|Get-ComputerInfo|wmic"]},
+{"id": "T1105", "from": "unsure", "to": "absent", "searches": ["certutil|bitsadmin|Invoke-WebRequest|curl|wget|DownloadFile|DownloadString", "powershell file creation event 11"]},
+{"id": "T1134.001", "from": "unsure", "to": "absent", "searches": ["token::|incognito|ImpersonateLoggedOnUser|DuplicateToken|Invoke-TokenManipulation"]},
+{"id": "T1685.001", "from": "unsure", "to": "absent", "searches": ["auditpol|wevtutil|MiniNt|Services\\\\EventLog"]},
+{"id": "T1686", "from": "unsure", "to": "absent", "searches": ["netsh|advfirewall|NetFirewallRule"]},
+{"id": "T1021.006", "from": "unsure", "to": "absent", "searches": ["wsmprovhost|Enter-PSSession|Invoke-Command|5985|5986"]},
+{"id": "T1021.002", "from": "unsure", "to": "absent", "searches": ["ADMIN\\$|C\\$|IPC\\$", "event 4624 listing"]}
+]}
