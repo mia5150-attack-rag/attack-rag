@@ -3,6 +3,8 @@
 Updated 2026-10-11. This guide reproduces Xin's **trial ingestion and retrieval pilot**:
 raw logs → parsed events → formatted chunks → token-bounded parts → MiniLM → Chroma → top-k text.
 It does not yet run Qwen, attribution evaluation, or ingestion of all 66 selected captures.
+See [PIPELINE_LIMITATIONS](PIPELINE_LIMITATIONS.md) for research versus production scope,
+update/scaling limitations and the remaining scientific checks.
 
 ## Requirements
 

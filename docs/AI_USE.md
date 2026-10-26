@@ -22,6 +22,9 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-10-25 | Xin | OpenAI Codex | Expanded the draft cleaned-event specification with suggested defaults, per-choice examples and a representative integration-fixture request. | Documentation only; proposals are not adopted cleaning rules and no fixture data or adapter was generated. |
+| 2026-10-25 | Xin | OpenAI Codex | Added research-prototype scope/limitations document and README/setup notices after inspecting implementation. | Claims grounded in current code and pilot findings; supplied YouTube playlist could not be retrieved and was not used as evidence. |
+| 2026-10-25 | Xin | OpenAI Codex | Reviewed team updates and drafted cleaned-event handoff with multi-file provenance, explicit open decisions and acceptance checks. | Compared with existing schemas and cleaning proposal; draft only, pending Michael/Xin review. |
 | 2026-10-11 | Xin | OpenAI Codex | Wrote teammate local pipeline setup guide for Mac/Linux and Windows; linked from READMEs. | Commands checked against current scripts and local environment; Windows instructions not executed. |
 | 2026-10-11 | Xin | OpenAI Codex | Implemented pretrained embedding inference with length guard, persistent cosine Chroma store, scoped retrieval, pilot runner and tests. | 418 vectors indexed/reopened; replay count unchanged; P1/I3 top-5 outputs inspected and poor evidence selection recorded. 56 tests passed, 1 existing expected failure. Human review pending. |
 | 2026-10-11 | Xin | OpenAI Codex | Recorded the pilot chunking exercise in pipeline NOTES, added complete v2 split examples, and cross-linked policy/results. | Split texts and token counts taken directly from generated chunks and independent audit; documentation checked against those outputs. |

@@ -7,6 +7,11 @@ technique-mapped triage summaries, evaluated against Mordor's labels and two com
 Scope and motivation live in the project proposal. Task breakdown and dates live in `docs/WORKPLAN.md`.
 Design questions live in `docs/DECISIONS.md`. AI-tool use is logged in `docs/AI_USE.md`.
 
+This is an **offline research prototype**, not a production monitoring or alerting service.
+Continuous ingestion, large-scale operation and production deployment are not implemented or
+validated. The current trial pilot ends at retrieved evidence; end-to-end Qwen attribution
+and research evaluation remain unfinished. See [scope and limitations](docs/PIPELINE_LIMITATIONS.md).
+
 ## Systems compared
 
 | System | Sees | Notes |
