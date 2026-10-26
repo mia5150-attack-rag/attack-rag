@@ -22,6 +22,7 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-10-25 | Xin | OpenAI Codex | Reviewed four supplied RAG transcripts and mapped themes, qualifications and research priorities into PIPELINE_LIMITATIONS.md. | Compared with current pilot; contextual retrieval percentage and Matryoshka requirement checked against primary sources. Video playback not independently verified. |
 | 2026-10-25 | Xin | OpenAI Codex | Expanded the draft cleaned-event specification with suggested defaults, per-choice examples and a representative integration-fixture request. | Documentation only; proposals are not adopted cleaning rules and no fixture data or adapter was generated. |
 | 2026-10-25 | Xin | OpenAI Codex | Added research-prototype scope/limitations document and README/setup notices after inspecting implementation. | Claims grounded in current code and pilot findings; supplied YouTube playlist could not be retrieved and was not used as evidence. |
 | 2026-10-25 | Xin | OpenAI Codex | Reviewed team updates and drafted cleaned-event handoff with multi-file provenance, explicit open decisions and acceptance checks. | Compared with existing schemas and cleaning proposal; draft only, pending Michael/Xin review. |

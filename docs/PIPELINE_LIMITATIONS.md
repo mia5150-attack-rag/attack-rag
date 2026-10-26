@@ -78,5 +78,67 @@ evaluation—still need work before making claims in the final report.
 - [Chunking policy and token limits](CHUNKING_POLICY.md)
 - [Dataset selection](DATA_SELECTION.md) and [proposed cleaning workflow](CLEANING_WORKFLOW.md)
 
-Basis: repository implementation and recorded pilot outputs. The YouTube playlist supplied
-during discussion could not be retrieved; this document does not attribute claims to it.
+## Review of the supplied RAG video transcripts
+
+Reviewed 2026-10-25 using the four user-supplied Tactiq text transcripts, not independently
+verified video playback. These are educational discussion sources, not experimental evidence
+for our system. Transcript wording and numerical examples may include transcription errors.
+The original playlist/video pages were inaccessible earlier; the supplied texts now let us
+compare their themes with the implementation.
+
+| Transcript / relevant segment | Implication for our project | Scope/status |
+| --- | --- | --- |
+| [RAG foundations](https://www.youtube.com/watch?v=UurHstgIbLw), 04:36–05:20 and 05:32–06:44: evidence selection and chunk boundaries | Retrieval can omit the answer; preserving every character across parts does not establish that any retrieved part is sufficient. | Current limitation; inspect sibling-part and related-event coverage. |
+| Foundations, 06:46–08:00: embedding/domain fit and limits | A general embedding model may rank security-log evidence poorly. Use compatible document/query encoders and preprocessing; enforce the actual model limit. | MiniLM is a pilot choice, not a validated best model for logs. |
+| [Scaling RAG](https://www.youtube.com/watch?v=iycEuUhYMgo), 01:39–03:23 and 08:22–10:14: exact strings, hybrid search and reranking | Dense similarity is not exact process-ID, path or code matching. Candidate generation can be compared with lexical search and optional reranking. | Development experiments to consider, not implemented or guaranteed improvements. |
+| Scaling RAG, 03:25–06:24: ingestion, updates and cost | Batch size, embedding time, peak memory and restart behavior need measurement on the selected data. | Bounded batching/checkpoints may help our study; distributed production services and live freshness remain outside scope. |
+| Scaling RAG, 10:14–10:44: context position | Even relevant evidence can be overlooked during generation. Record context ordering and final prompt token budget. | Generation-stage check pending; changing ordering must be versioned and evaluated. |
+| [Agentic RAG](https://www.youtube.com/watch?v=hwxmYqh_ykY), 00:15–04:34 and 05:45–10:49: iterative search and relationships | Our current single-pass retriever has no query decomposition, automatic retry, process-tree traversal or graph search. Multi-event incident questions may need related evidence. | Limitation/future work. Agentic or graph retrieval is not required to complete the agreed comparison. |
+| [Advanced RAG and memory](https://www.youtube.com/watch?v=h19mC2ekWj8), 10:28–13:14: evidence support and separate evaluation | Evaluate evidence selection separately from the generated answer, retain source references, and permit insufficient-evidence answers when generation is added. | Research-critical evaluation work; no claim-level verifier or calibrated abstention policy is implemented. |
+| Advanced RAG, 08:46–10:23: separate corpus and agent memory | Do not feed model-generated answers, evaluator labels or conversation notes back into the experimental evidence index. | Corpus stays read-only during answering; persistent conversational/agent memory is outside current scope. |
+
+### Qualifications: what we should not copy as guarantees
+
+- RAG supplies retrieved evidence, not guaranteed truth. Better retrieval can still miss facts;
+  rerankers, agent self-checks and entailment classifiers can also be wrong. A citation can point
+  to a real event without supporting the generated claim. Check support, not just source existence.
+- Hybrid search is an option to test, not universally superior or the only reliable architecture.
+  Reranking cannot recover evidence absent from its candidate list. Exact vector-neighbor search
+  finds nearest vectors; it does not guarantee relevance to an analyst's question.
+- The foundation video's illustrative 1,000-token chunk/200-token overlap does not fit our
+  256-token MiniLM configuration. Retain measured token bounds and evaluate any overlap/context
+  expansion under the same final Qwen budget. Prefix repetition currently consumes part of that budget.
+- Metadata filters can implement research scope without providing authorization. Our capture
+  filter is not a user-permission system. Likewise, a graph traversal can be deterministic while
+  its extracted nodes, edges or underlying source evidence are incomplete or incorrect.
+- Do not apply a generic 0.8 metric threshold, quoted hallucination rate, or benchmark percentage
+  as a validated pass/fail rule here. Those figures require their original task, denominator and
+  evaluation method. Retrieval relevance, answer support and ATT&CK attribution are different measures.
+- The video's 67% retrieval-failure reduction corresponds to a particular contextual-retrieval
+  experiment, not an expected gain for our logs. Its primary report defines the combination and
+  metric: [Anthropic contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval).
+- Matryoshka dimension reduction requires a suitably trained model; do not simply discard dimensions
+  from our 384-dimensional MiniLM vectors and assume preserved quality. See
+  [Sentence Transformers documentation](https://sbert.net/examples/sentence_transformer/training/matryoshka/README.html).
+- Version manifests aid reproducibility but do not by themselves guarantee deterministic output
+  across hardware, library versions or approximate-index construction.
+
+### Priorities for this research prototype
+
+1. Agree the cleaned-event handoff and preserve provenance without label-derived evidence.
+2. Measure embedding/index costs on a small agreed development subset before full-data indexing.
+3. Diagnose retrieval using unchanged development questions. Consider identifier normalization,
+   lexical/dense combinations and sibling expansion as separate, recorded experiments.
+4. If hybrid retrieval is added, distinguish its lexical candidate-retrieval component from the
+   standalone keyword ATT&CK-attribution baseline. Keep the study's comparison conditions explicit.
+5. Connect Qwen with evidence references and a fixed context/output budget shared with no-retrieval.
+   Report attribution metrics separately from evidence coverage and unsupported-answer checks.
+   Without exhaustive event relevance annotations, do not claim measured full retrieval recall;
+   curated inspections should be labelled as such. Automated judging is supplementary, not gold truth.
+
+Do not expand the project into agents, knowledge graphs, memory services or distributed deployment
+solely because a tutorial presents them as the next stage. They would change scope, compute cost
+and experimental controls and require a separate team decision.
+
+Basis: repository implementation, recorded pilot outputs and the supplied transcript excerpts.
+No quoted deployment thresholds or tutorial performance numbers are adopted as project targets.
