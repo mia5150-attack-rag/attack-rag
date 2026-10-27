@@ -22,6 +22,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("refs", nargs="+")
     ap.add_argument("--context", type=int, default=0)
+    ap.add_argument("--message", "-m", action="store_true", help="Print the formatted Message text with newlines")
+    ap.add_argument("--full", "-f", action="store_true", help="Show all fields including empty ones")
     a = ap.parse_args()
     by_name = {Path(r["file"]).name: r["file"] for r in csv.DictReader(open(RAW / "MANIFEST.csv", encoding="utf-8"))}
     for ref in a.refs:
@@ -32,12 +34,38 @@ def main() -> None:
         with zipfile.ZipFile(RAW / by_name[zname]) as z:
             lines = z.read(member).decode("utf-8-sig", errors="replace").splitlines()
         print(f"=== {ref}")
-        for i in range(max(1, n - a.context), min(len(lines), n + a.context) + 1):
+        start_i = max(1, n - a.context)
+        end_i = min(len(lines), n + a.context)
+        for idx, i in enumerate(range(start_i, end_i + 1)):
+            if idx > 0 and (a.message or a.context > 0):
+                print("-" * 60)
             mark = ">>" if i == n else "  "
             try:
                 e = json.loads(lines[i - 1])
-                shown = {k: v for k, v in e.items() if v not in (None, "", "-")}
-                print(f"{mark} line {i}: " + json.dumps(shown, ensure_ascii=False))
+                if a.message:
+                    chan = e.get("Channel") or e.get("SourceName") or ""
+                    eid = e.get("EventID", "")
+                    hdr = f"{chan} | EventID {eid}".strip(" |")
+                    if "Message" in e and str(e["Message"]).strip():
+                        print(f"{mark} line {i} [{hdr}]:\n" + str(e["Message"]).strip())
+                    else:
+                        print(f"{mark} line {i} [{hdr}]:")
+                        cat = e.get("Category") or ""
+                        if cat:
+                            print(f"  {cat}")
+                        core_fields = [
+                            "UtcTime", "TimeCreated", "Hostname", "User", "AccountName",
+                            "Image", "CommandLine", "ParentImage", "ParentCommandLine",
+                            "SourceImage", "TargetImage", "DestinationIp", "DestinationPort",
+                            "SourceIp", "SourcePort", "Protocol", "TargetFilename", "TargetObject",
+                            "GrantedAccess", "ServiceName", "ServiceFileName"
+                        ]
+                        for k in core_fields:
+                            if k in e and e[k] not in (None, "", "-"):
+                                print(f"  {k}: {e[k]}")
+                else:
+                    shown = e if a.full else {k: v for k, v in e.items() if v not in (None, "", "-")}
+                    print(f"{mark} line {i}: " + json.dumps(shown, ensure_ascii=False))
             except json.JSONDecodeError:
                 print(f"{mark} line {i}: (not valid JSON) {lines[i - 1][:500]}")
 
