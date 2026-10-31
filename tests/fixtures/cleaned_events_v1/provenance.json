@@ -1,0 +1,151 @@
+{
+  "policy_version": "cleaned-event-v1",
+  "source_references": [
+    {
+      "event_key": "153f706cbcab64028aecb140fd0d9a9b561ab9225628a5cfa13a8f7e285a209e",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 107
+      }
+    },
+    {
+      "event_key": "35e423f6b728ced053e63018068329490ba0459b892821d9b524d88925df27e9",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 58
+      }
+    },
+    {
+      "event_key": "4f8bd7832f1e760510427d6acac2cda9c05f9a233f3fd308a053d437c2b6a774",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 63
+      }
+    },
+    {
+      "event_key": "ed4d5164134180c8bca43414a9b51150c9eb84040b443dd5d8d56fced8ae3ece",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 42
+      }
+    },
+    {
+      "event_key": "9a83b1fcaad87074b8a8971e7d402c9c193e792d64eef159e8fca5e7ae5ac3c6",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 17
+      }
+    },
+    {
+      "event_key": "495e77a04e9ffe5fc203f14704f892d35e1102d74f8e94c6cd98216093794418",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 28
+      }
+    },
+    {
+      "event_key": "e5881b32b3c41e813beb2294467cc67db992ae61b6c788e88cd5fdef76976d08",
+      "capture_id": "SDWIN-190301174830",
+      "source": {
+        "archive_sha256": "fe1fcc96c0ff0cbae8fd4ffaadf85f51e28475441774f6fda3d963d4e2962800",
+        "member_index": 0,
+        "member_name": "empire_dcsync_dcerpc_drsuapi_DsGetNCChanges_2020-09-21185829.json",
+        "line": 56
+      }
+    },
+    {
+      "event_key": "b2d744b7d9858bbb904f5b6a07cb139c196962432153d6c4654f3f6d7e04042d",
+      "capture_id": "SDWIN-190301174830",
+      "source": {
+        "archive_sha256": "fe1fcc96c0ff0cbae8fd4ffaadf85f51e28475441774f6fda3d963d4e2962800",
+        "member_index": 0,
+        "member_name": "empire_dcsync_dcerpc_drsuapi_DsGetNCChanges_2020-09-21185829.json",
+        "line": 21
+      }
+    },
+    {
+      "event_key": "ed5dc345e883c648b4aa07a3507728c44a65b74f20b531e7cdbbaddd793973b6",
+      "capture_id": "SDWIN-220708104215",
+      "source": {
+        "archive_sha256": "aaf99c001735e37dcf64206d369114087f0bd239f9d5c477a44f6d0d4cbce85a",
+        "member_index": 0,
+        "member_name": "psh_disable_eventlog_service_startuptype_modification.json",
+        "line": 1
+      }
+    },
+    {
+      "event_key": "ff669a626a6fed4c68cb6d710907f1ba657fbb0f9f8140dcdd0495576eeb7b87",
+      "capture_id": "SDWIN-220708104215",
+      "source": {
+        "archive_sha256": "d79d5a13fbb1e7957d748955a1be5c68294e58d322b76e41393d6987fe769656",
+        "member_index": 0,
+        "member_name": "reg_disable_eventlog_service_startuptype_modification_via_registry.json",
+        "line": 1
+      }
+    },
+    {
+      "event_key": "2e094ee8582d70871640d56cc06c64eb1f2d2ffa5e00ee78134d930ca9a9aa61",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 200
+      }
+    },
+    {
+      "event_key": "5befbe0493d65a9675b54127ff4a4a044d9e0410f9dcfc5d7f85ac85c5680a33",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 9999
+      }
+    },
+    {
+      "event_key": "7bf86d6e61f9fc6ce7355cd73a22636a368acbe8af8bb5ca17c52bd62399c8e7",
+      "capture_id": "SDWIN-201018195009",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 10000
+      }
+    }
+  ],
+  "duplicate_aliases": {
+    "2e094ee8582d70871640d56cc06c64eb1f2d2ffa5e00ee78134d930ca9a9aa61": "4f8bd7832f1e760510427d6acac2cda9c05f9a233f3fd308a053d437c2b6a774"
+  },
+  "quarantined": [
+    {
+      "event_key": "5befbe0493d65a9675b54127ff4a4a044d9e0410f9dcfc5d7f85ac85c5680a33",
+      "source": {
+        "archive_sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "member_index": 0,
+        "member_name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+        "line": 9999
+      },
+      "reason": "invalid_json: Unterminated string or malformed object",
+      "snippet": "{\"EventID\": 10, \"broken_json\": "
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "policy_version": "cleaned-event-v1",
+  "total_lines_read": 13,
+  "retained_events": 10,
+  "duplicates_dropped": 1,
+  "quarantined": 1,
+  "blank_lines_skipped": 1,
+  "collector_fields_stripped": 10,
+  "reconciled": true
+}
