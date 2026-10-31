@@ -7,6 +7,9 @@ data/raw/*
 !data/raw/otrf/
 data/processed/*
 !data/*/.gitkeep
+!data/processed/otrf/
+data/processed/otrf/*.jsonl
+!data/processed/otrf/cleaning_report.json
 runs/*
 !runs/.gitkeep
 *.egg-info/
