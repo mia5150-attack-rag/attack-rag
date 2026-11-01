@@ -2,7 +2,8 @@
 
 Updated 2026-10-11. This guide reproduces Xin's **trial ingestion and retrieval pilot**:
 raw logs → parsed events → formatted chunks → token-bounded parts → MiniLM → Chroma → top-k text.
-It does not yet run Qwen, attribution evaluation, or ingestion of all 66 selected captures.
+It does not yet run Qwen or attribution evaluation. The original trial steps are preserved
+below; the 2026-11-01 section adds cleaned-envelope ingestion for the full selection.
 See [PIPELINE_LIMITATIONS](PIPELINE_LIMITATIONS.md) for research versus production scope,
 update/scaling limitations and the remaining scientific checks.
 
@@ -168,9 +169,47 @@ Worked examples: [CHUNKING_EXAMPLES](../notebooks/rag_pipeline/CHUNKING_EXAMPLES
 
 ## Boundary of this setup
 
+### Cleaned-envelope index path (2026-11-01)
+
+Michael's cleaner and Xin's expanded formatter are now available. The original trial commands
+above remain useful for reproduction, but no longer describe the only working ingestion path.
+Cleaned JSONL files are generated locally, not downloaded by Git.
+
+```sh
+.venv/bin/python scripts/clean_otrf_data.py
+.venv/bin/python scripts/index_cleaned_otrf.py --fixture
+.venv/bin/python scripts/index_cleaned_otrf.py --capture-id SDWIN-201018195009
+```
+
+Run from the repo root with PYTHONPATH=src as above. Windows uses its .venv Python equivalent.
+Cache MiniLM before indexing. The index runner resolves and pins the cached snapshot revision.
+To build all 66 cleaned captures, use `scripts/index_cleaned_otrf.py --all`. This is a substantial
+CPU/disk job; start after verifying the fixture/trial and reviewing available space. It does
+not produce Qwen answers. Use only one writer per output directory.
+
+The runner processes at most 128 parts per embedding/index batch (configurable), stores
+separate provenance and writes checkpoints under ignored `data/processed/cleaned_index/`.
+Rerun the exact command with unchanged inputs/code/versions to resume: stored batches are
+upserted safely and committed parts are skipped (earlier input still gets scanned/tokenized).
+Each distinct input/model/policy/batch identity gets a separate directory and collection.
+If less than 3 GiB is free it stops before further batch writes; other failures are recorded.
+This is a simple single-writer recovery mechanism, not a production job scheduler.
+
+The source formatter preserves all selected field text. Long events are split with at most
+128 tokenizer tokens of repeated context, leaving room for evidence. Overlong context fields
+may be omitted from the repeated header, but remain in their original evidence spans. The
+embedding boundary still rejects any part over the model limit. All parts reconstruct the
+selected formatted evidence exactly. No source-provenance metadata is added to the index.
+
+Verified locally: fixture 10 events → 16 parts; cleaned trial 175 events → 388 parts,
+68 events split, maximum 256 tokens, 384-dimensional vectors. Trial index reopened for search.
+The trial now has nine fewer events due to the cleaner's within-member deduplication.
+All 798,782 cleaned events pass formatting validation. Full-selection indexing completion
+must be confirmed from its checkpoint; these figures do not claim a full index is complete.
+
 Do not point the trial formatter at all selected captures yet. Michael's proposed cleaning
-workflow must handle multiple archive members, more field/event types, encoding errors,
-timestamps and provenance. See [DATA_SELECTION.md](DATA_SELECTION.md) and
+workflow has now been implemented separately; use the cleaned-envelope runner, not the old
+raw trial-only formatter. See [DATA_SELECTION.md](DATA_SELECTION.md) and
 [CLEANING_WORKFLOW.md](CLEANING_WORKFLOW.md). Final retrieval design and Qwen integration
 remain unfinished. Model revision/local RAG dependency versions still need pinning before
 reported experiments; this guide does not promise identical rankings across environments.

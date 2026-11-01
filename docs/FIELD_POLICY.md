@@ -1,5 +1,24 @@
 # Field & Event-Type Policy for Chunker (Workstream A)
 
+## Implementation update — 2026-11-01 (Xin)
+
+The cleaned-envelope path in `ingest/chunk.py` now combines the trial evidence list with
+the complete NEW_EVIDENCE_FIELDS recommendations from `scripts/inventory_fields.py`.
+`ingest/field_policy.py` records those recommendations and the observed 380-field inventory.
+The tables below list highlights/top event types, not an exhaustive executable allowlist.
+Observed fields outside the evidence list are omitted as the proposed policy specifies;
+new fields outside the inventory raise an error. Low frequency alone is not proof that
+a field is irrelevant: these exclusions remain a methodological limitation for team review.
+
+Cleaned records are no longer restricted to the trial's source/EventID list. Canonical
+metadata comes from the cleaner; raw retained values remain as observed. Nested evidence
+values use stable JSON. Eventlog Message remains the existing special case. Source archive
+names/member paths, event keys, labels and reports never enter chunk text/index metadata.
+A separate provenance file retains source references and exact split spans.
+
+Full formatting coverage: 66 captures / 798,782 events validated. This checks schema coverage,
+not evidence sufficiency, attribution accuracy or completeness of the field choices.
+
 Generated from pooled analysis of all 66 OTRF captures (831,623 lines).
 Bridges `docs/CLEANED_EVENT_SPEC.md` and `src/attack_rag/ingest/chunk.py`.
 

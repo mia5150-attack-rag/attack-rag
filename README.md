@@ -6,6 +6,7 @@ technique-mapped triage summaries, evaluated against Mordor's labels and two com
 
 Scope and motivation live in the project proposal. Task breakdown and dates live in `docs/WORKPLAN.md`.
 Design questions live in `docs/DECISIONS.md`. AI-tool use is logged in `docs/AI_USE.md`.
+Current ingestion/indexing progress and next steps: [PIPELINE_STATUS](docs/PIPELINE_STATUS.md).
 
 This is an **offline research prototype**, not a production monitoring or alerting service.
 Continuous ingestion, large-scale operation and production deployment are not implemented or

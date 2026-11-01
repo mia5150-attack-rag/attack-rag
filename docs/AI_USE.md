@@ -22,6 +22,8 @@ The syllabus AI rule covers assignments. The project has its own rule.
 
 | Date | Person | Tool | Used for | Checked by |
 | --- | --- | --- | --- | --- |
+| 2026-11-01 | Xin | OpenAI Codex | Distinguished historical trial chunking from current cleaned-expanded-v1 policy; added PIPELINE_STATUS and navigation links. | Compared with implemented adapter/splitter and local index checkpoints; full build still running at the recorded snapshot. |
+| 2026-11-01 | Xin | OpenAI Codex | Adapted chunking to cleaned envelopes and expanded policy; added pinned-model, batched/resumable Chroma ingestion and integration tests. | Rebuilt 798,782 cleaned events, validated formatting across all 66 captures; fixture/trial vectors indexed and reopened. Full index status is recorded separately. Human review pending. |
 | 2026-10-25 | Xin | OpenAI Codex | Reviewed four supplied RAG transcripts and mapped themes, qualifications and research priorities into PIPELINE_LIMITATIONS.md. | Compared with current pilot; contextual retrieval percentage and Matryoshka requirement checked against primary sources. Video playback not independently verified. |
 | 2026-10-25 | Xin | OpenAI Codex | Expanded the draft cleaned-event specification with suggested defaults, per-choice examples and a representative integration-fixture request. | Documentation only; proposals are not adopted cleaning rules and no fixture data or adapter was generated. |
 | 2026-10-25 | Xin | OpenAI Codex | Added research-prototype scope/limitations document and README/setup notices after inspecting implementation. | Claims grounded in current code and pilot findings; supplied YouTube playlist could not be retrieved and was not used as evidence. |

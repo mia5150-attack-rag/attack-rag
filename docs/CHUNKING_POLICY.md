@@ -1,6 +1,43 @@
 # Chunking policy record
 
-Current policy: `trial-event-v2` (recorded in split provenance; not yet stored in run manifests).
+## Current cleaned-data path — cleaned-expanded-v1 (2026-11-01)
+
+Keep the original trial policies below as historical experiment records. They still describe
+the legacy trial scripts, but their field limits, line-based IDs and counts are not the
+current full-selection policy. Nothing has been deleted or retroactively presented as final.
+
+| Aspect | Current behavior |
+| --- | --- |
+| Input | Michael's cleaned-event-v1 envelopes, not raw logs. Local rebuild: 66 captures / 798,782 retained events. |
+| Field selection | Expanded FIELD_POLICY recommendations; exact ordered list is EXPANDED_EVIDENCE_FIELDS in ingest/chunk.py, backed by ingest/field_policy.py. |
+| Event types | The trial-only source/EventID restriction does not apply to cleaned envelopes. All retained records pass structural formatting checks. |
+| Event identity | event:<event_key>, checked against capture/archive digest/member index/original line. Ordering and deduplication no longer renumber IDs. |
+| Part identity | Oversized events add :part:<number>; fitting events retain their original event-key ID. |
+| Canonical fields | Index metadata uses the cleaner's canonical timestamp/source/host/EventID. Observed retained field values remain unchanged in text; missing common context can be filled from canonical values. |
+| Token limit | MiniLM's measured 256-token limit includes special tokens. The embedding boundary checks every input before encoding. |
+| Repeated context | At most 128 tokenizer tokens, selected deterministically from the existing context fields. An overlong header field is omitted from the repeated context only; its original evidence remains in the body. |
+| Evidence preservation | Parts reconstruct the entire formatted event after repeated prefixes are removed. This does not restore fields omitted by the field policy. |
+| Provenance | Separate batch provenance sidecars retain event key, original source reference, character spans, prefix and token count. Source paths/IDs are not added to searchable text or index metadata. |
+| Indexing | Bounded 128-part batches, pinned cached MiniLM snapshot, normalized vectors, persistent cosine Chroma, identity-specific collection and checkpoint files. |
+
+Verified integration cases: Michael's fixture has 10 events → 16 parts; the cleaned trial has
+175 events → 388 parts, 68 split events. The earlier raw trial's 184 events → 418 chunks remain
+valid historical results. Nine trial duplicates were removed by cleaning; the new context
+budget and expanded formatting can also change part boundaries/counts.
+
+Both integration indexes reopened for capture-filtered search. Full-selection indexing is
+running, not yet reported complete. See [PIPELINE_STATUS](PIPELINE_STATUS.md) for the latest
+recorded snapshot and how to inspect live completion. Code/tests are recorded alongside this
+policy; final D9/team decisions are not silently adopted by this implementation.
+
+Remaining limitations: retrieving only some parts/events, potentially useful omitted fields,
+ranking effects of repeated context, and no demonstrated attribution improvement. Generic
+background-word contamination and exact-identifier matching still need analysis. Full data
+formatting success is not a retrieval-quality or semantic-cleaning audit.
+
+## Historical trial record — trial-event-v1 / trial-event-v2
+
+Historical policy: `trial-event-v2` (recorded in split provenance; not stored in original run manifests).
 The original formatting/grouping sections below describe v1; the v2 section specifies its
 token-bounded subdivision. Field selection is unchanged.
 Recorded: 2026-10-11. Status: implemented pilot, pending team review.

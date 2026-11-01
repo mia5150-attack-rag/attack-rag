@@ -127,3 +127,24 @@ Next: inspect retrieval ranking and evidence coverage on development examples. P
 to discuss are event-text formatting, exact identifier filtering, hybrid retrieval and expansion
 to sibling parts/events. None is implemented or selected from these results yet. Define the
 retrieval protocol before wiring Qwen and running fair attribution comparisons.
+
+## Cleaned-envelope ingestion — 2026-11-01
+
+Pulled Michael's cleaner, fixtures and expanded field recommendations (through 26c63ff).
+Rebuilt 66 cleaned files locally: 798,782 events; counts reconcile and match the committed
+report. All events validate and format under the expanded policy. The raw trial path remains
+backward compatible; the new path consumes cleaned-event-v1 and uses opaque event-key IDs.
+
+Added `scripts/index_cleaned_otrf.py`: explicit fixture/capture/all selection, pinned cached
+MiniLM revision, CPU batched embeddings, isolated persistent Chroma collection, provenance
+sidecars, resumable checkpoints and a 3-GiB low-disk guard. Outputs are ignored generated data.
+Original source names stay in provenance only, not searchable text or index metadata.
+
+Fixture: 10 events → 16 parts across three captures. Cleaned trial: 175 events → 388 parts
+(68 events split). Both indexes reopened; capture-scoped search works. No claim of improved
+ranking or attribution. Token guard/exact reconstruction checks remain in place. Repeated
+split context is now capped at 128 tokens for this path; all original evidence text remains.
+The older trial-event-v2 runner retains its previous behavior for reproducibility.
+
+Full index build uses `--all`; completion is recorded only when checkpoint.status is complete.
+Study-wide embedding time, disk use and final chunk count require that build to finish.

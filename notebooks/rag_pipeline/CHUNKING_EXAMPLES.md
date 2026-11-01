@@ -1,5 +1,9 @@
 # Chunking examples: raw logs → generated chunks
 
+Historical trial examples: these illustrate trial-event-v1/v2, not the current cleaned-expanded-v1
+envelope IDs or full-selection field policy. Keep them as an experiment record. See the
+[current policy](../../docs/CHUNKING_POLICY.md) and [pipeline status](../../docs/PIPELINE_STATUS.md).
+
 Recorded 2026-10-11, using policy `trial-event-v1`. These three pairs show complete raw event
 objects and the exact chunk text produced by the current formatter. JSON is pretty-printed for
 reading; field values are unchanged. They are illustrative examples, not retrieval results.

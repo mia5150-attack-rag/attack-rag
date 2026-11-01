@@ -22,7 +22,7 @@ class ChunkPart:
 
 
 def split_chunk(chunk: LogChunk, count_tokens: Callable[[str], int],
-                max_tokens: int) -> list[ChunkPart]:
+                max_tokens: int, context_token_budget: int | None = None) -> list[ChunkPart]:
     """Preserve fitting chunks; split oversized text into exact contiguous spans.
 
     count_tokens must include model special tokens and disable truncation. Context
@@ -37,6 +37,14 @@ def split_chunk(chunk: LogChunk, count_tokens: Callable[[str], int],
     lines = chunk.text.splitlines()
     context = "\n".join(line for line in lines
                         if line.partition(":")[0] in CONTEXT_FIELDS)
+    if context_token_budget is not None:
+        selected = []
+        # Long image/path context must not prevent preserving its original evidence.
+        for line in context.splitlines():
+            candidate = "\n".join([*selected, line])
+            if count_tokens(candidate) <= context_token_budget:
+                selected.append(line)
+        context = "\n".join(selected)
     base = f"Event context:\n{context}\n"
     parts = []
     start = 0

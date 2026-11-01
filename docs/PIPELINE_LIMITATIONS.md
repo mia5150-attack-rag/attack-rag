@@ -26,7 +26,7 @@ connected end to end in this pilot. Successful indexing is not evidence of detec
 | Data ingestion | Manual batch scripts over saved trial files. No live endpoint, message queue, file watcher or continuous log collection. |
 | Updates | Stable IDs and upsert avoid duplicate records when replaying the same input. This is not a complete incremental-update system: no ingestion checkpoints, late-event policy, deletion propagation or stale-record reconciliation. |
 | Rebuilding | The trial runner recomputes embeddings each time. Its input/settings hash selects a collection; changed inputs can create a new collection. Automated collection migration, retirement and cleanup are absent. |
-| Scale | Verified on 184 events / 418 final chunks. No measured throughput, concurrency, latency or resource guarantee for the roughly 832,000 selected source events. Scripts materialize chunks/vectors in memory; full-data batching and embedding cost need measurement. |
+| Scale | Original raw trial: 184 events / 418 chunks. The 2026-11-01 cleaned runner uses bounded embedding/index batches and restart checkpoints; 798,782 cleaned events pass formatting. The full index is being measured, not yet established as complete. No concurrency or production latency/resource guarantees. |
 | Storage | Chroma PersistentClient stores files locally and survives reopening. We have not implemented a distributed service, high availability, backup/restore workflow or disaster-recovery testing. |
 | Serving | No deployed multi-user API, authentication/authorization layer, tenant isolation, rate limiting or service-level objectives. Capture filtering scopes research queries; it is not an access-control mechanism. |
 | Operations | Tests and local JSON reports exist. No production metrics/alerting, scheduled jobs, automatic retries/checkpoints or managed deployment lifecycle. |
@@ -44,8 +44,9 @@ answering the study's research question. Chroma or CPU use alone does not establ
 - **Evidence can be incomplete.** Splitting preserves formatted text across all parts, but
   retrieval can return only some parts or events. Fields omitted by formatting remain absent.
 - **Dataset coverage is bounded.** The study selection is 66 lab captures, Windows host logs
-  only. The current formatter is still trial-specific. Full-selection cleaning/schema support
-  is unfinished; results must not be generalized to arbitrary live enterprise logs.
+  only. A cleaned-envelope formatter now implements the expanded field policy and validates
+  all 798,782 retained records. Full-index completion and useful retrieval are separate checks;
+  results must not be generalized to arbitrary live enterprise logs.
 - **Labels have limits.** Published labels are capture-level, not an exhaustive event-level
   annotation. Some activity can be real but unlabelled or not visible in the selected sources.
   Apply the agreed scoring decisions rather than interpreting every extra prediction as false.
@@ -53,7 +54,8 @@ answering the study's research question. Chroma or CPU use alone does not establ
   shared family-specific background text can affect results. Follow D15/D22 and the planned
   sensitivity/control analyses; this prototype has not ruled out those effects.
 - **Reproducibility is still being completed.** Source archives are pinned/checksummed, but
-  the pilot model revision is unresolved and local RAG dependencies are unpinned. Collection
+  the original pilot model revision is unresolved and local RAG dependencies are unpinned.
+  The cleaned runner now resolves/pins its cached snapshot and records package/code versions. Collection
   hashing is not a substitute for a fully pinned model/tokenizer/environment and run manifests.
 - **Security behavior is not validated for deployment.** Arbitrary log text may contain
   adversarial instructions. No deployed-system prompt-injection or data-isolation assessment

@@ -6,7 +6,8 @@ and verified progress. It follows the trial's documentation pattern; implementat
 
 ## Read the trial first
 
-- [Draft cleaned-event handoff](../../docs/CLEANED_EVENT_SPEC.md): proposed format and multi-file provenance for full-selection ingestion; not implemented yet.
+- [Current pipeline status](../../docs/PIPELINE_STATUS.md): latest milestones, build locations and next steps.
+- [Cleaned-event handoff](../../docs/CLEANED_EVENT_SPEC.md): original proposal; cleaner and adapter now implement the envelope path, with decisions still requiring team review.
 - [Teammate setup guide](../../docs/PIPELINE_SETUP.md): reproduce the local trial pipeline on Mac/Linux or Windows.
 - [Pilot exercise notes](NOTES.md): measured chunking/token-audit findings and remaining limitations.
 - [Chunking examples](CHUNKING_EXAMPLES.md): three complete trial events beside their generated text and metadata.
