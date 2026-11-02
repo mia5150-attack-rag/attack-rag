@@ -16,7 +16,7 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 | Token splitting and embedding guard | Implemented/tested | Reconstructs selected formatted text exactly; each part fits 256 tokens, including repeated context/special tokens. |
 | Integration fixture index | Complete locally | 10 events → 16 parts; persistent Chroma reopened and capture-filtered search exercised. |
 | Cleaned trial index | Complete locally | 175 events → 388 parts, 384-dimensional MiniLM vectors; 5 capture-filtered search results returned. |
-| Full-selection vector index | Running locally | Publication snapshot: 425,856 committed parts, status building. This is a dated snapshot, not a live counter or final count. |
+| Full-selection vector index | Complete locally | 798,782 events → 2,165,593 committed parts across all 66 captures; 16,919 batches; 384-dimensional MiniLM vectors; checkpoint status complete. |
 | Tests | Passing | 78 passed, 1 existing expected failure for unfinished Qwen context formatting. |
 | Retrieval-quality validation | Pending | Original P1/I3 results missed clear dump evidence; current smoke searches only establish technical operation. Follow [`RAG_VALIDATION_CHECKLIST`](RAG_VALIDATION_CHECKLIST.md). |
 | Qwen + evaluation integration | Pending | Existing Qwen timing test is separate; full RAG generation, evidence formatting and comparison runner are unfinished. |
@@ -24,7 +24,7 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 The ingestion implementation and this status record are published together. Team cleaner
 and field-policy inputs were pulled through 26c63ff. Local generated data/indexes stay ignored;
-publishing code does not imply the full index or the remaining validation work is complete.
+publishing code does not imply retrieval quality or attribution accuracy.
 
 ## Check the full build
 
@@ -38,10 +38,11 @@ Current generated run directory:
 - retrieval_smoke.json: written after successful completion and reopening.
 
 Completion requires status complete, reconciled generated/stored counts and the final scoped
-search. A directory existing or a rising count does not establish completion. Failures preserve
-committed batches; rerun the same command/identity to resume. Only one writer should run at a time.
-The builder stops before further batch writes if free disk falls below 3 GiB. The live log
-for this session is /private/tmp/mia-full-index.log (local/transient; not committed).
+search. The completed run reports 798,782 events, 2,165,593 parts, 432,363 split events,
+16,919 batches, 256 maximum tokens and 27,800.48 seconds of recorded indexing time.
+Failures preserve committed batches; rerun the same command/identity to resume. Only one writer
+should run at a time. The builder stops before further batch writes if free disk falls below
+3 GiB. Run logs are local/transient and are not committed.
 
 ## Next steps, in order
 
