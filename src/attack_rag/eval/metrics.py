@@ -64,3 +64,16 @@ def bootstrap_ci(values: list[float], resamples: int = 2000, seed: int = 5150,
     lo = means[int((alpha / 2) * resamples)]
     hi = means[min(resamples - 1, int((1 - alpha / 2) * resamples))]
     return lo, hi
+
+
+def chance_f1(n_pool: int, n_true: int, k: int) -> float:
+    """Expected set F1 of k techniques drawn at random from a pool of n_pool that holds n_true correct ones.
+
+    With fixed set sizes F1 = 2j / (k' + n_true), linear in the hit count j, so its expectation uses the
+    hypergeometric mean E[j] = k' n_true / n_pool, with k' = min(k, n_pool). Exact-ID matching (the D2
+    parent-only rule is ignored, so this slightly understates chance where parent-only labels occur).
+    """
+    if n_pool <= 0 or n_true <= 0:
+        return 0.0
+    kk = min(k, n_pool)
+    return 2 * (kk * n_true / n_pool) / (kk + n_true)

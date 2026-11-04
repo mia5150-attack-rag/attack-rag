@@ -26,8 +26,8 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Core RAG pipeline (Xin, Michael) | Mid Oct | Pilot on `main` (2026-10-11). On 2026-11-01 Xin added cleaned-envelope ingestion and built the full index locally: 2,165,593 parts from 798,782 events, MiniLM. Index is local and ignored by git. Retrieval quality not validated; the pilot missed LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`, `docs/RAG_VALIDATION_CHECKLIST.md`). |
 | Evaluation question freeze (Michel) | | Done 2026-11-03 (`89f1e9b`): main set 438 queries, check set 81. All overlap flags accepted. `QUERY_METHOD.md` section 17, D30, D33. |
 | Qwen and evaluation integration | | Pending. One expected test failure for unfinished Qwen context formatting (`docs/PIPELINE_STATUS.md`). |
-| Keyword baseline on the full selection | Weeks 5 to 7 | No full-selection number in the repo. Trial number only (F1 0.50, D18 provisional). |
-| Progress check-in, no marks | Fri 6 Nov | Needs a working number, blockers and the plan (`docs/WORKPLAN.md`). |
+| Keyword baseline on the full selection | Weeks 5 to 7 | Done 2026-11-03 (Michel, `a1bed42`, test split): single-technique advisory F1 0.45 (random 0.35), proactive 0.10; LSASS advisory 0.49, proactive and incident 0.18. D18. |
+| Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
 ### Update (2026-11-03, commit map from 13 Oct to 1 Nov)
@@ -58,6 +58,15 @@ Points that need the team:
 - **Minor count differences.** The handoff of 11 Oct cited 237 event types and about 4% duplicates; `CLEANING_REPORT.md`
   cites 200 event types and 3.95%. Likely different counting bases (unverified); check before quoting either.
 - **Stale items.** README working agreements and WORKPLAN still describe two people (item 7 below).
+
+### Update (2026-11-03, evening)
+
+- Query sets frozen (`89f1e9b`): main 438, check 81; all overlap flags accepted (`QUERY_METHOD.md` section 17).
+- D5 adopted: 7 development captures (one per family, trial capture included), 59 test
+  (`data/eval/splits/split_v1.csv`, `5adf4fa`). Retrieval and prompt work use development captures only.
+- Keyword baseline (D18) run once on test (`a1bed42`): first working number for the check-in, recorded on D18.
+  Same pooled numbers on Windows and Linux; D20 amendment for CPU-only systems proposed.
+- Tests: 89 passed, 1 skipped, 1 expected failure.
 
 ### Update (2026-10-12, evening)
 
@@ -117,7 +126,7 @@ Points that need the team:
 | 12 | Validate retrieval on development questions (`docs/RAG_VALIDATION_CHECKLIST.md`) before wiring Qwen; no tuning on frozen sets (D5) | Xin |
 | 13 | Choose and time the Kaggle path for the index (D19): rebuild with GPU embeddings or upload the local index as a dataset. Do the full build after retrieval validation settles the configuration | Xin |
 | 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure | Xin |
-| 15 | Run the keyword baseline on the full selection (D18) | Michael |
+| 15 | ~~Run the keyword baseline on the full selection (D18)~~ Done 2026-11-03 by Michel (test split, `a1bed42`) | Michel |
 | 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. ~~Propose D5~~ Adopted 2026-11-03 (option A, 7 dev / 59 test, `scripts/draw_split.py`); confirm with the team at the 6 Nov check-in | Michel |
 | 17 | Prepare the 6 Nov check-in: working number, blockers, plan. Decide on fine-tuning (D13 conditional) | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
@@ -125,7 +134,7 @@ Points that need the team:
 
 ### Member status
 
-- **Michel:** Selected the data (D26 to D28) and froze both query sets 2026-11-03 (`89f1e9b`). Next: D5 proposal, check-in preparation.
+- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, D20 proposal, fine-tuning decision (D13).
 - **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. Next: keyword baseline.
 - **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, Qwen integration.
 

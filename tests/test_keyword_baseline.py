@@ -53,3 +53,10 @@ def test_bootstrap_deterministic_and_brackets_mean():
     assert (lo, hi) == bootstrap_ci(vals)
     assert lo <= sum(vals) / len(vals) <= hi
     assert bootstrap_ci([0.4]) == (0.4, 0.4)
+
+
+def test_chance_f1():
+    from attack_rag.eval.metrics import chance_f1
+    assert chance_f1(3, 1, 3) == pytest.approx(0.5)          # all candidates picked
+    assert chance_f1(5, 1, 3) == pytest.approx(2 * 0.6 / 4)   # E[hits] = 3/5
+    assert chance_f1(10, 2, 20) == pytest.approx(2 * 2 / 12)  # k capped at the pool size

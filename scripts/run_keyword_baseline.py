@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from attack_rag.baseline.keyword import BEST, WHOLE, KeywordIndex, load_attack, predict
-from attack_rag.eval.metrics import bootstrap_ci, prf_subtechnique, prf_technique
+from attack_rag.eval.metrics import bootstrap_ci, chance_f1, prf_subtechnique, prf_technique
 
 ATTACK = Path("data/raw/enterprise-attack-8543c5b.json")
 ATTACK_URL = "https://raw.githubusercontent.com/mitre/cti/8543c5b/enterprise-attack/enterprise-attack.json"
@@ -152,22 +152,24 @@ def main() -> None:
             pool = q.get("candidates") or index.ids
             for variant, k in VARIANTS:
                 pred = predict(scores[g["capture_id"]][variant], pool, k)
+                true = g["candidates_true"] if g["use"] == "advisory" else g["labels"]
+                c = chance_f1(len(pool), len(true), k)
                 rows[s][(variant, k)].append({"capture_id": g["capture_id"], "use": g["use"],
                                               "group": "LSASS" if g["is_campaign"] else "single",
-                                              **score_row(g, pred)})
+                                              "chance": (c, c, c), **score_row(g, pred)})
                 preds_out.append({"set": s, "query_id": g["query_id"], "capture_id": g["capture_id"],
                                   "variant": variant, "k": k, "predicted": pred})
 
     def col(rs, grp, use, metric="sub", idx=2, extra=lambda r: True):
         return aggregate(rs, metric, idx, lambda r: r["group"] == grp and r["use"] == use and extra(r))
 
-    header = "".join(f"{g + ' ' + u:<34}" for g, u in COLUMNS)
+    header = "".join(f"| {g + ' ' + u:<32}" for g, u in COLUMNS)
     print("\nMain set (v0002), F1 at sub-technique level, published labels (D2, D24). "
           "Mean by capture [95% bootstrap over captures]; c = captures, q = queries; * headline")
     print(f"{'variant':<24}{header}")
     for v in VARIANTS:
         tag = " *" if v == VARIANTS[0] else ""
-        print(f"{v[0] + ' k=' + str(v[1]) + tag:<24}" + "".join(f"{fmt(*col(rows['v0002'][v], g, u)):<34}"
+        print(f"{v[0] + ' k=' + str(v[1]) + tag:<24}" + "".join(f"| {fmt(*col(rows['v0002'][v], g, u)):<32}"
                                                              for g, u in COLUMNS))
 
     head = rows["v0002"][VARIANTS[0]]
@@ -176,13 +178,14 @@ def main() -> None:
     views = [("precision", "sub", 0, lambda r: True), ("recall", "sub", 1, lambda r: True),
              ("F1 technique lvl", "tech", 2, lambda r: True),
              ("F1 expanded key", "sub_expanded", 2, lambda r: True),
-             ("F1 no name-spec.", "sub", 2, lambda r: r["capture_id"] not in named)]
+             ("F1 no name-spec.", "sub", 2, lambda r: r["capture_id"] not in named),
+             ("F1 random k=3", "chance", 2, lambda r: True)]
     for name, metric, idx, extra in views:
-        print(f"{name:<24}" + "".join(f"{fmt(*col(head, g, u, metric, idx, extra)):<34}" for g, u in COLUMNS))
+        print(f"{name:<24}" + "".join(f"| {fmt(*col(head, g, u, metric, idx, extra)):<32}" for g, u in COLUMNS))
 
     if a.split == "test":  # D5: the check set is scored on test captures only
         print("\nCheck set (check_v1), headline variant, F1 sub-technique, published labels")
-        print(f"{'':<24}" + "".join(f"{fmt(*col(rows['check_v1'][VARIANTS[0]], g, u)):<34}" for g, u in COLUMNS))
+        print(f"{'':<24}" + "".join(f"| {fmt(*col(rows['check_v1'][VARIANTS[0]], g, u)):<32}" for g, u in COLUMNS))
 
     commit, dirty = git_state()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
