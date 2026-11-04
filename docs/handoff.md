@@ -30,6 +30,12 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-04)
+
+- Discussed automatic prompt optimisation (Lecture 7: APE, DSPy, TextGrad) as a possible addition. Outcome: deferred, optional and unlikely. Recorded as D34 (open) with the conditions for reconsidering it. No code or data touched.
+- Main constraints found: generation step unwritten, retrieval unvalidated, only 7 development captures (about 7 independent units), no training split (D5), D6 keeps the query writer out of prompt tuning, and the 20 GPU-hour ceiling.
+- Nothing changes for the 6 Nov check-in. Next steps below stand.
+
 ### Update (2026-11-03, commit map from 13 Oct to 1 Nov)
 
 Mapped from `git log` on `main` (head `c086134`). Eight commits, three authors, none between 13 and 24 Oct. Michel's
