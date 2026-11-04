@@ -255,3 +255,35 @@ rarely depends on identifying activity, and only the wordings conditioned on fin
 **Still needed before filling slots.** Per-capture decoy exclusions (section 6) and incident anchors (section 7,
 D25), both by a team member who does not write queries. Candidate order is shuffled with a fixed seed for every
 query, since the trial listed the true technique first.
+
+## 17. Record the freeze (2026-11-03)
+
+Built and frozen by Michel on 2026-11-03 with `python scripts/build_queries.py` (seed 42), commit `89f1e9b`, after the
+human spot check (Michael, 2026-10-27) confirmed the decoy exclusions and all 21 incident anchors with no corrections.
+A dry run and the real build printed identical output. The query writer read only the pooled console output and did
+not open any output file (D6).
+
+| Set | Queries | By use case | Files |
+| --- | --- | --- | --- |
+| Main (v0002) | 438 | 198 advisory, 198 proactive, 42 incident | `data/eval/queries/v0002_queries.jsonl`, gold `data/labels/otrf/v0002_query_gold.jsonl` |
+| Check (check_v1) | 81 on 30 captures | 30 advisory, 30 proactive, 21 incident | `data/eval/queries/check_v1_queries.jsonl`, gold `data/labels/otrf/check_v1_query_gold.jsonl` |
+
+Pooled checks (main set): 0 unfilled placeholders, 0 technique IDs outside candidate lists, 2 to 5 decoys per advisory
+query, 177 of 198 advisory queries with a same-family near-miss, anchor types 14 user, 14 process, 14 time.
+
+**Event-word overlap review (section 8).** Flag threshold one third of the selection (22 of 66 captures), fixed
+before the run. Main set: 114 of 438 queries carry a flagged word (84 distinct overlap words). Check set: 52 of 81.
+Every flagged word is ordinary English (for example "evidence", "processes", "supported", "records", "references",
+"timestamps"; "don" is the tokenised "don't"); technical terms were already removed by the forbidden-terms filter.
+**Decision: all accepted.** Reason: each wording is identical across the captures it is used on and was written before
+any events were read, so a word cannot carry capture-specific information. Its possible effect is to pull retrieval
+towards background text within a capture, which belongs to retrieval analysis, not query leakage.
+
+**Notes for the report.**
+
+- True technique listed first in 68 of 198 advisory queries, against about 56 expected by chance (roughly two
+  standard deviations high). The seed was not changed, since choosing a seed after seeing this would select on the
+  answer. Report the position of the true technique as a check on position bias.
+- The expanded answer key (D24) adds techniques to 306 of 438 main-set pairs, so the two key columns may differ
+  substantially.
+- Proactive remediation still rests on three wordings, used 22 times each (section 16 limitation).

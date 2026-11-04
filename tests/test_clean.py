@@ -1,5 +1,6 @@
 import hashlib
 import json
+import tempfile
 import unittest
 import zipfile
 from io import BytesIO
@@ -169,14 +170,15 @@ class TestClean(unittest.TestCase):
             zf.writestr("__MACOSX/._events.json", b"\x00\x05\x16\x07AppleDoubleBinary")
 
         buf.seek(0)
-        archive_path = Path("/tmp/test_archive.zip")
-        archive_path.write_bytes(buf.getvalue())
+        with tempfile.TemporaryDirectory() as tmp:
+            archive_path = Path(tmp) / "test_archive.zip"
+            archive_path.write_bytes(buf.getvalue())
 
-        events, report = clean_capture_archive(
-            archive_path=archive_path,
-            capture_id="CAP_ZIP",
-            archive_sha256="zip_sha",
-        )
+            events, report = clean_capture_archive(
+                archive_path=archive_path,
+                capture_id="CAP_ZIP",
+                archive_sha256="zip_sha",
+            )
 
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["canonical"]["host"], "HOSTA")

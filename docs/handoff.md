@@ -14,16 +14,50 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
-### Where we are (2026-10-11)
+### Where we are (2026-11-03)
 
 | Workplan item | Due | Status |
 | --- | --- | --- |
 | Proposal (15%) | Fri 2 Oct | Submitted, reviewed and approved. |
 | Two-day trial | Weeks 3 to 4 | Done. PR #2 merged into `main` 2026-10-04. |
 | Subset of techniques and log sources (proposal Table 2, Michel) | 11 Oct | Done on `main`, pending team confirmation: 66 captures, Windows host logs, committed with checksums (D26, D27). `docs/DATA_SELECTION.md`. |
-| Data cleaning (Xin, Michael) | Mid Oct | Proposal for Michael in `docs/CLEANING_WORKFLOW.md`. Not started. |
-| Core RAG pipeline (Xin, Michael) | Mid Oct | Xin's pilot on the trial capture is on `main` (six commits, 2026-10-11): parser, chunking v2, MiniLM embeddings, Chroma retrieval. Retrieval missed the LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`). |
-| Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. |
+| Spot check of decoy exclusions and anchors (Michael or Xin) | | Done 2026-10-27 (Michael, `3c1d47b`). No corrections; all 21 anchors confirmed. D25 settled. |
+| Data cleaning (Xin, Michael) | Mid Oct | Done on `main` 2026-10-31 (Michael): cleaned-event-v1, 798,782 retained envelopes, 66 of 66 captures reconcile. `docs/CLEANING_REPORT.md`, `docs/FIELD_POLICY.md`. |
+| Core RAG pipeline (Xin, Michael) | Mid Oct | Pilot on `main` (2026-10-11). On 2026-11-01 Xin added cleaned-envelope ingestion and built the full index locally: 2,165,593 parts from 798,782 events, MiniLM. Index is local and ignored by git. Retrieval quality not validated; the pilot missed LSASS evidence on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`, `docs/RAG_VALIDATION_CHECKLIST.md`). |
+| Evaluation question freeze (Michel) | | Done 2026-11-03 (`89f1e9b`): main set 438 queries, check set 81. All overlap flags accepted. `QUERY_METHOD.md` section 17, D30, D33. |
+| Qwen and evaluation integration | | Pending. One expected test failure for unfinished Qwen context formatting (`docs/PIPELINE_STATUS.md`). |
+| Keyword baseline on the full selection | Weeks 5 to 7 | No full-selection number in the repo. Trial number only (F1 0.50, D18 provisional). |
+| Progress check-in, no marks | Fri 6 Nov | Needs a working number, blockers and the plan (`docs/WORKPLAN.md`). |
+| Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
+
+### Update (2026-11-03, commit map from 13 Oct to 1 Nov)
+
+Mapped from `git log` on `main` (head `c086134`). Eight commits, three authors, none between 13 and 24 Oct. Michel's
+last commit was 2026-10-12 (`1c71540`). Contents of `data/labels/` and `data/processed/` were not opened for this
+map (D6); the spot-check outcome is therefore not summarised.
+
+| Date | Author | Commit | What changed | Docs touched |
+| --- | --- | --- | --- | --- |
+| 2026-10-25 | Xin | `7c8dc48` | Proposed cleaned-event handoff format (status: proposal) and pipeline limitations record | `CLEANED_EVENT_SPEC.md`, `PIPELINE_LIMITATIONS.md`, `PIPELINE_SETUP.md`, `README.md`, `AI_USE.md` |
+| 2026-10-25 | Xin | `7bbf1b8` | Reviewed RAG video transcripts against the pilot limitations | `PIPELINE_LIMITATIONS.md`, `AI_USE.md` |
+| 2026-10-27 | Michael | `3c1d47b` | Human spot check of decoy exclusions and incident anchors reported complete; `show_event.py` extended | `spot_check_v1.xlsx` (not opened), `scripts/show_event.py` |
+| 2026-10-31 | Michael | `26dbcc7` | Cleaner (`ingest/clean.py`), batch runner, fixture bundle and 9 tests for cleaned-event-v1 | `scripts/`, `src/`, `tests/` |
+| 2026-10-31 | Michael | `beab65e` | Full-selection cleaning run, committed report, field inventory (380 fields) and field policy | `FIELD_POLICY.md`, `data/field_inventory.json`, `cleaning_report.json` |
+| 2026-10-31 | Michael | `26c63ff` | Cleansing report: 831,623 raw lines, 32,841 duplicates dropped (3.95%), 798,782 retained, 66 of 66 reconcile | `CLEANING_REPORT.md` |
+| 2026-11-01 | Xin | `576a7ab` | Cleaned-envelope ingestion, expanded field policy, token-bounded parts, resumable indexing, validation checklist, 78 tests passing | `CHUNKING_POLICY.md`, `FIELD_POLICY.md`, `PIPELINE_STATUS.md`, `RAG_VALIDATION_CHECKLIST.md`, `PIPELINE_SETUP.md`, `NOTES.md`, `AI_USE.md` |
+| 2026-11-01 | Xin | `c086134` | Recorded the completed full vector index (2,165,593 parts, 16,919 batches, about 27,800 s) | `PIPELINE_STATUS.md` |
+
+Points that need the team:
+
+- **D22 and D28 settled (Michel, 2026-11-03).** D22 rejected (names retained), D28 adopted as written (one capture
+  ID, `member_index` in provenance). `CLEANING_REPORT.md` and the cleaner already follow both. `CLEANED_EVENT_SPEC.md`
+  and `PIPELINE_STATUS.md` still say proposed and need a one-line update.
+- **Index location (D19).** The full index exists only on Xin's machine. A Kaggle transfer or rebuild is unplanned.
+- **Spot-check outcome.** Complete: no corrections to decoy exclusions, all 21 anchors confirmed (Michael, relayed 2026-11-03). D25 settled; `DECOY_EXCLUSION.md` updated. Committed exclusion and anchor files stand; the query build can run.
+- **Task list relayed for Xin is already done.** Consuming cleaned envelopes, adopting the expanded allowlist and building the full index landed 2026-11-01 (`576a7ab`, `c086134`). The open work for Xin is retrieval validation and the Kaggle path for the index.
+- **Minor count differences.** The handoff of 11 Oct cited 237 event types and about 4% duplicates; `CLEANING_REPORT.md`
+  cites 200 event types and 3.95%. Likely different counting bases (unverified); check before quoting either.
+- **Stale items.** README working agreements and WORKPLAN still describe two people (item 7 below).
 
 ### Update (2026-10-12, evening)
 
@@ -70,22 +104,30 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | # | Item | Owner |
 | --- | --- | --- |
 | 1 | Read the selection on `main`: confirm D26 and D27, decide D28 | Michael, Xin |
-| 2 | Accept, change or reject the cleaning workflow; decide its open points (Section 3 of `docs/CLEANING_WORKFLOW.md`) | Michael |
-| 3 | Extend the chunker's field and event-type allowlist for the selection (237 event types, 380 fields); agree the event key format for several files per capture | Xin, with Michael |
-| 4 | Decide D22 (identifier replacement) before the first full index | All |
+| 2 | ~~Accept, change or reject the cleaning workflow~~ Implemented 2026-10-31. D22 and D28 settled 2026-11-03. Update the status lines in `CLEANED_EVENT_SPEC.md` and `PIPELINE_STATUS.md` | Xin |
+| 3 | ~~Extend the chunker's allowlist; agree the event key format~~ Done 2026-11-01 (`576a7ab`, `cleaned-expanded-v1`, event keys from the cleaner) | Xin, with Michael |
+| 4 | ~~Decide D22 (identifier replacement) before the first full index~~ Settled 2026-11-03: rejected | Michel |
 | 5 | Read Xin's pilot commits on `main`, so everyone can explain that code | Michel, Michael |
-| 6 | Record the embedding model actually in use (MiniLM, 256-token limit) against D0b | Xin |
+| 6 | ~~Record the embedding model in use~~ Noted on D0b 2026-11-03: all-MiniLM-L6-v2, pinned snapshot, 256 tokens | Xin |
 | 7 | Update WORKPLAN and the README working agreements from two people to three (agreement 2 already changed, D29) | Michel |
-| 8 | Spot-check the LLM decoy exclusions and incident anchors (`data/labels/otrf/spot_check/spot_check_v1.xlsx`, Guide tab) | Michael or Xin |
-| 9 | ~~Write the slot-filling code~~ Done 2026-10-12. After the spot check: apply corrections, run `python scripts/build_queries.py`, commit questions and gold as the frozen set | Michel |
-| 10 | ~~Write the 15 hand-written check-set questions~~ Done 2026-10-12, filters pass. After the spot check: fill them on the 30-capture sample, run the event-word overlap filter, commit with the main set | Michel |
+| 8 | ~~Spot-check the LLM decoy exclusions and incident anchors~~ Done 2026-10-27: no corrections, all 21 anchors confirmed | Michael |
+| 9 | ~~Write the slot-filling code; build and freeze the main set~~ Done 2026-11-03 (`89f1e9b`) | Michel |
+| 10 | ~~Write, fill and freeze the check set~~ Done 2026-11-03 (`89f1e9b`) | Michel |
 | 11 | Replace the stale primer copy in the Claude project with the current Word master | Michel |
+| 12 | Validate retrieval on development questions (`docs/RAG_VALIDATION_CHECKLIST.md`) before wiring Qwen; no tuning on frozen sets (D5) | Xin |
+| 13 | Choose and time the Kaggle path for the index (D19): rebuild with GPU embeddings or upload the local index as a dataset. Do the full build after retrieval validation settles the configuration | Xin |
+| 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure | Xin |
+| 15 | Run the keyword baseline on the full selection (D18) | Michael |
+| 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. Next: propose D5 (development and test captures) for agreement at the 6 Nov check-in | Michel |
+| 17 | Prepare the 6 Nov check-in: working number, blockers, plan. Decide on fine-tuning (D13 conditional) | All |
+| 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
+| 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
 
 ### Member status
 
-- **Michel:** Selected the data (D26 to D28), committed it with a manifest, drafted the cleaning proposal. Next: query set for the selection, without reading events (D6, D25).
-- **Michael:** Leads data cleaning (proposal Table 2). Proposal in `docs/CLEANING_WORKFLOW.md` awaiting his review.
-- **Xin:** Built the RAG pilot on the trial capture (parser, chunking v2, embeddings, Chroma). Next: extend it to the selection with Michael.
+- **Michel:** Selected the data (D26 to D28) and froze both query sets 2026-11-03 (`89f1e9b`). Next: D5 proposal, check-in preparation.
+- **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. Next: keyword baseline.
+- **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, Qwen integration.
 
 ### Where we were (2026-09-28 evening, Week 4)
 

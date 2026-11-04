@@ -5,7 +5,7 @@ incident anchors for the LSASS campaigns were chosen. Both steps require reading
 writes the evaluation queries (Michel) must not do (D6, D25), so they were done by an LLM workflow behind a firewall
 and are verified by a human spot check.
 
-Status: both passes run 2026-10-11; spot check by Michael or Xin pending. Decisions: D32 (candidate lists), D25
+Status: both passes run 2026-10-11; human spot check by Michael complete 2026-10-27 (`3c1d47b`), no corrections. Decisions: D32 (candidate lists), D25
 (anchors). This document contains pooled results only and is safe for the query writer to read.
 
 ---
@@ -66,7 +66,7 @@ anchors sit at different points of the attack, and anchor type is recorded with 
 - Eligible decoys per capture after exclusion: minimum 19, median 26, maximum 29. No capture is left without
   decoys. 7 captures have no same-family near-miss left; their decoys come from other families.
 - Incident anchors: 21 of 21 assigned (user, process, time for each of the 7 campaigns); no rule failed.
-- Spot check: pending. 10 captures sampled with seed 5150 (2 LSASS campaigns, 8 single-technique), 83 exclusion
+- Spot check: complete 2026-10-27 (Michael, `3c1d47b`). No corrections to exclusions; all 21 anchors confirmed. 10 captures sampled with seed 5150 (2 LSASS campaigns, 8 single-technique), 83 exclusion
   judgements (all present and unsure, up to 5 absent resolved in pass 2 per capture) and all 21 anchors.
 
 ## 5. Deviations and limitations
