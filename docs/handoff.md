@@ -118,7 +118,7 @@ Points that need the team:
 | 13 | Choose and time the Kaggle path for the index (D19): rebuild with GPU embeddings or upload the local index as a dataset. Do the full build after retrieval validation settles the configuration | Xin |
 | 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure | Xin |
 | 15 | Run the keyword baseline on the full selection (D18) | Michael |
-| 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. Next: propose D5 (development and test captures) for agreement at the 6 Nov check-in | Michel |
+| 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. ~~Propose D5~~ Adopted 2026-11-03 (option A, 7 dev / 59 test, `scripts/draw_split.py`); confirm with the team at the 6 Nov check-in | Michel |
 | 17 | Prepare the 6 Nov check-in: working number, blockers, plan. Decide on fine-tuning (D13 conditional) | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
