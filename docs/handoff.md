@@ -296,4 +296,4 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 | 6 | `docs/KAGGLE.md`: replace the `%%bash` clone cell with the notebook's Cells A to E (masks the token in all output). Accelerator wording and repo URL fixed 2026-09-28. |
 | 7 | Optional: time a smaller Qwen in 16-bit (`--model Qwen/Qwen2.5-3B-Instruct --quant none`) for D11b |
 | 8 | Kaggle group name: MIA5310A or MIA 5150, and its URL |
-| 9 | Parked: `.gitattributes` (Windows line-ending warnings now appear on every `git add`), pin pytest helper packages, GitHub Actions, PR template with an AI-use line |
+| 9 | Parked: pin pytest helper packages, GitHub Actions, PR template with an AI-use line. ~~`.gitattributes`~~ Added 2026-11-04 (`132e28f`, `* text=auto eol=lf`). Windows clones: `git pull`, then discard line-ending-only changes. Eight tracked files stay CRLF in the repo (`MANIFEST.csv`, five label CSVs, `v0002_raw.md`, `technique_search_patterns.csv`) until renormalised; check checksums and loaders first |
