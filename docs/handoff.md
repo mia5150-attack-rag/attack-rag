@@ -36,6 +36,38 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 - Main constraints found: generation step unwritten, retrieval unvalidated, only 7 development captures (about 7 independent units), no training split (D5), D6 keeps the query writer out of prompt tuning, and the 20 GPU-hour ceiling.
 - Nothing changes for the 6 Nov check-in. Next steps below stand.
 
+### Update (2026-11-04, planning rehearsal)
+
+Proposed, not agreed. Working dates are derived backwards from the earlier date in each conflict (D35).
+
+- Critical path, in order: D8 decided, retrieval validated on the 7 development captures, Kaggle path for the index,
+  generation stack, development run on Kaggle (first Qwen RAG number), configuration freeze with the D13 go/no-go, one
+  test run, scoring. Xin owns three consecutive links (validation, Kaggle path, generation), so the path is also a
+  workload bottleneck. Proposed targets: D8 by Mon 9 Nov; validation verdict Wed 11 Nov; generation and Kaggle path
+  Fri 13 Nov; development run Sat 14 Nov; freeze Sun 15 Nov; test run 16 to 19 Nov; scoring Fri 20 Nov.
+- Still raising `NotImplementedError`: `llm/local_client.py`, `llm/cache.py`, `pipeline/prompt.py`, `attribute.py`,
+  `rag.py`, `unguided.py`, `eval/run.py`, `eval/labels.py`, `eval/controls.py`, `scripts/run_eval.py`. The "Qwen and
+  evaluation integration" row covers more than context formatting.
+- D8 (technique output format) and D10 (82% and 19% figures) are still open. D8 blocks generation and the scorer input.
+- The label-shuffle control rescores existing outputs against permuted labels (`eval/controls.py` docstring), so it
+  needs no GPU.
+- GPU arithmetic, from trial timings of 8.5 s to about 25 s per answer, 390 main plus 76 check test queries and 48
+  development queries: test, no-retrieval and RAG, 932 answers, 2.2 to 6.5 h, or 6.6 to 19.4 h tripled; with
+  development (96 answers) 7.3 to 21.4 h tripled. Each extra arm on the test set (tuned, retrieval ablation) adds 3.3
+  to 9.7 h tripled; LoRA training is unmeasured. The trial prompt was 2,106 tokens; RAG prompts may be longer. Unknown:
+  whether index builds, development runs and debugging count against the 20 h.
+- Date conflicts, both listed, not reconciled (WORKPLAN, from the Brief and Handbook, versus the syllabus calendar).
+  Proposal: Fri 2 Oct versus Tue 6 Oct (submitted). Reading week: Fri 30 Oct versus Tue 27 Oct. Check-in: Fri 6 Nov
+  versus not on the syllabus. Presentation: Fri 27 Nov or Fri 4 Dec versus Tue 1 and Tue 8 Dec. Report: Fri 4 Dec
+  versus no date on the syllabus calendar. "Experiments stop" (end of Week 11): Fri 20 Nov by WORKPLAN weeks, about Fri
+  27 Nov by syllabus weeks. WORKPLAN week numbers run one ahead of the syllabus's. Also on the syllabus: Assignment 2
+  due Tue 17 Nov (table layout in the PDF is ambiguous; check Brightspace).
+- Proposed reallocation, to confirm with Michael and Xin at the check-in: Michael takes `unguided.py`, `cache.py`,
+  `local_client.py`, the label-shuffle and hand-review controls and the per-technique count for D13; Xin keeps
+  retrieval validation, the Kaggle path, `prompt.py`, `attribute.py` and `rag.py`; Michel takes the shared evaluation
+  runner. Option for the Kaggle path (needs a D19 and D20 amendment): run retrieval on CPU locally, ship the retrieved
+  contexts as a small file, and run generation on Kaggle, so the index does not have to move.
+
 ### Update (2026-11-03, commit map from 13 Oct to 1 Nov)
 
 Mapped from `git log` on `main` (head `c086134`). Eight commits, three authors, none between 13 and 24 Oct. Michel's
@@ -137,12 +169,17 @@ Points that need the team:
 | 17 | Prepare the 6 Nov check-in: working number, blockers, plan. Decide on fine-tuning (D13 conditional) | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
+| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days | Michel |
+| 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6) | Xin, Michael |
+| 22 | Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU | Michel |
+| 23 | Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael |
+| 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
 
 ### Member status
 
-- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, D20 proposal, fine-tuning decision (D13).
-- **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. Next: keyword baseline.
-- **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, Qwen integration.
+- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13).
+- **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. The keyword baseline was run by Michel (D18, `a1bed42`). Next, proposed and to confirm: no-retrieval arm, response cache and local client, label-shuffle and hand-review controls, per-technique count for D13.
+- **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, prompt, output parsing and RAG generation (Qwen integration; some of it proposed to move to Michael).
 
 ### Where we were (2026-09-28 evening, Week 4)
 
