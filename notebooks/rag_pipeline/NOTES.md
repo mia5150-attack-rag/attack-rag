@@ -299,3 +299,23 @@ repeated context. References are exploratory, non-exhaustive and not per-query a
 Tests: 121 passed, 1 existing expected failure; no held-out events/gold, Qwen or GPU/API run.
 Hash-recorded profile repeat: `runs/dev_profile_20261107_verified/`; all seven capture
 profiles match. Corrected source-field audit outcomes also reproduce exactly.
+
+## E4: fixed BM25/vector fusion — 2026-11-07
+
+Published prior E1–E3 findings/code to main at 114d14b, excluding private raw outputs/indexes.
+Declared E4_HYBRID_PROTOCOL before running: BM25 k1=1.2/b=0.75, simple fixed analyzer, RRF=60,
+branch/final k=50, same proxy budgets and no field boosts/synonyms/evaluator terms. Three arms
+over the same 18 questions from three reviewed captures, not new development coverage.
+
+54 candidate lists / 162 contexts completed. Hybrid vs dense top-50 primary command-reference
+checks: 4 gain-only, 1 loss-only, 13 unchanged. Packed contexts at 1,024: 1 gain/1 loss/16 same;
+2,048: 1 gain/0 loss/17 same; 4,096: 1 gain/2 loss/15 same. No mixed primary cases. Keyword-only
+has its own gains/losses; one capture's reviewed command references remain unrecovered.
+
+A clearly post-hoc secondary check reused the original pilot six-event/four-probe set without
+changing selections. At 4,096, hybrid vs dense has 1 gain-only / 3 loss-only / 2 unchanged.
+All old dense contexts match exactly. Repeat reproduces all primary outcomes and pairs;
+private files under `runs/hybrid_context_20261107/` and `_verified/`. Secondary metrics are not
+a predeclared primary endpoint. No default adoption or re-embedding; no Qwen/GPU/API calls.
+Tests: 127 passed, 1 existing xfail. See improvement log E4 for rationale, all caps, limitations
+and next hypotheses; all-seven-capture Kaggle and actual Qwen-tokenizer validation remain open.

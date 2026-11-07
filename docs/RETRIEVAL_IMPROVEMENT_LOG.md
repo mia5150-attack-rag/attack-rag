@@ -26,6 +26,7 @@ and what evidence supports them. PIPELINE_STATUS is the short current-status sum
 | E1: sibling expansion | Recover omitted fields within an already-found event without re-embedding. | Partial gains under matched maximum budgets; no additional reference events. | Experimental, not default. |
 | E2: GUID-related expansion | Find other events from the same process rather than only sibling parts. | Gains AND regressions at tight budgets; details below. | Experimental; not adopted. |
 | E3: wider dev profiling and two new retrieval audits | Check whether failure patterns persist beyond the familiar pilot before choosing another fix. | Structural profiles for all seven dev captures; two additional full-capture local query sweeps reveal missing candidates and coverage risks. | Diagnostic findings, not an accepted improvement. |
+| E4: BM25 + vector rank fusion | Try recovering candidates omitted by vector-only search without changing embeddings. | Some advisory gains, measured losses and one unchanged failure set; benefit depends on query/cap. | Experimental; not adopted. |
 
 For original details/counts see CHUNKING_POLICY, FIELD_POLICY, RAG_VALIDATION_CHECKLIST and
 pipeline NOTES. These engineering changes were not all controlled attribution experiments;
@@ -282,3 +283,97 @@ Latest tests: 121 passed, 1 existing Qwen-related expected failure. No Qwen/GPU/
 The structural profile was repeated with explicit query/split/GUID-rule hashes in
 `runs/dev_profile_20261107_verified/`; all seven capture profiles match. Corrected command
 audits also reproduce their complete outcomes. Raw diagnostics remain private and ignored.
+
+## E4 — keyword/vector candidate retrieval, 2026-11-07
+
+**Rationale:** E3 found execution references absent from the top-50 pool. More prompt tokens
+or reranking that same pool cannot recover them. Test another candidate route, not another
+chunking change. This is separate from D18's keyword technique-classification baseline.
+
+The [fixed protocol](E4_HYBRID_PROTOCOL.md) was written before the first E4 run. It specifies
+BM25 k1=1.2/b=0.75, fixed alphanumeric/casefold analyzer and positive IDF; equal reciprocal-rank
+fusion with constant 60; top-50 from each route, at most 100 in the union, final top-50.
+No field boosts, synonym/label vocabulary, query rewriting or evaluator terms enter retrieval.
+No parameters were changed after the results. Algorithm citations are in the protocol, not
+evidence that this project's scores must improve. BM25 uses an auxiliary in-memory lexical
+index over existing chunk text; embeddings/Chroma/default retrieval remain unchanged.
+
+### Scope and controls
+
+Same three reviewed dev captures and 18 frozen queries (9 advisory/9 proactive; no incident).
+Three arms: saved dense rankings, keyword-only diagnostic and hybrid RRF. Same packer and
+1,024/2,048/4,096 MiniLM-tokenizer proxy maximums, without sibling/related expansion. 54 candidate
+lists and 162 contexts are repeated configurations, NOT 162 independent questions or attacks.
+The hybrid has two search routes, so identical final candidate/text caps are not equal compute.
+Dense retrieval is replayed: run timing is not fresh end-to-end retrieval latency.
+
+Reference catalogs are evaluator-only and loaded AFTER all selections: two pilot launch-command
+references, four in one newer capture and ten in the other. These are non-exhaustive source
+examples, not technique ground truth, per-query answer keys or a complete relevance set.
+The primary measurements differ from E1's six pilot events/four probes; do not compare their
+counts as if the denominators or evidence definitions were identical.
+
+### Primary results: hybrid versus dense (18 query cases)
+
+Gain/loss checks compare actual reference-event identities and complete command fields.
+A context with no measured change can still have different/unreviewed relevant text.
+
+| Stage / maximum proxy tokens | Gain only | Loss only | Mixed | No measured change |
+| --- | ---: | ---: | ---: | ---: |
+| Top-50 candidates, before packing | 4/18 | 1/18 | 0/18 | 13/18 |
+| Packed / 1,024 | 1/18 | 1/18 | 0/18 | 16/18 |
+| Packed / 2,048 | 1/18 | 0/18 | 0/18 | 17/18 |
+| Packed / 4,096 | 1/18 | 2/18 | 0/18 | 15/18 |
+
+The candidate gains occur in advisory cases. One newer capture's selected launch-reference
+set remains absent under both keyword and hybrid retrieval for all six questions. The other
+new capture has recoveries for some named-technique questions, not all wordings. Plain literal
+keyword matching is not a universal answer for broad/proactive or semantic workflow questions.
+Keyword-only is also not a universal winner: at candidate level it has five gain-only, two
+loss-only, two mixed and nine unchanged cases versus dense. Its trade-offs are preserved in
+the private paired report. Do not silently replace the vector control with this diagnostic arm.
+
+### Secondary compatibility audit (explicitly post-hoc)
+
+After the first E4 run, additionally checked the original pilot's six-event/four-probe set
+against the SAME frozen selections. This was not a predeclared primary endpoint and did not
+change ranking, parameters or packing. It protects against interpreting command-only gains
+as preservation of all previously inspected evidence. Hybrid vs dense across six pilot queries:
+
+| Maximum proxy tokens | Gain only | Loss only | Mixed | No measured change |
+| --- | ---: | ---: | ---: | ---: |
+| 1,024 | 2/6 | 1/6 | 0/6 | 3/6 |
+| 2,048 | 4/6 | 0/6 | 0/6 | 2/6 |
+| 4,096 | 1/6 | 3/6 | 0/6 | 2/6 |
+
+All original dense pilot context strings, IDs and token counts match E1 exactly. The second
+E4 run reproduced every primary candidate/context outcome and paired change; secondary audit
+results are stored separately with a post_hoc flag. Gains do not erase losses at other caps.
+Do not select 2,048 as universally optimal from these explored cases.
+
+### Decision and next question
+
+Do NOT adopt plain BM25/RRF globally. It helps some candidate omissions without re-embedding,
+but misses others, can crowd out earlier evidence and often fails to promote useful candidates
+high enough for a small context budget. No Qwen answer accuracy or all-query generality shown.
+
+Next candidate hypotheses: field-aware/parent-event lexical representations to reduce repeated
+context effects, or task-neutral query decomposition for broad workflow questions. They need
+separate declared rules, old-control replay and broader reviewed dev references; no hand-picked
+attack terms or silent post-hoc boosts. Four captures/30 main queries and Kaggle validation
+remain pending. E4 reused the same 18 questions and does NOT increase coverage beyond 3/7.
+
+### Reproduce and inspect
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/experiment_hybrid_retrieval.py \
+  --output-dir runs/hybrid_context_20261107_verified
+```
+
+Use a new folder; it requires the three local diagnostic indexes and saved runs listed in
+the script's CASES. `runs/hybrid_context_20261107/` preserves the first run;
+`runs/hybrid_context_20261107_verified/` includes the repeat/secondary audit. Hashes identify
+protocol, code, source questions, split, source rankings and evaluator catalogs. Private JSONL
+contains contexts/IDs; summary has per-case/per-query gains AND losses. Do not send raw evidence
+to Michel. Only pooled results belong in this log. Tests: 127 passed, 1 existing expected
+failure. No Qwen, GPU, training, embedding rebuild or default-policy change.

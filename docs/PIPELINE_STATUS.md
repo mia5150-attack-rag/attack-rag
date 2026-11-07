@@ -17,7 +17,7 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 | Integration fixture index | Complete locally | 10 events → 16 parts; persistent Chroma reopened and capture-filtered search exercised. |
 | Cleaned trial index | Complete locally | 175 events → 388 parts, 384-dimensional MiniLM vectors; 5 capture-filtered search results returned. |
 | Full-selection vector index | Complete locally | 798,782 events → 2,165,593 committed parts across all 66 captures; 16,919 batches; 384-dimensional MiniLM vectors; checkpoint status complete. |
-| Tests | Passing | 121 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
+| Tests | Passing | 127 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
 | Retrieval-quality validation | Broadened to 3/7 dev captures; not accepted | Seven-capture structural profile complete. Detailed local baselines: 18/48 questions over three captures, plus source-field diagnostics. Missing candidates persist. Four captures / 30 questions, including incident retrieval, remain pending; shared Kaggle-index validation required. |
 | Qwen + evaluation integration | Pending | Existing Qwen timing test is separate; full RAG generation, evidence formatting and comparison runner are unfinished. |
 | Evaluation question freeze | Requires confirmation | Michael reported spot check complete and committed its workbook. Do not infer that all corrections/decisions and the final frozen build are complete. |
@@ -112,7 +112,16 @@ These are non-exhaustive diagnostic references, not answer keys or accuracy scor
 local capture indexes do not replace the agreed Kaggle shared dev index. Default pipeline
 unchanged. Four dev captures / 30 questions still need detailed review; Qwen not run.
 
-### Full-build files
+### Follow-up E4: lexical/vector retrieval (local, NOT adopted)
+
+Replayed the same 18 reviewed queries with dense, BM25 and equal-weight RRF arms: 54 candidate
+lists / 162 budget-limited contexts. Primary top-50 hybrid vs dense: 4 gain-only, 1 loss-only,
+13 unchanged on non-exhaustive command references. Context gains/losses vary by cap; a secondary
+pilot check also records regressions at the larger cap. Earlier dense contexts reproduce.
+No universal fix or accuracy claim; default/indexes unchanged. See the improvement log E4
+and fixed protocol. Still 3/7 reviewed capture baselines, 18/48 questions; E4 is not new coverage.
+
+### Historical full-build files
 
 Current generated run directory:
 `data/processed/cleaned_index/ddbca0056d8933f4/`.
@@ -139,7 +148,7 @@ results. D19/D20 now require a staged Kaggle rebuild: seven development captures
 59 test captures only after the configuration freeze. Local-index upload is a marked fallback.
 
 Migration code is prepared and published: dev-only cleaning wrapper, explicit CUDA device, one-T4 /
-clean-commit guards and per-session runtime records. Local checks: 121 passed, 1 existing
+clean-commit guards and per-session runtime records. Local checks: 127 passed, 1 existing
 expected failure. GPU execution and private Dataset save/restore have not been performed.
 Follow [KAGGLE_DEV_RUN](KAGGLE_DEV_RUN.md): account/secret access → CPU setup tests →
 small dev-capture T4 timing → seven-capture build → private save/restore verification →
