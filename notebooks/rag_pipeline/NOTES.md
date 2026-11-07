@@ -319,3 +319,69 @@ private files under `runs/hybrid_context_20261107/` and `_verified/`. Secondary 
 a predeclared primary endpoint. No default adoption or re-embedding; no Qwen/GPU/API calls.
 Tests: 127 passed, 1 existing xfail. See improvement log E4 for rationale, all caps, limitations
 and next hypotheses; all-seven-capture Kaggle and actual Qwen-tokenizer validation remain open.
+
+## 2026-11-07 — agreed broader review and E5 started
+
+Finish the four remaining dev baselines (30 questions) before expanding E1/E2/E4 to all seven
+and deciding on field-aware or host/source-diversification hypotheses. See
+[improvement log](../../docs/RETRIEVAL_IMPROVEMENT_LOG.md) for fixed comparison expectations,
+reference limitations and implementation deviations. Local vectors are reused, not re-embedded;
+new smaller ANN graphs still require shared Kaggle reproduction. Private outputs/catalogs under
+`runs/dev_review_remaining_20261107/` and `runs/dev_review_remaining_catalog_20261107/`.
+134 tests pass, one existing Qwen-related xfail. Work is in progress, not quality acceptance.
+
+### E5/E6 completed locally
+
+Four additional baselines and field audits completed. All seven now cover 100,090 dev events /
+276,228 parts, 48 questions / 192 scoped searches. Four copy-and-provenance builds reused
+vectors (182.103 / 98.460 / 324.243 / 679.408 seconds), not fresh embedding inference.
+Two source-reference fields are omitted from formatting; candidate misses persist in all
+four newer captures. Record these separately from context fragmentation, with human review pending.
+
+Declared [E6 protocol](../../docs/E6_ALL_DEV_COMPARISON.md): five existing arms, three proxy-token
+caps, 720 contexts. Final replay 127.78 seconds; not end-to-end or GPU latency. All old E2/E4
+rendered contexts/IDs/tokens reproduce; first partial E6 completed cases also reproduce after
+bounded-read fix for SQLite's parameter limit. Full results, negative cases and provenance-read
+deviation are in the improvement log. Private final run `runs/dev_all7_comparison_20261107_verified/`.
+
+No universal winner or default change. Sibling gains remain concentrated in the pilot; hybrid
+trade-offs and broad misses persist. Source-field/time review, new field-aware/diversification
+ablations, human relevance acceptance and Kaggle/Qwen reproduction remain next. 139 tests pass,
+one existing Qwen-related xfail. No held-out question/gold evaluation or retrieval tuning performed.
+
+## 2026-11-07 — separate retention variant; E7/E8 started
+
+Storage permits an experimental copy: about 31 GiB free, about 1.8 GiB baseline indexes.
+`service_field_variant_20261107` completed in 30.43 seconds; four events changed, four chunks
+re-embedded, all other 276,224 vectors reused. Default formatter and baselines unchanged.
+Fresh seven-capture smoke and changed-part round-trip checks pass. Roughly 28 GiB remained
+after build. New long fields demonstrate MiniLM token length is not a Qwen budget guarantee.
+
+Declared parent-keyword and host/source-diversification rules before running against unchanged
+baseline; private run `runs/dev_parent_diversity_20261107/`. Five old controls plus five new
+arms; all-seven matched-budget comparisons pending completion. 145 tests pass, one existing
+xfail. Michael timestamp question was drafted at this stage. Later update: Xin reports it
+has been asked; response pending and obsolete draft removed. Details/limits in improvement log.
+
+### E7/E8 completed
+
+Ten arms × 48 queries × three proxy budgets = 1,440 contexts, 571.63 seconds. All 720 E6
+controls reproduce exactly. Parent keyword/hybrid does not dominate prior keyword/hybrid.
+Host diversity increases stored host-value coverage without measured reference gains. Source
+diversity gives limited evidence gains and losses that depend on budget; full paired tables
+and rationale are in the improvement log. Extra query work totals 365.14 seconds, dominated
+by the largest capture; this aggregate is not per-arm/end-to-end latency. No global adoption.
+
+Private compatibility/parent comparisons and host/source metadata audits are beside the final
+contexts. Retention variant remains separate and structurally verified, not quality-compared.
+Next: Michael field/time review, agreed relevance/adoption criteria and Kaggle reproduction.
+145 tests pass, one existing xfail; no Qwen/GPU/test-capture evaluation, no timestamp changes.
+
+## 2026-11-07 — publication and migration next
+
+Xin reports the timestamp question has been asked; awaiting Michael's decision. Removed the
+active draft (ignored private archive retained), without assuming a timestamp-policy change.
+Prepare code/tests/pooled progress for GitHub; exclude generated evidence, catalogs and indexes.
+Recommend staged Kaggle baseline migration before more algorithm tuning. Experimental local
+single-capture runners still need porting for the shared index/private evidence paths; base
+ingestion and scoped validation have the Kaggle runbook. No migration or quality pass claimed.

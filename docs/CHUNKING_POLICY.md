@@ -40,6 +40,22 @@ ranking effects of repeated context, and no demonstrated attribution improvement
 background-word contamination and exact-identifier matching still need analysis. Full data
 formatting success is not a retrieval-quality or semantic-cleaning audit.
 
+## Separate experimental service-field variant — 2026-11-07
+
+Default `cleaned-expanded-v1` is unchanged. Experimental script
+`scripts/build_service_field_variant.py` appends nonempty ServiceFileName/ImagePath under a
+separate manifest policy `cleaned-expanded-v1+service-paths-experimental-v1`. All seven dev
+captures are considered generically; only four events change. Separate copied databases
+reuse 276,224 unchanged vectors; four changed chunks are re-embedded with the existing
+256/128-token splitting rules. Original indexes and their provenance remain intact.
+
+Counts, source hashes, changed-text round-trips and seven fresh scoped smoke searches pass.
+This is not an adopted allowlist change or a measured retrieval/accuracy improvement.
+Two new chunks are roughly 5,500 characters despite fewer than 200 MiniLM tokens; measure
+actual Qwen tokens before generation. E7/E8 search tests use unchanged baseline text, NOT
+this variant, to keep retention and search changes separate. See the improvement log and
+[declared protocol](E7_E8_EXPERIMENT_PROTOCOL.md); field/time review remains pending.
+
 ## Historical trial record — trial-event-v1 / trial-event-v2
 
 Historical policy: `trial-event-v2` (recorded in split provenance; not stored in original run manifests).

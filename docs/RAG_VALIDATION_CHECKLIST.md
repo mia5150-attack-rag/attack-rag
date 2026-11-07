@@ -29,12 +29,13 @@ test:
 Do not report retrieval or Qwen results from a full-selection index while its
 status is still `building`.
 
-## 1. Verify full-index completeness
+## 1. Verify authorized-index completeness
 
 - [ ] Confirm the indexing process has exited normally.
 - [ ] Confirm the checkpoint status is complete, not `building`.
-- [ ] Reconcile the number of retained events with the expected 66-capture
-      cleaning report.
+- [ ] Reconcile retained events with the report for the authorized scope: seven
+      development captures now. The 66-capture local build is historical engineering
+      evidence, not a requirement to open held-out evidence during development.
 - [ ] Reconcile generated parts and committed Chroma records with the indexing
       checkpoint.
 - [ ] Verify every selected capture has cleaned input, generated parts and
@@ -80,6 +81,21 @@ boundaries and repeated context remain understandable across continuation parts.
 Structural checks already exist for envelope validation, field-policy coverage,
 token limits and exact formatted-text reconstruction. Those checks do not by
 themselves prove that the selected fields are sufficient security evidence.
+
+For the broader review, `scripts/audit_reference_fields.py` consumes a private,
+explicit source-reference catalog only AFTER retrieval. Distinguish three stages:
+
+- Source fields omitted from formatted evidence: a field-policy issue, not a search miss.
+- Formatted/indexed evidence absent from candidates: a candidate-retrieval issue.
+- Candidate evidence missing from budgeted context: a selection/packing issue.
+
+Measure original body spans, not repetitions in context prefixes. Record partial and
+complete field identities as well as reference-event hits. Capture-wide diagnostic
+references are non-exhaustive and not automatically necessary for every question;
+Michael must review relevance, applicability and contradictory timestamp bases. Do not
+feed evaluator catalogs back into ranking or share their evidence with Michel (D6).
+Smaller local vector-copy indexes can help preflight checks, but change the ANN graph
+and do not replace the shared Kaggle build or final query-specific relevance review.
 
 ## 3. Validate retrieval quality
 

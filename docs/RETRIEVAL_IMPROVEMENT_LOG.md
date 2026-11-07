@@ -58,8 +58,35 @@ protocol before adopting a retrieval change; team acceptance thresholds remain t
 7. Freeze the selected code/settings before the held-out RAG run. Do not use the 59 test
    captures to tune or repair ranking. Report negative results/uncertainty and any deviation.
 
-Current evidence is ONE pilot with six questions and no incident cases. Neither E1 nor E2
-has established generality across the seven dev captures, the held-out set, or real workloads.
+Original E1/E2 cover six pilot questions and original E4 covers 18 questions over three
+captures. E5 now completes local baselines for seven / 48, including incidents; E6 compares
+the fixed existing methods across that set. Neither diagnostic coverage nor repeated dev
+exploration establishes held-out generality, Qwen accuracy or real-workload performance.
+
+## Agreed next review sequence — 2026-11-07
+
+1. Finish vector-only baseline review for the remaining four development captures / 30
+   questions, including the six incident questions. Preserve source/index/query fingerprints
+   and private outputs; do not read held-out capture evidence or technique gold.
+2. Keep engineering checks distinct from quality checks. Inspect source evidence to build
+   non-exhaustive diagnostic references across event types; obtain Michael's security review
+   before calling them question-specific relevance gold. Record unresolved timestamp bases.
+3. Compare dense control, E1 siblings, E2 GUID-related expansion and E4 lexical/vector fusion
+   across all seven / 48 questions with unchanged rules and matched 1,024/2,048/4,096 proxy-token
+   caps. Record per-question gained/lost evidence identities, mixed outcomes, token use and
+   runtime separately from index-build time. Cached replays are not end-to-end latency.
+4. Only then decide whether to run new, separately declared field-aware/parent-event lexical
+   and host/source-diversification ablations. These are hypotheses, not implemented fixes.
+   Each must run the same seven-capture regression suite, not only favorable examples.
+5. Reproduce on the shared Kaggle dev index for reported results; actual Qwen-token budgets,
+   answer quality and reference review remain separate checks. Freeze before held-out runs.
+
+Seven captures are seven recorded scenarios, not seven questions: there are 48 dev questions.
+Repeated exploration is not independent validation. Team agreement on capture-level validation
+reservation/rotation and adoption thresholds remains pending; this plan does not change D5.
+The 59 held-out captures remain untouched by retrieval-quality tuning. No method is adopted.
+Local smaller diagnostic indexes have different ANN graphs from the shared index; even if
+stored vectors are copied exactly, their approximate-search rankings need not be identical.
 
 ## E1 — sibling-context expansion, 2026-11-07
 
@@ -377,3 +404,227 @@ protocol, code, source questions, split, source rankings and evaluator catalogs.
 contains contexts/IDs; summary has per-case/per-query gains AND losses. Do not send raw evidence
 to Michel. Only pooled results belong in this log. Tests: 127 passed, 1 existing expected
 failure. No Qwen, GPU, training, embedding rebuild or default-policy change.
+
+## E5 — remaining development baselines (completed locally; quality not accepted)
+
+Agreed to finish four remaining captures / 30 questions before new ranking ablations.
+Added `scripts/copy_dev_index.py` to reuse existing vectors in smaller local diagnostic
+indexes, rather than pay for new embeddings. Evidence text/metadata must match regenerated
+dev-only formatted/split records exactly; all copied vector coordinates are round-trip checked
+within 1e-7 absolute tolerance (Chroma's float32 cosine renormalization). IDs/counts/source
+hashes/policy/package versions are checked. No claim of ANN ranking equivalence or GPU speedup.
+
+Implementation findings/deviations are retained, not erased:
+
+- The first pilot copy failed a bit-exact vector test: evidence matched, maximum vector
+  difference was 1.49e-8. Added bounded numeric checks and regression tests; repeat passed.
+- The initial full-index copy traversed original provenance files before filtering by capture.
+  This was broader than the intended dev-only read boundary, including non-dev provenance
+  prefixes in programmatic processing. Stopped it; no held-out gold, question evaluation,
+  evidence output or ranking tuning used those records. No full-index provenance traversal
+  is allowed in the revised helper: spans are regenerated only from the chosen dev input.
+- A second attempt was stopped for performance: every already-scoped ID batch repeated the
+  large-database metadata filter. The revised path resolves IDs with one capture-filtered
+  read, then reads those IDs directly and verifies capture/text/metadata before writing.
+  Failed/interrupted artifacts are retained privately, never accepted as completed indexes.
+
+Added `scripts/audit_reference_fields.py`: evaluator-only span coverage for explicit private
+source references, including non-command fields. Repeated context is not counted as original
+body coverage; complete and partial field identities stay separate. References are exploratory,
+non-exhaustive and capture-wide, NOT per-query relevance gold. They must never feed ranking.
+Michael's security/applicability/time-basis review remains pending.
+
+Private run root: `runs/dev_review_remaining_20261107/`; catalogs:
+`runs/dev_review_remaining_catalog_20261107/`. All four new capture runs and field audits
+completed: 30 questions / 120 searches. Combined with the older three baselines, all seven
+now complete 48 questions / 192 searches at k=5/10/20/50, with capture scope checked.
+All 100,090 dev events / 276,228 parts reconcile. The four copied indexes represent
+93,626 events / 262,661 parts; no embedding inference was rerun for those copies.
+Copy-and-provenance times: 182.103, 98.460, 324.243 and 679.408 seconds for the four captures
+in the planned order. These are not fresh embedding-build or vector-query latency figures.
+
+Two selected source-field references are omitted by the existing formatter. Keep this as
+a separate field-policy finding for Michael/Xin review; do not call it a candidate ranking
+miss or silently include new fields. Such a policy change needs versioned chunking/embeddings.
+The selected non-exhaustive references in all four newer captures are absent from dense
+top-50 candidates for every associated question. Other relevant records may still be present:
+this is not exhaustive recall, a false-answer count or proof every question needs these events.
+A further timestamp-basis conflict reinforces the need for review before hard time filtering.
+No timestamps, source fields, query text or ground truth were corrected during the run.
+Default retrieval/chunking/embedding policy unchanged. Final tests: 139 passed, 1 existing xfail.
+
+E6 replay prepared in `scripts/compare_dev_retrieval.py`; fixed settings and field-span
+endpoints are declared in [E6_ALL_DEV_COMPARISON](E6_ALL_DEV_COMPARISON.md) before its run.
+It compares existing methods, not the two unimplemented hypotheses. Record completed scope,
+paired losses, old-control compatibility and timing caveats after execution.
+
+## E6 — existing methods across seven dev captures (completed locally, not adopted)
+
+Protocol: [E6_ALL_DEV_COMPARISON](E6_ALL_DEV_COMPARISON.md). Final private run:
+`runs/dev_all7_comparison_20261107_verified/`. All 48 questions (including six incident),
+five arms and three caps completed: 720 contexts, 720 paired context comparisons. Evaluator
+catalogs contain 27 non-exhaustive reference events / 39 source fields: 37 retained fields,
+two formatting omissions. Complete ORIGINAL FIELD spans are the new shared endpoint, not
+the earlier pilot substring probes. Do not compare old scalar scores as identical endpoints.
+
+The first replay completed three cases, then hit SQLite's parameter limit loading a larger
+capture's documents/metadata. Kept the failed run; changed extraction to scoped IDs plus
+bounded 512-record reads, with count/identity/capture checks. No ranking/settings changed.
+Final run reproduces all 270 contexts from those first three completed cases exactly.
+Separately, all 54 original E2 and 162 original E4 context strings/IDs/token counts match.
+Their overlap is intentional; these compatibility checks do not add independent query cases.
+
+### Paired context results versus dense control
+
+Each cell is **gain-only / loss-only / mixed gains AND losses / no measured change**, out of
+48 queries. Compare reference-event identities, complete-event identities and complete fields.
+No measured change does not mean identical context or preservation of all relevant evidence.
+
+| Method | 1,024 proxy tokens | 2,048 proxy tokens | 4,096 proxy tokens |
+| --- | --- | --- | --- |
+| Siblings | 0 / 0 / 0 / 48 | 4 / 0 / 0 / 44 | 3 / 0 / 0 / 45 |
+| GUID-related + siblings | 2 / 0 / 0 / 46 | 2 / 0 / 1 / 45 | 4 / 0 / 0 / 44 |
+| Keyword-only | 1 / 3 / 2 / 42 | 2 / 2 / 3 / 41 | 5 / 3 / 2 / 38 |
+| Keyword + vector RRF | 2 / 1 / 0 / 45 | 4 / 0 / 1 / 43 | 3 / 4 / 0 / 41 |
+
+At equal top-50 candidate depth, hybrid vs dense is 8 / 0 / 2 / 38; keyword-only is
+7 / 0 / 5 / 36. These gains do not ensure the evidence survives budgeted packing. Expanded
+sibling/related candidate sets can be larger than 50, so do not use them as equal-depth wins.
+Compared with siblings (not dense), related expansion at 2,048 still has three mixed cases
+and one loss-only case, with 44 unchanged. Broader scope does not remove the original trade-off.
+
+Sibling gains remain confined to the familiar pilot. Most newer diagnostic misses persist
+across methods, including the incident reference set at the 2,048 cap. Zero-reference unchanged
+cases are weak regression protection, not evidence of success on diverse questions. Candidate
+and context completeness do not establish per-query necessity, precision or Qwen correctness.
+Do not select a universal winner or universally optimal cap from these explored development data.
+
+Final replay: 127.78 seconds. Across seven cases: 4.53 seconds lexical construction, 0.43 seconds
+GUID-link construction; median incremental query work: lexical 18.96 ms, fusion 0.043 ms,
+siblings 0.070 ms, related expansion 1.216 ms. These exclude vector search/data/model loading
+and Qwen; fusion additionally needs lexical lookup. CPU cached replays are not end-to-end
+latency or Kaggle GPU efficiency measurements. No GPU/API/Qwen calls or embeddings rebuilt.
+
+### Decision / next steps
+
+Do not adopt an experimental method globally. The engineering/search sweep is complete locally;
+retrieval-quality acceptance, human reference review and shared Kaggle reproduction are not.
+
+1. Review the two formatter omissions and unresolved timestamp bases with Michael. Keep raw
+   details in private catalogs/audits; only pooled status goes to the blinded question author.
+2. Next declared ablation: field-aware/parent-event lexical representation, using retained
+   evidence only, to reduce repeated-context effects. It cannot restore omitted source fields
+   or guarantee semantic matches. Test unchanged controls and every dev query/cap.
+3. Separately test host/source diversification where multi-host queries show concentration.
+   Diversifying an already one-host top-50 cannot find absent hosts: any filtered searches
+   and alias rules must be explicit, scoped and versioned. Avoid source/time heuristics that
+   quietly infer attack labels or treat conflicting time fields as resolved.
+4. Confirm team review/acceptance criteria and reproduce chosen settings on Kaggle before
+   reporting results. The 59 test captures are not a tuning set. No field-policy change is
+   adopted here, and neither new ranking hypothesis has been implemented or tested yet.
+
+## Follow-up: secondary field variant and E7/E8 (2026-11-07, completed locally)
+
+User approved storage check, separate experimental retention index, parent-keyword and
+diversification experiments, and a timestamp-review draft. Defaults remain unchanged.
+Declared protocol: [E7_E8_EXPERIMENT_PROTOCOL](E7_E8_EXPERIMENT_PROTOCOL.md).
+
+Storage preflight: 33,270,755,328 bytes free (30.99 GiB); measured baseline folder bytes
+1,939,718,858. Guard requires twice baseline size plus an 8-GiB reserve. Secondary version:
+`data/processed/service_field_variant_20261107/` (seven capture-scoped indexes, not a new shared
+Kaggle ANN graph). Build completed in 30.43 seconds: 100,090 events / 276,228 parts. Four
+events change under generic addition of ServiceFileName/ImagePath; four parts re-embedded,
+276,224 vectors reused by copying existing scoped databases. Baselines are not overwritten.
+New manifests/checkpoints/ID checks, fresh scoped smoke searches for all seven and independent
+round-trip checks of all four changed parts pass. Free after build: 30,246,088,704 bytes
+(28.17 GiB). Old copied session records/checkpoint elapsed times are historical baseline
+values; use root summary.wall_seconds for this variant build, not copied historical timing.
+
+Variant construction is NOT a measured retrieval improvement or an adopted field policy.
+Two new chunks are around 5,500 characters while below 200 MiniLM tokens; the maximum among
+four is 5,529 characters / token maximum 186. MiniLM length safety does not imply Qwen length
+safety. Actual generation-token budget checks remain mandatory before Qwen handoff.
+
+E7/E8 use the UNCHANGED baseline, not the variant, to isolate search changes from retention.
+Added parent-event BM25 with body-only part selection/RRF; exact-metadata host, source and
+combined filtered-search round-robin arms. All five prior arms remain controls. Completed
+1,440 contexts over the same seven / 48 questions / three caps. Private run:
+`runs/dev_parent_diversity_20261107/`. All 720 prior E6 context strings/IDs/token counts
+reproduce exactly. No gold labels, timestamp correction, Qwen/GPU calls or default changes.
+Tests: 145 passed, 1 existing expected failure. Xin reports the timestamp question has now
+been asked of Michael. Response/decision pending; obsolete draft removed from active docs.
+
+### Paired results versus dense
+
+Cells: gain-only / loss-only / mixed / unchanged, each out of 48 questions. Same non-exhaustive
+event/complete-field identities as E6; unchanged cases can still have different text or no
+reference coverage. The current reference sets are not per-query necessity gold or accuracy.
+
+| New arm | 1,024 proxy tokens | 2,048 proxy tokens | 4,096 proxy tokens |
+| --- | --- | --- | --- |
+| Parent-event keyword | 0 / 2 / 3 / 43 | 0 / 2 / 3 / 43 | 2 / 1 / 5 / 40 |
+| Parent-keyword + vector RRF | 2 / 4 / 0 / 42 | 2 / 2 / 0 / 44 | 2 / 2 / 2 / 42 |
+| Host diversification | 0 / 0 / 0 / 48 | 0 / 0 / 0 / 48 | 0 / 0 / 0 / 48 |
+| Source diversification | 1 / 1 / 0 / 46 | 5 / 0 / 0 / 43 | 10 / 2 / 0 / 36 |
+| Combined host + source | 1 / 1 / 0 / 46 | 5 / 0 / 0 / 43 | 9 / 2 / 0 / 37 |
+
+### Isolating the keyword-representation change
+
+Compare E7 with its matched older keyword control, not only dense:
+
+| Comparison (after vs before) | 1,024 | 2,048 | 4,096 |
+| --- | --- | --- | --- |
+| Parent keyword vs chunk keyword | 0 / 2 / 1 / 45 | 0 / 3 / 1 / 44 | 2 / 3 / 4 / 39 |
+| Parent hybrid vs chunk hybrid | 1 / 3 / 0 / 44 | 0 / 3 / 1 / 44 | 0 / 2 / 4 / 42 |
+
+This particular parent representation/part-ordering rule is not a fix: it regresses against
+the existing hybrid on several cases. That does not establish that every possible field-aware
+method fails; no separate field-boosting method was tested. Do not tune favorable weights
+or synonyms after seeing these results and call that independent validation.
+
+Host diversification DID change coverage despite no reference gains: at 2,048 tokens, 24/48
+contexts include more distinct stored host values. Source diversification increases stored
+source-value coverage in 45/48. Aliases are not merged, so host-value counts are not necessarily
+distinct physical computers. More diversity is not automatically more useful evidence.
+
+Source gains span two captures at 2,048 and three at 4,096; not all seven and not a broad
+incident success. The new incident diagnostic references still remain missed at 2,048.
+At 4,096, increased source variety coexists with two measured evidence-loss cases. The
+combined rule is not better than source-only on these checks. Keep per-query reports;
+do not select a universal cap/winner from this explored reference set.
+
+### Runtime / decision
+
+Full ten-arm run: 571.63 seconds (about 9.53 minutes). Aggregate added-query work for the five
+new arms: 365.14 seconds; the largest capture accounts for 344.04 seconds. These combine
+parent lookup/fusion, query embeddings and filtered searches; they are NOT isolated per-arm
+latencies. Old dense is cached replay, so do not present wall-time ratios as fair end-to-end
+comparisons. The extra filtered-search cost is an operational drawback to measure on Kaggle;
+a GPU for embedding/generation does not itself establish Chroma query speed.
+
+Do not adopt globally. Preserve baseline and experimental version. Secondary field retention
+is structurally verified but has NOT yet received a matched retrieval-quality comparison;
+E7/E8 deliberately kept that index out to avoid confounding two changes. Next: Michael reviews
+field retention and authoritative time basis; agree reviewed query-specific references and
+adoption criteria; then isolate retention impact and reproduce on Kaggle. Actual Qwen-token
+packing and answer accuracy remain untested. No held-out retrieval/evaluation was performed.
+
+Reproduce search experiments with `scripts/compare_dev_retrieval.py --cases <private-cases>
+--output-dir <new-folder> --experimental-retrieval`, using project Python and PYTHONPATH=src.
+Variant builder: `scripts/build_service_field_variant.py --cases <private-cases> --output-root
+<new-root>`. Generated secondary indexes and raw contexts remain ignored/private; code/docs
+are local and not published by this task. Control and metadata audits are saved beside results.
+
+## Handoff for publication / migration
+
+Xin requested publication before another experiment. Publish code, tests and pooled records
+only; generated indexes, raw contexts, private source-reference catalogs and archived draft
+stay ignored. No experimental ranking or retention policy is promoted to the default.
+
+Recommendation: baseline Kaggle migration next, not another broad local algorithm sweep.
+Use named-commit CPU setup, small T4 dev build, shared seven-capture build, private Dataset
+save/restore and scoped validation. Local capture-index experimental scripts need explicit
+adaptation before shared-index/reference Kaggle use; see PIPELINE_STATUS/KAGGLE_DEV_RUN.
+Michael's field/time decisions and reviewed query-specific relevance evidence remain pending.
+Later bounded tests can examine retention impact/source diversity; do not use the 59 test
+captures to pick another retrieval algorithm. No Kaggle execution or quality acceptance implied.

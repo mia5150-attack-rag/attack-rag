@@ -159,10 +159,16 @@ validate retrieval on the seven captures, then implement generation—not test-s
 
 ## 6. Development validation after build/restore
 
-The local preflight passed seven-capture integrity checks but deferred the full 48-question
-sweep because querying the historical 66-capture index was slow on the Mac. The separate
-six-question small-pilot run found incomplete reference-event coverage; see PIPELINE_STATUS.
-Do not treat these local checks as Kaggle results or as retrieval acceptance.
+Local preflight now completes seven-capture integrity checks and all 48 questions using
+smaller capture-scoped diagnostic indexes (192 searches), plus fixed E1–E8 comparisons.
+Those indexes have different ANN graphs from the shared dev index; candidate misses and
+trade-offs remain. Do not treat local completion as Kaggle results or retrieval acceptance.
+
+Migrate the baseline first. The newer experimental comparison/copy/field-variant runners
+assume single-capture local indexes, private case/reference catalogs and repository-relative
+cleaned paths. They are not drop-in shared-index Kaggle runners and lack the reference
+platform guards of the baseline indexer/validator. Adapt and version them separately before
+reported experiments; mount private references without exposing evidence to Michel (D6).
 
 After the build (or the restore smoke in step 5), the pinned embedding snapshot is cached.
 Keep/regenerate the seven cleaned inputs so hashes and sampled stored text can be checked.

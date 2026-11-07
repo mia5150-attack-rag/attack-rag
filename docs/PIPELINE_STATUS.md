@@ -17,8 +17,9 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 | Integration fixture index | Complete locally | 10 events → 16 parts; persistent Chroma reopened and capture-filtered search exercised. |
 | Cleaned trial index | Complete locally | 175 events → 388 parts, 384-dimensional MiniLM vectors; 5 capture-filtered search results returned. |
 | Full-selection vector index | Complete locally | 798,782 events → 2,165,593 committed parts across all 66 captures; 16,919 batches; 384-dimensional MiniLM vectors; checkpoint status complete. |
-| Tests | Passing | 127 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
-| Retrieval-quality validation | Broadened to 3/7 dev captures; not accepted | Seven-capture structural profile complete. Detailed local baselines: 18/48 questions over three captures, plus source-field diagnostics. Missing candidates persist. Four captures / 30 questions, including incident retrieval, remain pending; shared Kaggle-index validation required. |
+| Tests | Passing | 145 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
+| Experimental service-field version | Built locally; not adopted | Seven scoped secondary indexes preserve baseline; four changed events / four new embeddings, 276,224 reused vectors. Counts/round-trip/smoke checks pass; actual Qwen token budget and retrieval impact not yet measured. |
+| Retrieval-quality validation | Local E1–E8 comparisons complete; quality not accepted | Seven baselines: 48 questions / 192 scoped searches. Latest ten-arm run: 1,440 contexts, all 720 prior controls preserved. Parent-keyword regressions, source-diversity gains/losses and extra query cost recorded. Human relevance/time review, retention-quality comparison and shared Kaggle validation remain pending. |
 | Qwen + evaluation integration | Pending | Existing Qwen timing test is separate; full RAG generation, evidence formatting and comparison runner are unfinished. |
 | Evaluation question freeze | Requires confirmation | Michael reported spot check complete and committed its workbook. Do not infer that all corrections/decisions and the final frozen build are complete. |
 
@@ -121,7 +122,33 @@ pilot check also records regressions at the larger cap. Earlier dense contexts r
 No universal fix or accuracy claim; default/indexes unchanged. See the improvement log E4
 and fixed protocol. Still 3/7 reviewed capture baselines, 18/48 questions; E4 is not new coverage.
 
+### E5/E6: all-seven local checks and existing-method comparison complete
+
+Seven / 48 baselines now complete all four top-k sizes (192 searches); source/event counts
+reconcile at 100,090 events / 276,228 parts. Four newer indexes reused stored vectors and
+regenerated dev-only provenance. The improvement log records initial failed attempts, a
+broad provenance-read deviation and the corrected scope/performance guards.
+
+Fixed dense/sibling/related/keyword/hybrid comparison: 720 contexts, with old E2/E4 rendered
+controls preserved exactly. Sibling gains still concentrate in the pilot; hybrid has gains
+and losses, and most new diagnostic misses remain. Two source-reference fields are omitted
+before retrieval; timestamp review is also pending. No default adoption or accuracy claim.
+Private final output: `runs/dev_all7_comparison_20261107_verified/`; protocol:
+[E6_ALL_DEV_COMPARISON](E6_ALL_DEV_COMPARISON.md). Broader human relevance review and shared
+Kaggle reproduction remain necessary. The subsequent parent-keyword and diversification
+experiments below are isolated ablations, not adopted improvements.
+
+E7/E8 completed on unchanged baseline: 1,440 contexts across seven / 48 queries. Parent hybrid
+does not dominate the previous hybrid; host diversity broadens host values but yields no measured
+reference gains. Source diversity at 2,048 yields five gain-only cases, 43 unchanged; at 4,096,
+ten gains and two losses. Sparse references and substantial extra query cost preclude adoption.
+See improvement log for all caps, matched keyword controls and runtime caveats. The separate
+field variant's retrieval impact remains unmeasured. Xin reports the timestamp question has
+been asked of Michael; response/decision pending. The obsolete draft was removed from active
+docs. No timestamp normalization, precedence change or hard time filter has been adopted.
+
 ### Historical full-build files
+
 
 Current generated run directory:
 `data/processed/cleaned_index/ddbca0056d8933f4/`.
@@ -148,12 +175,30 @@ results. D19/D20 now require a staged Kaggle rebuild: seven development captures
 59 test captures only after the configuration freeze. Local-index upload is a marked fallback.
 
 Migration code is prepared and published: dev-only cleaning wrapper, explicit CUDA device, one-T4 /
-clean-commit guards and per-session runtime records. Local checks: 127 passed, 1 existing
+clean-commit guards and per-session runtime records. Local checks: 145 passed, 1 existing
 expected failure. GPU execution and private Dataset save/restore have not been performed.
 Follow [KAGGLE_DEV_RUN](KAGGLE_DEV_RUN.md): account/secret access → CPU setup tests →
 small dev-capture T4 timing → seven-capture build → private save/restore verification →
 development retrieval validation. Do not use the older full-selection local smoke results
 as development/test evaluation results. The notebook only invokes committed repo code.
+
+### Current recommendation: migrate the baseline before further algorithm tuning
+
+Pause the local algorithm grid, not development work. Further tuning on the same seven
+captures risks overfitting sparse diagnostic references. Start the staged baseline migration
+above while Michael reviews field retention/timestamps. This is a recommendation, not a team
+configuration freeze, a quality-acceptance decision or authorization to use the held-out set.
+
+The experimental comparison/copy/variant scripts are LOCAL diagnostics: they assume separate
+single-capture indexes, private case/reference files and repository-relative cleaned inputs.
+Do not assume they run unchanged against Kaggle's shared seven-capture index or enforce its
+GPU/runtime guards. First migrate baseline ingestion, persistence and scoped validation;
+adapt/version experimental runners for shared-index/private-reference paths afterward.
+
+Then prioritize reviewed per-query evidence references, real Qwen-token accounting, a matched
+retention-variant comparison after field review, and source-diversity reproduction including
+cost/loss checks. Event-type diversification or reranking remain possible later hypotheses,
+not prerequisites for migration; reranking cannot recover an event absent from its candidates.
 
 The older list below records the local-build validation plan; the staged Kaggle procedure
 above is now the reference execution path.
