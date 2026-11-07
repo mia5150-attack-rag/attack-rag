@@ -1,0 +1,284 @@
+# Retrieval improvement log: rationale, experiments and regressions
+
+This is a pooled, team-readable record. No raw evidence, reference-event descriptions or
+prompt tuning should be sent to Michel (D6). Detailed outputs remain in ignored `runs/`.
+Local experiments are exploratory, not reported Kaggle results or adopted retrieval policy.
+
+## Purpose and record format
+
+Keep implemented engineering improvements and experimental candidates together, without
+calling every experiment an improvement. For each change record: problem, rationale,
+exact change, comparison/settings/input hashes, gains, losses, limitations, re-index impact,
+adoption status and next verification. Preserve negative results; never overwrite a baseline.
+Historical chunk policies remain in CHUNKING_POLICY; this log explains why changes were made
+and what evidence supports them. PIPELINE_STATUS is the short current-status summary.
+
+## Improvement history before retrieval experiments
+
+| Change | Rationale | Evidence / trade-off | Status |
+| --- | --- | --- | --- |
+| Reusable parsing and cleaned-envelope adapter | Read heterogeneous JSON consistently and separate canonical fields/provenance from event evidence. | Structural tests and reconciled local cleaning counts; not proof of semantic cleaning sufficiency. | Implemented; Michael owns cleaning rules. |
+| Reviewed field allowlist expanded for cleaned data | Retain useful event fields without indexing dataset labels or source filenames. | All retained records format; field selection can still omit useful evidence and needs security review. | Current cleaned-expanded-v1 policy; historical trial policy retained. |
+| Token-bounded splitting with repeated event context | Fit MiniLM's 256-token input without silently truncating long evidence; keep each part understandable. | Exact reconstruction checks; repeated context capped at 128 tokens. Trade-off: fragmented evidence and repeated text can affect ranking/budget. | Implemented; do not enlarge inputs beyond the model guard. |
+| Pinned MiniLM embeddings and persistent Chroma with capture filters | Make vector generation reproducible and keep search in the authorized capture. | Reopened indexes, input/code/model hashes, stable IDs, provenance and checkpoints. Technical operation is not retrieval relevance. | Implemented locally; Kaggle reference build pending. |
+| Development integrity and evidence audit | Distinguish missing storage/formatting from poor selection. | Seven dev source/event-ID sets reconcile; sampled stored text matches; six-question pilot reveals partial evidence retrieval. | Engineering checks passed; quality acceptance pending. |
+| Kaggle dev-only selection, device and run guards | Standardize reported runs, protect held-out scope and record commit/device/time. | Local guards/setup checks exist; actual T4 execution and private Dataset save/restore are unverified. | Prepared locally, not a completed migration. |
+| E1: sibling expansion | Recover omitted fields within an already-found event without re-embedding. | Partial gains under matched maximum budgets; no additional reference events. | Experimental, not default. |
+| E2: GUID-related expansion | Find other events from the same process rather than only sibling parts. | Gains AND regressions at tight budgets; details below. | Experimental; not adopted. |
+| E3: wider dev profiling and two new retrieval audits | Check whether failure patterns persist beyond the familiar pilot before choosing another fix. | Structural profiles for all seven dev captures; two additional full-capture local query sweeps reveal missing candidates and coverage risks. | Diagnostic findings, not an accepted improvement. |
+
+For original details/counts see CHUNKING_POLICY, FIELD_POLICY, RAG_VALIDATION_CHECKLIST and
+pipeline NOTES. These engineering changes were not all controlled attribution experiments;
+do not claim that each increased detection accuracy.
+
+## How we check that a change does not backfire
+
+There is no guarantee that a finite development experiment improves every future query.
+A generic algorithm can still have non-generic benefits. Use the following proposed review
+protocol before adopting a retrieval change; team acceptance thresholds remain to be agreed.
+
+1. Preserve immutable controls: same saved rankings, source/index/model versions, questions,
+   tokenizer and context caps. New runs get new folders. Keep default retrieval unchanged.
+2. Compare paired results for EACH query and cap, not just a mean. Record gained/lost reference
+   event identities, complete-event identities and field probes. Equal counts can hide a swap;
+   a case can gain and lose simultaneously. Record displaced context IDs for private review.
+3. Re-run old methods after code changes. Code tests catch scope/packing/linking bugs; a replay
+   checks that prior context/results remain reproducible. Neither establishes broad relevance.
+4. Expand beyond this pilot: all 48 main questions across seven dev captures on Kaggle,
+   including advisory, proactive AND incident cases. Obtain reviewed, question-specific evidence
+   references across event types/families, not just one shared six-event reference set.
+5. Separate tuning and validation by CAPTURE, not random questions from the same capture.
+   Agree a development validation reservation or capture-level rotation with the team first;
+   do not silently change D5. Repeated tuning on the same cases creates overfitting risk even
+   when the selector never reads labels. Dev exploration is not independent validation.
+6. Review gains, losses, unsupported context, token use, latency and Qwen outcomes under its
+   real tokenizer/prompt budget. Reject unexplained critical losses or keep the prior method;
+   an acceptable trade-off must be agreed before final selection, not invented after test scores.
+7. Freeze the selected code/settings before the held-out RAG run. Do not use the 59 test
+   captures to tune or repair ranking. Report negative results/uncertainty and any deviation.
+
+Current evidence is ONE pilot with six questions and no incident cases. Neither E1 nor E2
+has established generality across the seven dev captures, the held-out set, or real workloads.
+
+## E1 — sibling-context expansion, 2026-11-07
+
+**Question:** Can adding other parts of an already-retrieved event recover missing evidence,
+without changing chunking rules or re-embedding?
+
+Scope: one development pilot, six frozen advisory/proactive questions, no incident questions.
+Replayed its saved top-50 dense rankings from the completed validation; no fresh vector
+search, Qwen, training or GPU/API calls. The saved top-5 results equal the top-50 prefix for
+all six questions (checked). Index: `2a60da9de6238835`, 175 events / 388 parts. It is unchanged.
+
+### Comparison declared before running
+
+- Dense control: pack chunks in saved top-50 similarity order.
+- Sibling arm: keep the first five ranked chunks first; then other parts of their events
+  in seed-parent rank / part order; then the remaining dense candidates. Deduplicate IDs.
+- Both use the same whole-chunk packer, numbered evidence headers and maximum budgets:
+  1,024, 2,048 and 4,096 tokens. Count the entire rendered context; skip non-fitting chunks
+  and continue to smaller candidates. Never truncate evidence. No internal IDs/paths added
+  to context. Siblings are linked context, not assigned semantic similarity scores.
+- Token counts use the pinned MiniLM tokenizer **as a common proxy ruler**, not Qwen's
+  tokenizer or its actual prompt budget. Contexts are not passed through MiniLM inference.
+  The two arms have the same maximum, not identical actual token counts.
+- Selection uses ranked IDs, same-event links and capture guards only. The evaluator loads
+  six non-exhaustive reference events and four field-presence probes **after selection**.
+  References/probes never guide context ordering. They are not query-specific answer keys.
+
+This control is stronger than comparing five original chunks with an unbounded expansion:
+ordinary dense retrieval can also fill the available budget. Expansion can displace other
+evidence, so reference-only gains do not establish improved overall relevance.
+
+### Results
+
+36 contexts completed (6 questions × 3 caps × 2 arms). A repeat with source-run/policy guards
+produced identical outcomes. Latest tests: 108 passed, 1 existing Qwen-related expected failure.
+
+| Maximum proxy tokens | Questions with more fully included reference events | Questions with more evaluator probes covered | Questions with more distinct reference events |
+| --- | ---: | ---: | ---: |
+| 1,024 | 0/6 | 1/6 | 0/6 |
+| 2,048 | 4/6 | 3/6 | 0/6 |
+| 4,096 | 3/6 | 1/6 | 0/6 |
+
+"Fully included" means all stored parts of that reference event fit the selected context;
+a probe checks a particular reference field/value pattern. Neither is attribution accuracy,
+exhaustive recall, or independent human relevance verification. Six questions about one
+pilot are not six independently validated attacks. Not every reference/probe is necessary
+for every question. No distinct-reference-event gain was observed at any cap.
+
+**Interpretation:** partial success. Sibling expansion recovers some omitted within-event
+evidence without a vector-index rebuild, and budget matters. It does not solve the separate
+problem of finding missing events. Larger caps let the dense control catch up on some checks;
+the three caps are not a basis to select a universal winner from this pilot.
+
+### Status and next experiments (not adopted)
+
+Keep the existing chunking/index policy and default `retrieve()` unchanged for now. A second
+candidate experiment should address linked **other events**, using a process GUID where
+available or a capture/host/process/time-scoped lookup. Handle PID reuse, decimal/hex IDs
+and unresolved timestamps; never use technique labels/filenames as retrieval clues. Current
+Chroma metadata does not include process IDs, so this needs an auxiliary lookup or reviewed
+metadata work, not an assumed existing filter. Such a lookup need not recompute embeddings.
+
+Other candidate changes: add lexical retrieval alongside dense search (requires a separate
+lexical index, not re-embedding existing vectors); rerank a larger candidate pool (cannot
+recover evidence outside that pool); reconstruct parent context to avoid repeated-prefix
+overhead. These are proposed ablations, not proven fixes. Compare them under the same evidence
+cap on broader development references before adopting anything or touching held-out data.
+
+Change chunking/field formatting or the embedding model only if the evidence points there.
+Those changes require new embeddings and a versioned vector index; a larger top-k, sibling
+fetch or context-order change by itself does not. Do not silently overwrite the old index.
+Repeat agreed comparisons on the seven-capture Kaggle index before reported results; no
+Kaggle/T4 or end-to-end Qwen outcome is established by E1.
+
+### Reproduce locally
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/experiment_sibling_context.py \
+  --index-dir data/processed/dev_validation_trial_index/2a60da9de6238835 \
+  --rankings runs/dev_validation_trial_final_20261107/retrieved_evidence.jsonl \
+  --output-dir runs/sibling_context_20261107
+```
+
+Use a new output directory for a repeat. Private outputs: `summary.json` (settings/hashes,
+outcomes) and `contexts.jsonl` (IDs, skipped candidates and rendered evidence). Cached pinned
+tokenizer and the local generated index/rankings are required; they are not committed.
+The selector is an isolated experimental module, not wired into the main retrieval path.
+
+## E2 — one-hop related-event expansion, 2026-11-07
+
+**Problem/rationale:** E1 cannot find a different missing event. Test whether an auxiliary
+process lookup recovers other events while exposing any evidence displaced by the same cap.
+This is a development hypothesis informed by E1, not an independent confirmatory experiment.
+
+### Rule fixed before the run
+
+Same pilot, six saved top-50 rankings, three caps and packer as E1. Three arms: dense only,
+E1 siblings, and E2 related-plus-siblings. Lookup reads only capture, canonical host, event key
+and owner/source ProcessGuid variants from cleaned envelopes. No technique labels, filenames,
+expected rows, event types, command words or evaluator probes guide links/order.
+
+E2 keeps five dense seeds first. Match the same capture + normalized host + nonzero valid
+owner/source GUID, one hop from the initial seeds only. Never link through target/parent GUID:
+a common target could connect unrelated actors. No PID-only or timestamp fallback (reuse and
+unresolved times); missing GUIDs safely fall back to E1. Normalize GUID case/braces, not evidence.
+
+At most eight other events per query, in seed-parent rank / opaque event-ID order. Interleave
+their existing parts, then add seed siblings, then dense tail. Other-event context is inserted
+BEFORE seed siblings so it can get space; this priority choice can crowd out E1's gains.
+The eight-event cap/order are exploratory constants, not tuned or changed after this run.
+The lookup is auxiliary; no new embeddings, vector records or index metadata fields.
+
+### Paired results: improvements and regressions
+
+54 contexts completed (6 × 3 caps × 3 arms). Cases below compare E2 with E1 at the SAME cap.
+A second run reproduced all 54 outcomes and every paired gain/loss report exactly.
+A gain/loss is any gained/lost reference-event hit, complete-reference event, or evaluator
+field probe. "Mixed" is not counted as a clean win. "Unchanged" applies only to these measured
+items, not to all text, all relevant evidence or answer correctness.
+
+| Maximum proxy tokens | Gain only | Loss only | Mixed gains AND losses | No measured change |
+| --- | ---: | ---: | ---: | ---: |
+| 1,024 | 2/6 | 1/6 | 0/6 | 3/6 |
+| 2,048 | 0/6 | 1/6 | 3/6 | 2/6 |
+| 4,096 | 3/6 | 0/6 | 0/6 | 3/6 |
+
+For comparison against dense-only, E2 at 2,048 has two gain-only cases, one mixed case and
+three unchanged cases. Reporting only its added-event counts would hide the measured loss.
+The earlier 36 E1/control measurements were reproduced unchanged on their original metrics.
+Private `paired_changes` reports actual gained/lost IDs/probes and all displaced chunk IDs,
+including swaps where total counts stay equal. Fields outside the small probe set still need
+human review, even in a case with no measured loss.
+The prior 36 rendered control contexts, chunk IDs and token counts also match exactly; this
+distinguishes a regression in the new method from an unintended change to the old controls.
+
+**Decision:** do NOT adopt E2 globally. Tight-budget regressions demonstrate that expansion
+is not automatically better and that priority/packing matters. At 4,096 there were measured
+gains without measured losses in this pilot, but choosing that cap as a winner from these
+observations would not establish generality. The event cap/order can omit useful events;
+broader linking can introduce background evidence. Default retrieval and chunking stay intact.
+
+Next candidate: investigate budget allocation/parent reconstruction or selection of related
+context, using wider reviewed dev evidence and the paired regression report. Declare each
+new rule before running it; do not hand-pick known attack fields to make this pilot pass.
+Retest both controls as well as the candidate. Wider Kaggle validation and Qwen remain pending.
+
+### Reproduce E2
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/experiment_sibling_context.py --related-events \
+  --index-dir data/processed/dev_validation_trial_index/2a60da9de6238835 \
+  --rankings runs/dev_validation_trial_final_20261107/retrieved_evidence.jsonl \
+  --output-dir runs/related_context_20261107
+```
+
+Outputs remain private and ignored; use a new directory to repeat. Tests after E2: 116 passed,
+1 existing expected failure. Unit cases cover GUID normalization, missing/target-only GUIDs,
+common targets, capture/host isolation, bounded interleaving and equal-count evidence swaps.
+No GPU/API/Qwen run or default-policy adoption occurred.
+
+## E3 — broadened development review, 2026-11-07
+
+**Rationale:** E1/E2 used one familiar capture. Before selecting a new retrieval rule, inspect
+other captures and query forms. Do not confuse a larger answer-context budget with better
+candidate generation. This is exploratory development review, not an independent test score.
+
+### What was actually completed
+
+- Streamed all seven dev cleaned files (100,090 events) through a structural profile. No
+  held-out raw events or gold labels read; query anchor diagnostics use dev question text only.
+- Built isolated local indexes for two smallest remaining dev captures, with the same pinned
+  model and unchanged formatting/splitting. `SDWIN-191027223020`: 1,730 events / 2,847 parts /
+  38.90s recorded indexing. `SDWIN-190518213907`: 4,559 events / 10,332 parts / 162.91s.
+- Ran all six frozen questions per new capture at k=5,10,20,50: 48 additional searches.
+  Stored counts, source hashes, event-ID completeness and sampled stored text checks pass.
+- Audited returned text against source-derived provenance spans, separating any returned
+  event part from complete/partial command-field coverage. Diagnostic launch references
+  were selected from inspected source commands, not used by the retriever and not treated
+  as technique labels or query-specific answer keys. They still need human security review.
+
+Detailed local baselines now cover 3/7 dev captures and 18/48 main dev questions, including
+the original pilot. Four captures / 30 questions still need detailed retrieval review,
+including all incident questions. Earlier two large-index advisory smoke queries do not
+constitute that missing review. Per-capture diagnostic ANN indexes may differ in ranking
+from a shared seven-capture index; repeat the protocol on Kaggle before reported results.
+
+### Findings, possible improvements and limits
+
+| Observed issue | Why it matters | Candidate action, not adopted |
+| --- | --- | --- |
+| Neither new capture's source-selected launch-reference set appeared in any of its six questions' top-50 results (4 references in one, 10 in the other). | No evidence budget or reranker limited to these candidates can recover those events. References are non-exhaustive and not all mandatory for each question; absence is not a technique-accuracy score. | Compare lexical-plus-dense candidate generation or task-neutral query decomposition; keep dense control and paired loss checks. Do not inject known answer terms. |
+| Some multi-host review questions returned top-50 results from a single host. | Host names/background records can dominate and other host activity may be underrepresented. More hosts is not automatically more relevance. | Test query-scope-aware host/source diversification with evidence checks, not arbitrary equal quotas. |
+| GUID-link eligibility varies from 43.6% to 99.3% of records across dev captures. | E2 cannot link GUID-less records. This is record coverage, not a query success rate. | Keep missing-GUID fallback; assess other reviewed joins separately rather than claim universal GUID expansion. |
+| Short/FQDN host forms and decimal/hex PID forms coexist. | Literal identifier matching and future hard filters can miss valid candidates. | Use validated capture-scoped aliases / auxiliary numeric PID views, preserving raw values; do not merge same short names across domains or join solely by reused PID. |
+| Incident anchor diagnostics show a time-basis conflict between a query window, raw time fields and canonical indexed time. | A strict canonical-time filter could remove intended evidence. The current search uses capture scope, not such a time filter. | Michael to review private provenance with cleaning/query contracts before any normalization or hard time filtering. Do not guess an offset or edit frozen questions here. Keep Michel blind to raw details. |
+| Long call traces and PowerShell-related fields occupy substantial text in several captures. | Field/prefix volume can affect ranking and budget without being a truncation bug. | Review field-aware candidate representations / parent reconstruction as controlled variants; do not strip potentially useful text based on this profile alone. |
+
+Priority from this review: improve/check candidate coverage before attributing everything
+to Qwen's evidence budget. No new retrieval/chunking rule is adopted; indexing the two local
+diagnostic copies did not replace the original indexes or change their embedding policy.
+
+### Audit correction and provenance
+
+A new evaluator initially used a missing-key defaultdict lookup that inflated event-hit
+counts. It was caught before recording these findings, fixed, directly regression-tested
+and rerun into new outputs. The original diagnostic JSON is preserved but invalid for event
+hit counts; use only `command_audit_final.json`. Complete/partial field counts and host
+distributions were unaffected. Actual retrieval outputs and previous E1/E2 results unchanged.
+
+Private outputs (D6, not for Michel):
+
+- `runs/dev_profile_20261107/summary.json`: all-dev profiles and source-cited anchor examples.
+- `runs/dev_review_191027_20261107/`: query outputs and corrected command audit.
+- `runs/dev_review_190518_20261107/`: query outputs and corrected command audit.
+
+Reproduce profiling with `scripts/profile_dev_retrieval.py --output-dir <new-private-dir>`.
+New capture searches use `scripts/validate_dev_retrieval.py --capture-id <dev-ID> --index-dir
+<completed-index> --output-dir <new-private-dir>`. `scripts/audit_command_coverage.py` takes
+matching rankings, index, capture and evaluator-only `--term` selections; details stay private.
+Latest tests: 121 passed, 1 existing Qwen-related expected failure. No Qwen/GPU/API use.
+The structural profile was repeated with explicit query/split/GUID-rule hashes in
+`runs/dev_profile_20261107_verified/`; all seven capture profiles match. Corrected command
+audits also reproduce their complete outcomes. Raw diagnostics remain private and ignored.

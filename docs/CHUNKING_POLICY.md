@@ -2,6 +2,10 @@
 
 ## Current cleaned-data path — cleaned-expanded-v1 (2026-11-01)
 
+Subsequent retrieval/context experiments and their rationale/regressions are tracked in
+[RETRIEVAL_IMPROVEMENT_LOG](RETRIEVAL_IMPROVEMENT_LOG.md). E1/E2 do not change this chunking
+policy, embeddings or default retrieval behavior; experimental gains are not policy adoption.
+
 Keep the original trial policies below as historical experiment records. They still describe
 the legacy trial scripts, but their field limits, line-based IDs and counts are not the
 current full-selection policy. Nothing has been deleted or retroactively presented as final.
@@ -25,8 +29,9 @@ Verified integration cases: Michael's fixture has 10 events → 16 parts; the cl
 valid historical results. Nine trial duplicates were removed by cleaning; the new context
 budget and expanded formatting can also change part boundaries/counts.
 
-Both integration indexes reopened for capture-filtered search. Full-selection indexing is
-running, not yet reported complete. See [PIPELINE_STATUS](PIPELINE_STATUS.md) for the latest
+Both integration indexes reopened for capture-filtered search. At the original November 1
+snapshot, full indexing was running; update 2026-11-07: the local full-selection index is complete,
+not a reported Kaggle build. See [PIPELINE_STATUS](PIPELINE_STATUS.md) for the latest
 recorded snapshot and how to inspect live completion. Code/tests are recorded alongside this
 policy; final D9/team decisions are not silently adopted by this implementation.
 

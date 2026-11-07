@@ -8,6 +8,9 @@ Live execution record: [PIPELINE_STATUS](PIPELINE_STATUS.md). The local prelimin
 is `scripts/validate_dev_retrieval.py`; generated evidence stays in ignored `runs/`.
 D5/D19/D20 require dev-only validation now and Kaggle reference runs. Historical full local
 index completion does not authorize held-out searches or replace the staged Kaggle rebuild.
+Experiment rationale and adoption/regression review:
+[RETRIEVAL_IMPROVEMENT_LOG](RETRIEVAL_IMPROVEMENT_LOG.md). Always report per-query losses and
+mixed changes alongside gains; passing code tests is not a generality or relevance guarantee.
 
 ## What counts as RAG validation?
 

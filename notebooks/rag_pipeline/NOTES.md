@@ -234,3 +234,68 @@ evidence privately, establish per-question relevance references across the seven
 and repeat the complete sweep on the Kaggle dev-only index. All reported results stay on
 Kaggle; no held-out raw events/gold labels were read for this validation and no Qwen/API/GPU
 calls were made locally. Kaggle invitation/access and actual T4/Dataset checks remain pending.
+
+## E1: sibling-context expansion — 2026-11-07
+
+User authorized a follow-up experiment, not a replacement of chunking rules. Added isolated
+`retrieval/context_expansion.py`, replay runner and eight tests (108 passed, 1 existing xfail).
+Reused the six pilot top-50 rankings; checked their first five match the earlier top-5 results.
+Compared dense budget-fill vs five-seed/sibling/tail packing at fixed maximum 1,024/2,048/4,096
+MiniLM-tokenizer proxy tokens, including evidence headers. These are not Qwen token counts.
+Both arms preserve whole chunks, deduplicate, enforce capture scope and skip non-fitting chunks.
+References/probes are evaluator-only and loaded after selecting contexts, never for ranking.
+
+36 contexts completed. At cap 2,048, more complete reference-event context in 4/6 questions,
+more field-probe coverage in 3/6, but no additional distinct reference events. Across all caps,
+no distinct-reference-event improvement. This separates partial-event recovery from finding
+missing events; see RETRIEVAL_IMPROVEMENT_LOG for the pooled table, limitations and alternatives.
+No Qwen/generation, re-embedding, vector-index change or default-policy adoption. Private run:
+`runs/sibling_context_20261107/`. No held-out events/gold used; no GPU/API time consumed.
+Repeat: `runs/sibling_context_20261107_repeat/`; all 36 outcomes match. Script verifies
+rankings originate from a completed run of the same index/model and checks indexed-policy
+fingerprints. Experimental selection remains separate from the default retrieval function.
+
+## E2: related events and regression review — 2026-11-07
+
+Renamed the running record to `docs/RETRIEVAL_IMPROVEMENT_LOG.md`, retaining E1 and adding
+engineering history/rationales, regression checks, adoption status and genericity limits.
+Added a conservative same-capture/host/owner-or-source ProcessGuid lookup. No PID/time or
+target/parent-GUID joins, no labels/known attack fields in candidate selection. Up to eight
+other events, one-hop from five seeds; related context before seed siblings, then dense tail.
+That priority is part of the tested policy, not a claim that all added context is relevant.
+
+Private run: `runs/related_context_20261107/`. 54 contexts at three matched maximum proxy-token
+caps, same saved rankings and evaluator references. All original E1/control metrics reproduce.
+At 2,048, E2 vs E1 has 0 clean gain cases, 1 pure loss, 3 mixed and 2 unchanged. The paired report
+records gained AND lost identities, complete events, probes and displaced chunks, so aggregate
+gains cannot hide swaps or regressions. At 4,096, 3 gain-only / 3 unchanged; not evidence of
+a universal winning cap. No new default adopted, no embeddings/index changes, no test data.
+Tests: 116 passed, 1 existing Qwen expected failure. Next: wider reviewed dev references and
+budget/selection experiments before adoption; all 48 main dev queries on Kaggle still pending.
+Repeat: `runs/related_context_20261107_repeat/`; all 54 outcomes and paired gain/loss reports
+match. All 36 original E1/control rendered contexts, selected IDs and token counts also match.
+
+## E3: broader development review — 2026-11-07
+
+Stream-profiled all seven dev sources / 100,090 events, including GUID availability, host
+forms, PID representations, field sizes and incident anchors from query text (not gold).
+Built separate unchanged-policy indexes for two new dev captures: 1,730→2,847 parts (38.90s)
+and 4,559→10,332 (162.91s). All 12 associated questions ran at k=5/10/20/50. Local detailed
+baselines now span 18/48 questions over 3/7 captures, not full retrieval acceptance. Other
+four captures / 30 questions, including incident searches, remain pending. Separate local
+ANN graphs may differ from the shared Kaggle dev graph, so these are preliminary diagnostics.
+
+Source-command reference audits found candidate omission in both new captures even at top-50;
+some multi-host questions returned only one host. Profiling also exposed limits of GUID-only
+linking and a time-basis issue for private review before future hard filters. No timestamps,
+queries, field policies or default retrieval changed. Candidate generation is a higher-priority
+hypothesis than simply enlarging Qwen context. See RETRIEVAL_IMPROVEMENT_LOG E3 for trade-offs.
+
+Private outputs: `runs/dev_profile_20261107/`, `runs/dev_review_191027_20261107/` and
+`runs/dev_review_190518_20261107/`. Use `command_audit_final.json`, not the initial event-hit
+counter output (diagnostic bug fixed and regression-tested; originals preserved). Returned
+text is checked against source/provenance spans; partial body evidence is not confused with
+repeated context. References are exploratory, non-exhaustive and not per-query answer keys.
+Tests: 121 passed, 1 existing expected failure; no held-out events/gold, Qwen or GPU/API run.
+Hash-recorded profile repeat: `runs/dev_profile_20261107_verified/`; all seven capture
+profiles match. Corrected source-field audit outcomes also reproduce exactly.

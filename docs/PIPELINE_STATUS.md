@@ -17,8 +17,8 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 | Integration fixture index | Complete locally | 10 events → 16 parts; persistent Chroma reopened and capture-filtered search exercised. |
 | Cleaned trial index | Complete locally | 175 events → 388 parts, 384-dimensional MiniLM vectors; 5 capture-filtered search results returned. |
 | Full-selection vector index | Complete locally | 798,782 events → 2,165,593 committed parts across all 66 captures; 16,919 batches; 384-dimensional MiniLM vectors; checkpoint status complete. |
-| Tests | Passing | 100 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
-| Retrieval-quality validation | Integrity passed; pilot coverage incomplete; broader review pending | All 7 dev input hashes/event-ID sets match. Sampled 13 events / 31 parts match formatting, metadata and token bounds. Six pilot questions tested at four top-k sizes; not a quality acceptance pass. Remaining full sweep deferred to Kaggle. |
+| Tests | Passing | 121 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
+| Retrieval-quality validation | Broadened to 3/7 dev captures; not accepted | Seven-capture structural profile complete. Detailed local baselines: 18/48 questions over three captures, plus source-field diagnostics. Missing candidates persist. Four captures / 30 questions, including incident retrieval, remain pending; shared Kaggle-index validation required. |
 | Qwen + evaluation integration | Pending | Existing Qwen timing test is separate; full RAG generation, evidence formatting and comparison runner are unfinished. |
 | Evaluation question freeze | Requires confirmation | Michael reported spot check complete and committed its workbook. Do not infer that all corrections/decisions and the final frozen build are complete. |
 
@@ -83,7 +83,36 @@ is returned. This is not full evidence preservation in the answer context, preci
 exhaustive recall, or Qwen attribution accuracy. The other six captures still need reviewed
 relevance references before we can assess retrieval quality across all seven.
 
-### Full-build artifacts
+### Follow-up E1: sibling expansion (local, experimental)
+
+Completed six-question replay at three matched maximum context budgets: 36 contexts. At the
+2,048 proxy-token cap, four questions gained more complete reference-event context; three
+gained evaluator field coverage. No question gained a distinct reference event at any cap.
+Partial within-event improvement, not a solution to missing other events or an accuracy claim.
+No chunking, embeddings, vector records or default retrieval changed. See
+[RETRIEVAL_IMPROVEMENT_LOG](RETRIEVAL_IMPROVEMENT_LOG.md) for rationale, controls, regressions and next steps.
+Detailed evidence stays private. Seven-capture Kaggle validation remains pending.
+
+### Follow-up E2: related events (local, NOT adopted)
+
+54 contexts compared dense/sibling/GUID-related methods at the same three caps. Compared with
+E1 at 2,048 proxy tokens: 0 gain-only, 1 loss-only, 3 mixed and 2 unchanged cases. Related
+events can crowd out important within-event context. Prior E1/control measurements reproduce;
+the new method itself has regressions. Do not adopt it or claim all-query improvement. The
+renamed improvement log records the conservative linking rule and paired regression protocol.
+No re-indexing or default retrieval change; all-seven-capture Kaggle quality checks pending.
+
+### Follow-up E3: broader dev diagnostics
+
+Profiled all 100,090 dev events; completed two more full-capture diagnostic indexes and all
+12 associated questions at four top-k sizes (48 additional searches). The source-selected
+launch references in both new captures were absent from their questions' top-50 candidates.
+Also observed host concentration and identifier/time-basis risks; see the improvement log.
+These are non-exhaustive diagnostic references, not answer keys or accuracy scores. Isolated
+local capture indexes do not replace the agreed Kaggle shared dev index. Default pipeline
+unchanged. Four dev captures / 30 questions still need detailed review; Qwen not run.
+
+### Full-build files
 
 Current generated run directory:
 `data/processed/cleaned_index/ddbca0056d8933f4/`.
@@ -110,7 +139,7 @@ results. D19/D20 now require a staged Kaggle rebuild: seven development captures
 59 test captures only after the configuration freeze. Local-index upload is a marked fallback.
 
 Migration code is prepared and published: dev-only cleaning wrapper, explicit CUDA device, one-T4 /
-clean-commit guards and per-session runtime records. Local checks: 100 passed, 1 existing
+clean-commit guards and per-session runtime records. Local checks: 121 passed, 1 existing
 expected failure. GPU execution and private Dataset save/restore have not been performed.
 Follow [KAGGLE_DEV_RUN](KAGGLE_DEV_RUN.md): account/secret access → CPU setup tests →
 small dev-capture T4 timing → seven-capture build → private save/restore verification →
