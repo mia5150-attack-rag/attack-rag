@@ -156,3 +156,25 @@ Verify stored part count, development-only capture membership and a scoped searc
 restore before calling the shared index reusable. No GPU/session or Dataset restore has
 been tested by the local checks that accompanied this runbook. Next after this migration:
 validate retrieval on the seven captures, then implement generation—not test-set tuning.
+
+## 6. Development validation after build/restore
+
+The local preflight passed seven-capture integrity checks but deferred the full 48-question
+sweep because querying the historical 66-capture index was slow on the Mac. The separate
+six-question small-pilot run found incomplete reference-event coverage; see PIPELINE_STATUS.
+Do not treat these local checks as Kaggle results or as retrieval acceptance.
+
+After the build (or the restore smoke in step 5), the pinned embedding snapshot is cached.
+Keep/regenerate the seven cleaned inputs so hashes and sampled stored text can be checked.
+Run the committed validator, replacing INDEX_ID and using a new output directory:
+
+```python
+!python scripts/validate_dev_retrieval.py --index-dir /kaggle/working/indexes/dev/INDEX_ID --input-dir /kaggle/working/data/processed/otrf --device cuda:0 --platform kaggle --output-dir /kaggle/working/runs/dev-validation-01
+```
+
+It checks the clean named commit/one-T4 runtime and requires a Kaggle-built index. It selects
+the frozen seven dev captures and 48 main dev questions by default. Do not pass local audit
+records for resumption on Kaggle. Outputs include progress summary and private evidence JSONL;
+share pooled counts only with Michel. No labels are loaded and Qwen is not called. Runtime
+options have local tests only; actual CUDA/Kaggle execution remains unverified. Script GPU
+time is not the full notebook allocation: keep the shared GPU-hours sheet up to date.

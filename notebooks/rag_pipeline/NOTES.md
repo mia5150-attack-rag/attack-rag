@@ -201,3 +201,36 @@ Question text, ordering and retrieval settings are not modified in this baseline
 Initial checks passed: 2,165,593 stored parts match checkpoint; four evidence transformation
 modules match build fingerprints. The index runner fingerprint differs because of the recorded
 migration changes. See PIPELINE_STATUS for the latest completed checks and remaining review.
+
+### Outcome and scope change — 2026-11-07
+
+Latest suite is now **100 passed, 1 existing expected failure** (scope/resumption/hash tests
+added). All seven development capture source hashes and event-ID sets match: 100,090 events /
+276,228 stored parts. Thirteen sampled events / 31 parts match regenerated formatting,
+metadata and token bounds. Total full-index count matches 2,165,593. This does not replace
+a semantic cleaning/field-policy review or prove every stored part was individually checked.
+
+The first run was stopped during slow paged ID reads after six audits. The resumed run,
+`runs/dev_validation_20261107_resumed/`, rechecked identities/input hashes and used one scoped
+ID read to finish the seventh audit. Two frozen questions completed all k=5/10/20/50 searches
+with correct capture scope. The remaining full sweep was stopped/deferred to Kaggle after
+several minutes for the first questions on the 8-GiB Mac. Both interrupted runs retain their
+completed records and explicit interruption status. No index build was interrupted or deleted.
+
+An attempted old trial-index check correctly failed its formatter-fingerprint guard. It was
+not bypassed: rebuilt the 175-event trial under current code, index `2a60da9de6238835`,
+388 parts / 68 split events / 5.82 seconds indexing. Then ran the six frozen pilot questions
+at all four top-k sizes. Final private run: `runs/dev_validation_trial_final_20261107/`.
+All 24 scoped searches completed; a repeated small-pilot run confirmed the same coverage.
+See PIPELINE_STATUS for the pooled six-reference coverage table. This is not exhaustive
+recall, precision, question-answer correctness, or Qwen attribution accuracy. No incident
+questions occur in this pilot, and the same six references are not necessarily all needed
+for every question. A part-level hit also does not guarantee that decisive fields were found.
+
+Conclusion: engineering integrity checks passed locally, but retrieval-quality acceptance
+remains open. Bigger k does not by itself cover the reference set. No chunking/retrieval
+policy tuning was performed from these results. Next: Xin/Michael review missing/partial
+evidence privately, establish per-question relevance references across the seven dev captures,
+and repeat the complete sweep on the Kaggle dev-only index. All reported results stay on
+Kaggle; no held-out raw events/gold labels were read for this validation and no Qwen/API/GPU
+calls were made locally. Kaggle invitation/access and actual T4/Dataset checks remain pending.

@@ -4,6 +4,11 @@ This checklist separates prerequisites from the validation of retrieval itself. 
 goal is to ensure that a poor answer is not caused by an incomplete index or by
 evidence being lost before retrieval.
 
+Live execution record: [PIPELINE_STATUS](PIPELINE_STATUS.md). The local preliminary runner
+is `scripts/validate_dev_retrieval.py`; generated evidence stays in ignored `runs/`.
+D5/D19/D20 require dev-only validation now and Kaggle reference runs. Historical full local
+index completion does not authorize held-out searches or replace the staged Kaggle rebuild.
+
 ## What counts as RAG validation?
 
 Most items below validate the RAG pipeline, but they are not all the same kind of
@@ -83,6 +88,9 @@ themselves prove that the selected fields are sufficient security evidence.
       and 50.
 - [ ] Measure evidence recall at each `top_k`, not only whether Chroma returned
       results.
+      With a non-exhaustive reference set, call this **reference-event coverage**, not
+      exhaustive recall. Distinguish one sibling-part hit from complete decisive evidence.
+      Record which captures/questions have no reviewed relevance annotations.
 - [ ] Inspect false positives and whether retrieved parts support the question.
 - [ ] Test decimal and hexadecimal process identifiers and other exact anchors.
 - [ ] Compare vector-only, exact-match and hybrid retrieval.
@@ -109,7 +117,8 @@ Only after the previous sections pass:
 
 The full RAG pipeline is ready for study results only when:
 
-1. the full index is complete and reconciled;
+1. the index for the authorized phase/scope is complete and reconciled (seven dev captures
+   first; held-out test stage only after the configuration freeze);
 2. representative evidence survives cleaning, formatting and splitting;
 3. retrieval quality is measured against an explicit evidence set; and
 4. the retrieval protocol and Qwen evaluation are reproducible.

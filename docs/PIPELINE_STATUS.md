@@ -17,8 +17,8 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 | Integration fixture index | Complete locally | 10 events → 16 parts; persistent Chroma reopened and capture-filtered search exercised. |
 | Cleaned trial index | Complete locally | 175 events → 388 parts, 384-dimensional MiniLM vectors; 5 capture-filtered search results returned. |
 | Full-selection vector index | Complete locally | 798,782 events → 2,165,593 committed parts across all 66 captures; 16,919 batches; 384-dimensional MiniLM vectors; checkpoint status complete. |
-| Tests | Passing | 96 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
-| Retrieval-quality validation | In progress locally | Development-only integrity audit and 48-question sweep started; results and limitations will be recorded below. Original P1/I3 searches missed clear dump evidence. Technical search success is not a relevance pass. |
+| Tests | Passing | 100 passed, 1 existing expected failure for unfinished Qwen context formatting (2026-11-07). |
+| Retrieval-quality validation | Integrity passed; pilot coverage incomplete; broader review pending | All 7 dev input hashes/event-ID sets match. Sampled 13 events / 31 parts match formatting, metadata and token bounds. Six pilot questions tested at four top-k sizes; not a quality acceptance pass. Remaining full sweep deferred to Kaggle. |
 | Qwen + evaluation integration | Pending | Existing Qwen timing test is separate; full RAG generation, evidence formatting and comparison runner are unfinished. |
 | Evaluation question freeze | Requires confirmation | Michael reported spot check complete and committed its workbook. Do not infer that all corrections/decisions and the final frozen build are complete. |
 
@@ -26,18 +26,56 @@ The ingestion implementation and this status record are published together. Team
 and field-policy inputs were pulled through 26c63ff. Local generated data/indexes stay ignored;
 publishing code does not imply retrieval quality or attribution accuracy.
 
-## Development validation — 2026-11-07 (in progress)
+## Development validation — 2026-11-07 (partial local results)
 
 Runner: `scripts/validate_dev_retrieval.py`. Local CPU preflight, not a reported Kaggle
-result. Private output: `runs/dev_validation_20261107/`; do not share raw evidence with
+result. Private output: `runs/dev_validation_20261107_resumed/`; do not share raw evidence with
 the blinded question author. The run reads cleaned events only for the seven development
 captures and does not load gold labels. It checks total stored count, dev input hashes,
-dev event-ID coverage and sampled formatted/split text against stored records, then runs
-the 48 development questions separately at k=5, 10, 20 and 50 with capture filters.
+dev event-ID coverage and sampled formatted/split text against stored records. The planned
+sweep is 48 development questions separately at k=5, 10, 20 and 50 with capture filters.
 
 Initial check passed: Chroma contains 2,165,593 records, matching the completed checkpoint.
 The four evidence transformation modules match the build fingerprints. The indexing
 runner changed for migration; that difference is recorded, not hidden.
+
+Integrity audit passed across all seven dev captures: 100,090 cleaned events represented
+by 276,228 stored parts. All dev source hashes and event-ID sets reconcile. Thirteen sampled
+events (31 parts), including the six previously inspected pilot reference events, match
+regenerated formatted/split text and metadata and fit the token limit. This is a sampled
+stored-text check, not a fresh raw-to-clean audit or a complete semantic field-policy review.
+The initial run was interrupted during slow paged ID reads after six successful capture
+audits; those records were preserved. A single scoped ID read completed the final capture.
+The resumed run rechecked hashes/count/policy before reusing prior audits. No retrieval
+settings or evidence text changed. Two questions completed all four top-k sizes, with correct
+capture scope. The full-index sweep was then stopped because it was taking several minutes
+for the first questions on the local 8-GiB Mac. Completed outputs were preserved; the
+remaining sweep is deferred to the smaller seven-capture index on Kaggle, not marked passed.
+
+### Completed small-pilot quality check
+
+An old 388-part index was rejected because its formatter fingerprint differed. Rebuilt only
+the 175-event development trial with current code: 388 parts, 5.82 seconds indexing time,
+index ID `2a60da9de6238835`. All six frozen pilot questions completed all four retrieval sizes.
+Private output: `runs/dev_validation_trial_final_20261107/`. No Qwen, GPU or API calls used.
+
+Each cell below counts distinct hits among the **same six non-exhaustive reference events**:
+
+| Pilot question | k=5 | k=10 | k=20 | k=50 |
+| --- | ---: | ---: | ---: | ---: |
+| Advisory a01 | 2 | 2 | 2 | 4 |
+| Advisory a02 | 2 | 2 | 2 | 3 |
+| Advisory a03 | 2 | 2 | 2 | 3 |
+| Proactive p04 | 0 | 1 | 1 | 2 |
+| Proactive p05 | 1 | 1 | 1 | 1 |
+| Proactive p06 | 0 | 0 | 1 | 2 |
+
+Search works, but this reference set is incompletely covered even at k=50. Bigger k alone
+is not an established solution. These references are not query-specific relevance gold;
+not all six are necessarily required for each question. A missing reference is not by itself
+a wrong answer. The pilot has no incident questions, so it does not validate incident quality.
+Inspection also confirms that finding a part from an event does not ensure its decisive
+fields are present in that part. Human security review and broader references remain needed.
 
 Quality checks start with six previously inspected pilot reference events. Their coverage
 is non-exhaustive, applies to that pilot only and counts an event when at least one part
@@ -71,8 +109,8 @@ The historical local index remains complete, but it is not the reference index f
 results. D19/D20 now require a staged Kaggle rebuild: seven development captures first,
 59 test captures only after the configuration freeze. Local-index upload is a marked fallback.
 
-Migration code is prepared locally: dev-only cleaning wrapper, explicit CUDA device, one-T4 /
-clean-commit guards and per-session runtime records. Local checks: 93 passed, 1 existing
+Migration code is prepared and published: dev-only cleaning wrapper, explicit CUDA device, one-T4 /
+clean-commit guards and per-session runtime records. Local checks: 100 passed, 1 existing
 expected failure. GPU execution and private Dataset save/restore have not been performed.
 Follow [KAGGLE_DEV_RUN](KAGGLE_DEV_RUN.md): account/secret access → CPU setup tests →
 small dev-capture T4 timing → seven-capture build → private save/restore verification →
