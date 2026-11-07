@@ -1,61 +1,42 @@
 # Move the Attack-RAG Pipeline to Kaggle
 
-Status: the Kaggle index path is adopted in D19 and D20 (2026-11-06, confirmed by Michel). Owners and dates below are
-working targets derived backwards from the earlier date in each conflict (D35). They are not yet agreed.
+Instructions for moving the pipeline and index onto Kaggle, the reference platform (D19, D20). Setup details are in
+`docs/KAGGLE.md`. Schedule and owners are tracked in the team spreadsheet.
 
-**Goal:** All reported results come from Kaggle (D19). Retrieval and generation both run there, so any of us can
-rerun them.
+## One-time setup (each person, on their own Kaggle account)
 
-## Ground rules
+1. Create a free Kaggle account and verify your phone number in settings. Notebooks need this for internet access.
+2. Send Michel your Kaggle username. He adds you as an editor on `attack-rag-trial`. The notebook stays Private.
+3. Open the notebook and check that you can see it.
+4. On GitHub, create a fine-grained personal access token. Limit it to the `attack-rag` repository, read-only, with an
+   expiry date.
+5. In the notebook, choose Add-ons, then Secrets, and save the token as `GITHUB_TOKEN`. Never paste it into a cell, the
+   repo or chat.
+6. In notebook settings, turn Internet on and choose the T4 GPU. Use one GPU per job.
 
-- Code lives in GitHub. The notebook only runs it. Every run starts by cloning the repo at a named commit.
-- Retrieval checks and prompt work use the 7 development captures only (D5). The 59 test captures stay untouched
-  until the freeze.
-- Michel stays out of raw log output and prompt tuning (D6).
-- Every run records its commit hash, the GPU used and the run time. Each of us logs our own GPU hours in one shared
-  sheet, so we can watch the 20-hour ceiling.
+## First cell of every session
 
-## Steps
+Kaggle wipes its files when a session ends, so each session clones the repo again. Use the first-cell code in
+`docs/KAGGLE.md` and set `EXPECTED_COMMIT` to the commit you want. Then run `bash scripts/setup_gpu_host.sh`. Do not
+edit code inside the notebook. Change it in the repo and re-clone.
 
-1. **Get everyone onto Kaggle (all, by Mon 9 Nov).**
-   - Xin and Michael each create a free Kaggle account if needed, verify their phone number in settings, and send
-     Michel their Kaggle username. Phone verification is needed for internet access, which the GitHub clone requires.
-   - Michel adds both as editors on the `attack-rag-trial` notebook (Share, then Save) and keeps it Private.
-   - Each person opens the notebook once to confirm access.
-   - Each person creates their own read-only GitHub token for the `attack-rag` repo and saves it in their own Kaggle
-     Secrets. Secrets do not carry over between accounts. Nobody pastes a token into chat, the repo or the notebook.
-   - In the notebook settings, switch Internet on.
-   - Check: each person runs the clone and the tests in a CPU session, so setup problems show up before any GPU work.
-2. **Build the development index on Kaggle (Xin, by Wed 11 Nov).**
-   - Regenerate the cleaned data for the 7 development captures with `scripts/clean_otrf_data.py`.
-   - Run `scripts/index_cleaned_otrf.py` with `--capture-id` for each of the 7.
-   - Switch the embedder from CPU to GPU (a small code change; the script currently sets the device to CPU). Log the
-     amendment on D19 and D20.
-   - Record how long it takes. Save the index as a private Kaggle Dataset so it is not rebuilt each session.
-3. **Check retrieval (Xin, verdict Wed 11 Nov).** Run `docs/RAG_VALIDATION_CHECKLIST.md` on the Kaggle index. Recheck
-   the LSASS misses on P1 and I3 (`notebooks/rag_pipeline/NOTES.md`).
-4. **Write and run generation on the development captures (by Fri 13 Nov).**
-   - Xin: `pipeline/prompt.py`, `pipeline/attribute.py`, `pipeline/rag.py`.
-   - Michael: `llm/local_client.py`, `llm/cache.py`, `pipeline/unguided.py`, and the label-shuffle control
-     (`eval/controls.py`).
-   - Michel: the shared evaluation runner (`eval/run.py`, `scripts/run_eval.py`).
-   - Run the no-retrieval and RAG conditions. This gives the first Qwen RAG number by Sat 14 Nov.
-5. **Freeze (Sun 15 Nov).** Fix the commit and settings, and make the D13 fine-tuning go or no-go call.
-6. **Run the test set (16 to 19 Nov).** Build the test index on Kaggle with the resumable script, saving progress
-   between sessions. Run from a clean tree at the frozen commit. Save the run manifest with the results.
-7. **Score (Fri 20 Nov).** Scoring and the label-shuffle control run on CPU.
+## Check the setup
 
-## Fallback
+Run the tests in a CPU session first, so problems with install or token access show up before any GPU time is used.
 
-If the GPU rebuild takes too long or counts too heavily against the GPU-hour ceiling, Xin zips his local index and
-uploads it as a private Kaggle Dataset. This needs a D20 amendment so the manifest records an off-platform build, and
-the report must say so.
+## Move the index
 
-## Open questions
+1. Regenerate the cleaned data for each of the 7 development captures with
+   `scripts/clean_otrf_data.py --capture-id <ID>`. The script takes one ID per run, so loop over the 7.
+2. Build the index with `scripts/index_cleaned_otrf.py`, passing `--capture-id` for each of the 7. The script sets the
+   embedder to CPU, so switch it to GPU first (covered by the D19 and D20 amendments of 2026-11-06).
+3. Note the build time and the part count.
+4. Save the index folder as a private Kaggle Dataset, so it is not rebuilt each session.
 
-- Was Xin's local index built on CPU or GPU? (The script sets the device to CPU; the 27,800 s build time suggests CPU.
-  Unverified.)
-- Do index builds count toward the 20 GPU-hours? Ask Imran.
-- How long does the GPU embedding take? Step 2 will tell us, and the test index plan depends on it.
-- The syllabus and `docs/WORKPLAN.md` disagree on several dates (see the 2026-11-04 planning rehearsal in
-  `docs/handoff.md`). Confirm them before locking this schedule.
+Fallback if the GPU build is too slow or costs too many GPU hours: upload the local index as a private Kaggle Dataset.
+The manifest and the report must then mark it as built off-platform (D19, D20).
+
+## Keep results across sessions
+
+Set `paths.storage_root` to `/kaggle/working`. Copy runs and caches out, or save them as a Dataset, before a session
+ends. Files there survive only if the notebook version is saved.
