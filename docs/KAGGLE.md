@@ -19,25 +19,11 @@ Plan for about 15 GB of GPU memory per job.
    Optionally add a Hugging Face read token as HF_TOKEN: without it, the first 7B download took about 7 minutes.
 
 ## First cell of every session
-Kaggle's filesystem is wiped when a session ends, so each session starts by cloning the repository at a known commit.
-Replace the commit.
-
-```python
-import os
-from kaggle_secrets import UserSecretsClient
-os.environ["GITHUB_TOKEN"] = UserSecretsClient().get_secret("GITHUB_TOKEN")
-os.environ["EXPECTED_COMMIT"] = "PASTE_SHORT_SHA"
-os.environ["CUDA_VISIBLE_DEVICES"] = "0"       # use exactly one GPU, even if two are offered
-```
-```bash
-%%bash
-git clone https://${GITHUB_TOKEN}@github.com/mia5150-attack-rag/attack-rag.git attack-rag
-cd attack-rag
-git remote set-url origin https://github.com/mia5150-attack-rag/attack-rag.git   # removes the token from .git/config
-git checkout "$EXPECTED_COMMIT"
-bash scripts/setup_gpu_host.sh
-```
-If the clone fails, the error text may echo the URL with the token. Do not share that output, and keep the notebook private.
+Use the updated credential-safe clone cell in [KAGGLE_DEV_RUN.md](KAGGLE_DEV_RUN.md).
+It sets EXPECTED_COMMIT and CUDA_VISIBLE_DEVICES without putting the token in a clone URL.
+Each session uses a known full commit. Do not use the old credential-in-URL clone pattern.
+After the safe clone, run `bash scripts/setup_gpu_host.sh` from the checkout. Complete the
+first installation/test check with the accelerator set to None; enable one T4 for index builds.
 
 ## Pinning after the trial
 The first setup installs unpinned versions and warns you. After a run that works:
@@ -50,8 +36,8 @@ Files there survive only if the notebook version is saved (verify how outputs ar
 downloaded or saved as a Kaggle Dataset (verify). Copy runs, the response cache and any adapter out before a session ends.
 The evaluation runner resumes from its output file, so an interrupted run continues on the next session.
 
-## Workflow between the two of you
-1. Write and test code on your own machines, commit, push a branch, review by pull request, merge.
+## Workflow between the three of us
+1. Write and test code locally, then commit/push under D29 (branches and pull requests optional).
 2. In Kaggle, clone the merged commit. Never edit code inside the notebook.
 3. Reported runs come from a "Save Version" run (verify) of a notebook that only calls into `src/`.
 4. A run is valid for the report only if its manifest shows the reference platform, the agreed GPU model, and `git_dirty: false`.

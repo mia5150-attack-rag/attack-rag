@@ -39,6 +39,9 @@ Michel's own setup is done. Each of you does the following on your own account.
 
 ## First cell of every session
 
+Executable cells and acceptance checks are in [KAGGLE_DEV_RUN.md](KAGGLE_DEV_RUN.md).
+Use its credential-safe clone cell and --dev/--device options; no code edits inside the notebook.
+
 - Kaggle wipes its files when a session ends, so each session clones the repo again. Use the first-cell code in
   `docs/KAGGLE.md` and set `EXPECTED_COMMIT` to the commit you want. Then run `bash scripts/setup_gpu_host.sh`. Do not
   edit code inside the notebook. Change it in the repo and re-clone.
@@ -54,7 +57,8 @@ Michel's own setup is done. Each of you does the following on your own account.
 - Regenerate the cleaned data for each of the 7 development captures with
   `scripts/clean_otrf_data.py --capture-id <ID>`. The script takes one ID per run, so loop over the 7.
 - Build the index with `scripts/index_cleaned_otrf.py`, passing `--capture-id` for each of the 7. The script's embedder
-  is set to CPU, so switch it to GPU first (D19 and D20 now cover this change).
+  now accepts `--dev --device cuda:0 --platform kaggle`; no source edit is needed. The --dev
+  option reads the frozen split and selects all seven development captures. D19/D20 require one T4.
 - Note the build time and the part count.
 - Save the index folder as a private Kaggle Dataset, so it is not rebuilt each session.
 

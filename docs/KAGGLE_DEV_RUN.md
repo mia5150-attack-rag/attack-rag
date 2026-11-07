@@ -1,0 +1,158 @@
+# Seven-capture Kaggle build runbook
+
+Prepared 2026-11-07 for D5, D19 and D20. Code has local CPU tests; the CUDA/T4 build and Kaggle
+Dataset restore still need to be executed on Kaggle. Do not report a successful Kaggle migration
+until those checks pass. No test-capture indexing or Qwen generation is part of this first run.
+
+## Before running
+
+- Account verified; Michel has invited your username to private attack-rag-trial.
+- Your own read-only repository token is stored/enabled in Kaggle Secrets as GITHUB_TOKEN.
+- First session: accelerator None, Internet on. Clone/install/test on CPU before allocating a GPU.
+- Obtain a full 40-character commit SHA containing the CLI changes described here. A named
+  commit is mandatory; do not use a moving branch name for reported runs.
+- Michel can review pooled status/manifests; Michael and Xin inspect evidence. Do not share
+  raw-log output or prompt-tuning notes with Michel under D6.
+
+## 1. Clone a fixed commit without putting credentials in the URL
+
+Run in a fresh notebook session. The snippet reads the secret but never prints it, sends it
+as a temporary Git HTTP header through the child-process environment, and keeps it out of
+the remote URL/config and command arguments. It does not persist the header in Git config.
+Do not enable shell tracing or dump environment variables.
+
+```python
+import base64
+import os
+import re
+import subprocess
+from pathlib import Path
+from kaggle_secrets import UserSecretsClient
+
+EXPECTED_COMMIT = "PASTE_FULL_40_CHARACTER_COMMIT_SHA"
+if not re.fullmatch(r"[0-9a-f]{40}", EXPECTED_COMMIT):
+    raise ValueError("Set EXPECTED_COMMIT to the full reviewed commit SHA")
+os.environ["EXPECTED_COMMIT"] = EXPECTED_COMMIT
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # set before importing torch
+repo = Path("/kaggle/working/attack-rag")
+if repo.exists():
+    raise RuntimeError("Checkout already exists; inspect it rather than cloning over it")
+token = UserSecretsClient().get_secret("GITHUB_TOKEN")
+auth = base64.b64encode(("x-access-token:" + token).encode()).decode()
+clone_env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_CONFIG_COUNT="1",
+                 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+                 GIT_CONFIG_VALUE_0="Authorization: Basic " + auth)
+result = subprocess.run(
+    ["git", "clone", "https://github.com/mia5150-attack-rag/attack-rag.git", str(repo)],
+    env=clone_env, capture_output=True, text=True)
+del token, auth, clone_env
+if result.returncode:
+    del result
+    raise RuntimeError("Clone failed; check access/token expiry without sharing credential diagnostics")
+del result
+subprocess.run(["git", "-C", str(repo), "checkout", "--detach", EXPECTED_COMMIT], check=True)
+actual = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+if actual != EXPECTED_COMMIT:
+    raise RuntimeError("Commit verification failed")
+print("Cloned verified commit:", actual)
+```
+
+The token may need organization approval or authorization. Resolve access with the repository
+owner if cloning fails; do not paste the token or credential-bearing logs into chat.
+
+## 2. Install and check in a CPU session
+
+```python
+%cd /kaggle/working/attack-rag
+!bash scripts/setup_gpu_host.sh
+!python scripts/index_cleaned_otrf.py --dev --device cuda:0 --platform kaggle --plan
+```
+
+The setup script installs the reference lock and runs tests; nvidia-smi may report no GPU in
+this CPU session, which is expected. The plan command does not load a model, create an index
+or read event files. Confirm it lists exactly seven IDs matching split_v1.csv.
+If installation/tests fail, stop and fix the repo/environment before using GPU hours.
+
+## 3. Small GPU timing, then the full development build
+
+After CPU setup works, select T4. If the session resets, clone the same commit and install
+again. CUDA_VISIBLE_DEVICES=0 must be set before torch is imported; restart the kernel if it
+was previously imported with both GPUs visible. The indexer requires exactly one visible T4
+for --platform kaggle, a clean Git checkout and matching EXPECTED_COMMIT. It never silently
+falls back to CPU. Use --device cuda:0; no notebook/source edits are needed.
+
+```python
+%cd /kaggle/working/attack-rag
+!python scripts/prepare_dev_captures.py --output-dir /kaggle/working/data/processed/otrf
+!python scripts/index_cleaned_otrf.py --capture-id SDWIN-201018195009 --device cuda:0 --platform kaggle --input-dir /kaggle/working/data/processed/otrf --output-dir /kaggle/working/indexes/dev-sample
+```
+
+The preparation command calls Michael's existing cleaner once per development capture and
+writes an aggregate cleaning_report_dev.json. It does not open held-out archive events or
+gold labels. The timing sample uses the familiar trial capture, which is in development.
+The local preparation check regenerated exactly 7 captures / 100,090 retained events; confirm
+those counts on Kaggle too. This is a cleaning-input check, not a GPU build result.
+The first model download may take time; the script resolves and records its snapshot revision.
+
+Inspect the sample checkpoint/session manifest. Confirm complete, one T4, cuda:0, clean
+commit, 384 dimensions and token bounds. Record both sample-build cost and full GPU-session
+time. Review the cost before proceeding to the full seven-capture build:
+
+```python
+!python scripts/index_cleaned_otrf.py --dev --device cuda:0 --platform kaggle --input-dir /kaggle/working/data/processed/otrf --output-dir /kaggle/working/indexes/dev
+```
+
+This selects only the seven frozen development captures even if other cleaned files exist.
+Kaggle reference builds reject test captures by default. The --allow-test-after-freeze override
+is reserved for the later team-authorized test stage; a flag does not constitute a freeze decision.
+Do not run --all now. Do not replace the sample with a held-out capture.
+
+## 4. What to record and save
+
+Each identity-specific index folder contains:
+
+- manifest.json: full Git SHA/dirty status, platform, device, GPU, snapshot revision, input/code
+  hashes, split hash, package versions and index settings.
+- checkpoint.json: committed part count and build status. Only complete is a finished build.
+- session_*.json: checkpoint ID, start/end, wall time and success/failure/abort status.
+- provenance_*.json, chroma/, and the final retrieval_smoke.json.
+
+The script's gpu_allocation_hours measures its own timed section on one GPU, not GPU utilization
+or the whole notebook allocation. Log **all** time with a GPU allocated in the shared team sheet,
+including install, downloads, debugging, failed runs and idle time. Add owner, date, commit,
+GPU, task, duration, run/checkpoint ID and outcome. Abrupt session loss may leave a session file
+marked running; preserve it and reconcile against Kaggle session times instead of deleting it.
+
+Outputs go explicitly under /kaggle/working, outside the checkout. The index script does not
+read paths.storage_root; its --input-dir/--output-dir flags control paths. The future evaluation
+runner uses paths.storage_root separately. Saving a notebook's code alone is not an index backup.
+
+## 5. Save a private Dataset and verify a restore
+
+When the writer exits successfully, save the **entire completed identity-specific folder**,
+including manifests/checkpoints, Chroma and provenance, as a private Kaggle Dataset. Check
+available account storage and notebook output size before saving. Invite only the team; do
+not make it public to work around quotas. Raw evidence/provenance remain off limits to the
+query writer even when that account has technical access.
+
+In a fresh session, attach that Dataset, copy its index folder from read-only /kaggle/input
+into writable /kaggle/working, install matching package versions, and reopen the copied
+Chroma store. Do not open it in place on read-only input and do not rerun a build command
+merely to query it: the builder's original input files may not exist in the restored session.
+Use `scripts/query_saved_index.py` to verify the restored folder without rebuilding. It uses
+the saved model snapshot, requires matching recorded package versions, checks stored count
+against the completed checkpoint, and blocks non-development query scopes. Example (replace
+the index folder with its actual identity-specific path, not its parent):
+
+```python
+!python scripts/query_saved_index.py --index-dir /kaggle/working/restored-dev/INDEX_ID --capture-id SDWIN-201018195009 --query "What techniques occurred on WORKSTATION5?" --device cuda:0 --platform kaggle --output /kaggle/working/runs/dev-restore-smoke.json
+```
+
+The output path must be new for each run; existing results are never silently overwritten.
+This prints counts only; evidence is saved privately. Off-platform fallback indexes require
+--allow-off-platform-index and are marked in the output. Do not use that flag for a Kaggle-built index.
+
+Verify stored part count, development-only capture membership and a scoped search after
+restore before calling the shared index reusable. No GPU/session or Dataset restore has
+been tested by the local checks that accompanied this runbook. Next after this migration:
+validate retrieval on the seven captures, then implement generation—not test-set tuning.

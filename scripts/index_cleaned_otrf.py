@@ -8,10 +8,15 @@ import hashlib
 import json
 import shutil
 import time
+import os
+from datetime import datetime, timezone
+from uuid import uuid4
 from pathlib import Path
 
 from attack_rag.ingest.chunk import chunk_cleaned_event, read_cleaned_events
 from attack_rag.ingest.token_split import split_chunk
+from attack_rag.ingest.index_runtime import (development_capture_ids, git_state, validate_runtime,
+                                           validate_development_scope)
 from attack_rag.retrieval.embed import build_embedder
 from attack_rag.retrieval.retrieve import retrieve
 from attack_rag.retrieval.store import ChromaStore
@@ -37,6 +42,15 @@ def main():
     group.add_argument("--capture-id", action="append")
     group.add_argument("--fixture", action="store_true")
     group.add_argument("--all", action="store_true")
+    group.add_argument("--dev", action="store_true", help="Only the seven frozen development captures")
+    parser.add_argument("--split-file", type=Path, default=Path("data/eval/splits/split_v1.csv"))
+    parser.add_argument("--device", choices=("cpu", "cuda:0"), default="cpu")
+    parser.add_argument("--platform", choices=("local", "kaggle"), default="local")
+    parser.add_argument("--revision", help="Pin an explicit MiniLM commit; otherwise resolve once from Hub/cache")
+    parser.add_argument("--offline", action="store_true", help="Require cached model files")
+    parser.add_argument("--plan", action="store_true", help="Print selection/settings without touching data/models/index")
+    parser.add_argument("--allow-test-after-freeze", action="store_true",
+                        help="Explicit override only after the team freezes the configuration")
     parser.add_argument("--input-dir", type=Path, default=Path("data/processed/otrf"))
     parser.add_argument("--output-dir", type=Path, default=Path("data/processed/cleaned_index"))
     parser.add_argument("--batch-size", type=int, default=128)
@@ -44,6 +58,13 @@ def main():
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("batch-size must be positive")
+    if args.dev:
+        args.capture_id = development_capture_ids(args.split_file)
+    if args.plan:
+        print(json.dumps({"capture_ids": args.capture_id, "selection": "dev" if args.dev else
+            "fixture" if args.fixture else "all" if args.all else "explicit",
+            "device": args.device, "platform": args.platform, "batch_size": args.batch_size}, indent=2))
+        return
     if args.fixture:
         files = [Path("tests/fixtures/cleaned_events_v1/cleaned_sample.jsonl")]
     elif args.capture_id:
@@ -58,13 +79,18 @@ def main():
             raise ValueError("--all requires all 66 cleaned capture files; run clean_otrf_data.py first")
     if not files or any(not path.is_file() for path in files):
         raise ValueError("Requested cleaned input files are missing")
+    if args.platform == "kaggle":
+        validate_development_scope([] if args.fixture else [path.stem for path in files],
+                                   development_capture_ids(args.split_file), args.allow_test_after_freeze)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    # Resolve cached weights before loading, so model identity cannot remain null.
-    from huggingface_hub import try_to_load_from_cache
+    # Resolve a snapshot before loading; a new Kaggle session need not have a cache.
+    import torch
+    runtime = validate_runtime(args.device, args.platform, torch, git_state(),
+                               os.environ.get("EXPECTED_COMMIT"))
+    from huggingface_hub import hf_hub_download
     model_name = "sentence-transformers/all-MiniLM-L6-v2"
-    cached = try_to_load_from_cache(model_name, "config.json")
-    if not isinstance(cached, str):
-        raise ValueError("Cache MiniLM first (scripts/audit_chunk_tokens.py)")
+    cached = hf_hub_download(model_name, "config.json", revision=args.revision,
+                             local_files_only=args.offline)
     revision = Path(cached).parent.name
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         raise ValueError("Could not resolve cached model revision")
@@ -72,24 +98,51 @@ def main():
     code = {name: file_hash(Path(name)) for name in (
         "src/attack_rag/ingest/chunk.py", "src/attack_rag/ingest/field_policy.py",
         "src/attack_rag/ingest/token_split.py", "src/attack_rag/retrieval/embed.py",
-        "scripts/index_cleaned_otrf.py")}
+        "src/attack_rag/ingest/index_runtime.py", "scripts/index_cleaned_otrf.py")}
     # Index batches/checkpoint identity includes dependency versions and policy source.
     from importlib.metadata import version
     identity = {"sources": sources, "code": code, "model": model_name, "revision": revision,
         "normalized": True, "metric": "cosine", "batch_size": args.batch_size,
         "policy": "cleaned-expanded-v1", "context_budget": 128,
+        "runtime": runtime, "split_sha256": file_hash(args.split_file) if args.dev else None,
+        "selection": "dev" if args.dev else "fixture" if args.fixture else "all" if args.all else "explicit",
         "packages": {name: version(name) for name in ("torch", "transformers", "sentence-transformers", "chromadb")}}
     digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     directory = args.output_dir / digest[:16]
     directory.mkdir(exist_ok=True)
     save_json(directory / "manifest.json", identity)
+    session_started = time.monotonic()
+    session_file = directory / f"session_{uuid4().hex}.json"
+    session = {**runtime, "index_checkpoint_id": digest[:16],
+               "started_at": datetime.now(timezone.utc).isoformat(), "status": "running"}
+    save_json(session_file, session)
+    def finish_session(status, error=None):
+        try:
+            if args.device == "cuda:0":
+                torch.cuda.synchronize()
+        except Exception as sync_error:
+            session["cuda_sync_error"] = str(sync_error)
+        seconds = round(time.monotonic() - session_started, 3)
+        session.update(status=status, ended_at=datetime.now(timezone.utc).isoformat(),
+                       wall_seconds=seconds, error=error,
+                       gpu_allocation_hours=seconds / 3600 if args.device == "cuda:0" else 0)
+        save_json(session_file, session)
+    try:
+        run_index(args, files, directory, model_name, revision)
+    except BaseException as error:
+        finish_session("aborted" if isinstance(error, KeyboardInterrupt) else "failed", str(error))
+        raise
+    finish_session("completed")
+
+
+def run_index(args, files, directory, model_name, revision):
     checkpoint = directory / "checkpoint.json"
     state = json.loads(checkpoint.read_text()) if checkpoint.exists() else {
         "committed_parts": 0, "batches": 0, "status": "building", "elapsed_seconds": 0}
     if state.get("status") == "complete":
         print(f"Already complete: {directory}", flush=True)
     embedder = build_embedder({"model": model_name, "revision": revision,
-                              "device": "cpu", "local_files_only": True})
+                              "device": args.device, "local_files_only": args.offline})
     def count(text):
         return len(embedder.model.tokenizer(text, truncation=False, add_special_tokens=True)["input_ids"])
     store = ChromaStore(str(directory / "chroma"), "cleaned_events")
@@ -123,6 +176,8 @@ def main():
             for path in files:
                 print(f"Reading {path.name}", flush=True)
                 for record in read_cleaned_events(path):
+                    if not args.fixture and record["capture_id"] != path.stem:
+                        raise ValueError("Cleaned record capture does not match its selected file")
                     event_count += 1
                     captures.add(record["capture_id"])
                     original = chunk_cleaned_event(record)

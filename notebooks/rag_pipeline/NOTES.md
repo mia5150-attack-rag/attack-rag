@@ -148,3 +148,56 @@ The older trial-event-v2 runner retains its previous behavior for reproducibilit
 
 Full index build uses `--all`; completion is recorded only when checkpoint.status is complete.
 Study-wide embedding time, disk use and final chunk count require that build to finish.
+
+## Kaggle migration preparation — 2026-11-07
+
+Pulled adopted D19/D20 staged rebuild instructions through a7236c0. Added a dev-only preparation
+wrapper and --dev, --device cpu/cuda:0, --platform local/kaggle, --revision, --offline and --plan
+options to the index runner. Kaggle mode requires a clean named commit and one visible T4;
+it blocks test-capture input unless the explicit post-freeze override is supplied. No silent
+CPU fallback. Sessions record device/GPU, commit, checkpoint ID, time and outcome independently
+of the stable index manifest. Notebook-wide GPU allocation time still needs the shared sheet.
+
+Local checks: 93 tests passed, 1 existing expected failure; selection plans list exactly seven
+dev IDs and do not load a model/read events. A local CPU integration-fixture smoke completed
+10 records → 16 parts with a reopened index and session record. This is a structural test,
+not test-capture retrieval tuning or a Kaggle result. No Kaggle account/token was accessed;
+CUDA execution and private Dataset round-trip remain pending. See KAGGLE_DEV_RUN.md.
+The dev-only preparation command also ran locally: 7 captures / 100,090 events, reconciled.
+The query-only runner reopened the saved integration-fixture index and returned 5 results
+scoped to the development trial ID, without source re-ingestion. Both checks were CPU/local,
+not reported Kaggle results. No held-out capture's raw event file was opened by preparation.
+
+## Development validation started — 2026-11-07
+
+The full local index is already complete; validation is the remaining step, not indexing.
+Added `scripts/validate_dev_retrieval.py` and three metric unit tests. Latest suite:
+96 passed, 1 existing expected failure for unfinished Qwen context formatting.
+
+Command (local CPU, cached MiniLM, no Qwen/API/GPU use):
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/validate_dev_retrieval.py \
+  --index-dir data/processed/cleaned_index/ddbca0056d8933f4 \
+  --output-dir runs/dev_validation_20261107
+```
+
+Use a new output directory for each rerun. The runner saves progress/failure status and
+retrieved evidence privately under ignored `runs/`; do not publish raw evidence or send
+it to Michel (D6). The local index includes all 66 captures historically, but this run
+opens only dev cleaned-event files and scopes every search to its dev capture. It never
+loads gold labels. A scoped search of the historical full index is preliminary, not a
+replacement for the agreed Kaggle dev-only rebuild.
+
+Checks: completed checkpoint/stored total; dependency and policy fingerprints; dev input
+hashes and complete dev event-ID coverage; sampled stored text/metadata against regenerated
+token-safe parts; then 48 main development questions at k=5/10/20/50. Six previously inspected
+pilot source rows (17, 107, 83, 76, 75, 74; member 0) are a non-exhaustive reference set for
+that capture only, not exhaustive relevance gold. At least one returned sibling part counts
+as an event hit; that does not establish that all decisive fields reached the answer context.
+Queries that exceed the embedder token limit fail explicitly rather than silently truncating.
+Question text, ordering and retrieval settings are not modified in this baseline run.
+
+Initial checks passed: 2,165,593 stored parts match checkpoint; four evidence transformation
+modules match build fingerprints. The index runner fingerprint differs because of the recorded
+migration changes. See PIPELINE_STATUS for the latest completed checks and remaining review.
