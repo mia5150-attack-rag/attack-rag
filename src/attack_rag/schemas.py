@@ -67,14 +67,30 @@ class LLMResponse:
 
 
 @dataclass(frozen=True)
+class AnswerItem:
+    """One technique the model named, as parsed from its text and not yet validated (D8).
+
+    Either field may be None when the model left it out. eval/resolve.py turns these into the scored ID set.
+    """
+    technique_id: str | None = None            # as written by the model, e.g. "T1003.001"
+    name: str | None = None                    # as written, e.g. "OS Credential Dumping: LSASS Memory"
+
+    def pair(self) -> tuple[str | None, str | None]:
+        return (self.technique_id, self.name)
+
+
+@dataclass(frozen=True)
 class TriageResult:
     query: str
     summary: str
-    predicted_techniques: tuple[str, ...]      # normalised IDs, e.g. "T1078.004"
+    # D8: scoring does NOT read predicted_techniques. It reads answer_items and resolves them in eval/resolve.py.
+    # Fill this only with IDs exactly as the model emitted them (unvalidated), or leave it empty.
+    predicted_techniques: tuple[str, ...]
     evidence_chunk_ids: tuple[str, ...]
     raw_model_output: str
     run_id: str | None = None
     system: str = ""                       # "keyword", "unguided", "rag", "rag+tuned", ...
+    answer_items: tuple[AnswerItem, ...] = ()  # (ID, name) pairs from pipeline.attribute.parse_answer_items
 
 
 @dataclass(frozen=True)

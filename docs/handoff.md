@@ -34,7 +34,8 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 - D8 proposed by Michel (status proposed): each answer item carries an ATT&CK ID and the technique name, and a scoring-side resolver applies an exact-name fallback when the ID is missing or off the list. Adopted on Mon 9 Nov unless Xin or Michael objects. Full wording and reporting rules are in D8.
 - Prompt wording, output syntax and the (ID, name) parser stay with Xin and Michael (D6). The resolver is scoring-side code (`eval/resolve.py`, Michel, no labels needed), so it removes the resolution step from their D8 work.
-- Written 2026-11-08, with an AI assistant: `src/attack_rag/eval/resolve.py` and `tests/test_resolve.py` (16 tests on a synthetic ATT&CK bundle, all passing). Not yet run against the real bundle at 8543c5b (downloaded by `scripts/run_keyword_baseline.py`) and not yet called from `eval/run.py`. Nothing in the generation pipeline changed.
+- Written 2026-11-08, with an AI assistant: `src/attack_rag/eval/resolve.py` and `tests/test_resolve.py` (16 tests on a synthetic ATT&CK bundle, all passing). Not yet run against the real bundle at 8543c5b (downloaded by `scripts/run_keyword_baseline.py`) and not yet called from `eval/run.py`.
+- Interface change for review (schemas.py needs both members' review): added `AnswerItem` and `TriageResult.answer_items` (default empty, so nothing breaks), and renamed the stub `pipeline/attribute.resolve_techniques` to `parse_answer_items`, returning `(ID, name)` pairs. `predicted_techniques` stays but is not scored. All three are stubs or additive; `tests/test_answer_items.py` (3 tests) shows the pairs feeding `resolve_answer`. No generation code was written.
 
 ### Update (2026-11-04)
 
