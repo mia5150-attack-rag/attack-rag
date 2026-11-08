@@ -38,6 +38,11 @@ human retrieval-quality acceptance are separate unfinished milestones.
 Shareable reading pack: [team update](TEAM_UPDATE_2026-11-08.md), this status file and
 [retrieval improvement log](RETRIEVAL_IMPROVEMENT_LOG.md). The status and log contain pooled
 engineering/experiment summaries; their linked raw-evidence artifacts are not for Michel.
+For execution, use the new [restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md): exact
+pins, per-recipient Secrets, isolated storage download, checksum/scope checks and one
+reference search. Its consolidated cells are locally syntax-checked, based on the verified
+migration sequence; recipient-side execution is still pending. No new GPU test was run
+while preparing the guide.
 
 ## Progress
 
@@ -398,7 +403,8 @@ should run at a time. The builder stops before further batch writes if free disk
 1. **Recipient rerun and access check.** Michael confirms he can download index version 1,
    use the named code commit/matching reference packages, copy the store to writable storage
    and run a capture-scoped search without rebuilding. Confirm separate evidence-Dataset
-   access if he needs it. Keep Michel on pooled documentation under D6.
+   access if he needs it. Follow [restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md).
+   Keep Michel on pooled documentation under D6.
 2. **Compact rerun workflow.** Consolidate the migration/debug wrappers into a reviewed,
    versioned runner so the notebook remains a thin launcher. Record commit, Dataset version,
    model revision, device and full session time. Do not use Run All on the mixed trial notebook.

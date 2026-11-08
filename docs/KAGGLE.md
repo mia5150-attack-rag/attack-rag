@@ -1,5 +1,9 @@
 # Running on Kaggle (reference environment)
 
+For the existing seven-development-capture index, use the
+[restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md). It does not rebuild an index or
+load Qwen. Start there for Michael's recipient-side access/search check.
+
 Every number in the report comes from Kaggle, on one accelerator type. Local machines are for code and GPU-free work.
 Items marked (verify) come from the course handbook or my recollection of Kaggle, and have not been tested by us.
 Kaggle menu names change, so use these as a guide.

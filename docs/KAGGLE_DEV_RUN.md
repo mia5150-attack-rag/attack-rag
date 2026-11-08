@@ -1,5 +1,9 @@
 # Seven-capture Kaggle build runbook
 
+**Already have the saved index? Start with [restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md).**
+It gives exact versions, credential-safe cells, checksum/search checks and expected results
+without rebuilding. The build instructions below are not required for a recipient smoke test.
+
 Prepared 2026-11-07 for D5, D19 and D20. The procedural examples below are the original
 runbook; see [PIPELINE_STATUS](PIPELINE_STATUS.md) for the subsequently executed checks.
 No test-capture indexing or Qwen generation is part of this migration.
@@ -28,9 +32,10 @@ No test-capture indexing or Qwen generation is part of this migration.
   **version 1**. Its download was verified separately. Use this artifact for run/evidence
   records rather than the unavailable version-2 update to the index Dataset. The fresh
   acceptance worker completed at 15:39:33 UTC and the GPU session was stopped afterward.
-- These Datasets are initially XinDMIA-only, with no collaborators added. Notebook
-  editor access does not grant Dataset access. Arrange appropriate access for Michael
-  separately; do not expose evidence to Michel, the blinded question author.
+- Datasets were initially XinDMIA-only. Xin subsequently reported sharing the index with
+  Michael and Michel; recipient access still needs checking, and access to the separate
+  validation Dataset is not confirmed. Notebook editor access does not grant Dataset
+  access. D6 still applies: Michel should not inspect index/evidence contents.
 
 The original November 7 "not yet tested" statements below describe the runbook's
 pre-execution state, not the latest status. Keep the full GPU allocation record, including

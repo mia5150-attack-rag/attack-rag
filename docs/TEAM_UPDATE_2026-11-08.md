@@ -59,4 +59,6 @@ cleaner/index compatibility; no new index was built for these changes.
 
 Supporting documents: [Pipeline status](PIPELINE_STATUS.md) and
 [Retrieval improvement log](RETRIEVAL_IMPROVEMENT_LOG.md). The detailed restore procedure
-is in [Kaggle runbook](KAGGLE_DEV_RUN.md).
+for Michael and his coding agent is in the [restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md):
+exact pins, Secrets, checksum verification and one scoped search, without rebuilding.
+The historical build/full-validation procedure remains in [Kaggle runbook](KAGGLE_DEV_RUN.md).
