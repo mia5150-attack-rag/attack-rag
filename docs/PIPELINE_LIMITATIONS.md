@@ -144,3 +144,7 @@ and experimental controls and require a separate team decision.
 
 Basis: repository implementation, recorded pilot outputs and the supplied transcript excerpts.
 No quoted deployment thresholds or tutorial performance numbers are adopted as project targets.
+
+## Answer parsing (added 2026-11-08)
+
+The parser that turns model text into (ID, name) pairs is untested on real model output. It reads an ID only at the start of a line (or in JSON), keeps an explanation after a name as part of the name, and cannot tell a finding from a ruled-out item. Details and the freeze rule are in [ANSWER_PARSING](ANSWER_PARSING.md).
