@@ -4,6 +4,29 @@ This is a pooled, team-readable record. No raw evidence, reference-event descrip
 prompt tuning should be sent to Michel (D6). Detailed outputs remain in ignored `runs/`.
 Local experiments are exploratory, not reported Kaggle results or adopted retrieval policy.
 
+## Current checkpoint — 2026-11-08
+
+Baseline Kaggle migration and **engineering acceptance** are complete: 100,090 development
+events / 276,228 chunks, fresh-host download/checksums, restored search and seven-dev
+integrity/search validation (48 questions / 192 searches). This does not reproduce the
+E1–E8 quality comparisons on the shared Kaggle index, establish Qwen accuracy, or adopt a
+new retrieval algorithm. Default chunking, embedding and retrieval policy remain unchanged.
+New team commits through `4fdfb71` subsequently changed timestamp cleaning (D36 proposal)
+and added answer parsing/resolution. They are not covered by the saved index's pinned
+`2e01dc1` acceptance run. Preserve that baseline; review approvals and cleaned/index
+metadata compatibility separately before generating a new reference artifact. Whether
+unchanged evidence vectors can be reused requires a checked comparison, not an assumption.
+
+Known-good private index: `xindmia/attack-rag-dev-baseline-55b62da3/1`.
+Separate verified private evidence: `xindmia/attack-rag-dev-validation-2e3d1994/1`.
+Use the pinned versions; index latest/version 2 returned HTTP 404. See
+[PIPELINE_STATUS](PIPELINE_STATUS.md) and [KAGGLE_DEV_RUN](KAGGLE_DEV_RUN.md) for handoff details.
+
+Xin reports sharing the index with Michael and Michel; this does not relax D6. Michel
+should read pooled documentation only, not the index's log text, raw validation outputs
+or prompt-tuning material. Confirm whether his technical index access is needed. No
+Dataset permissions were changed by this documentation update.
+
 ## Purpose and record format
 
 Keep implemented engineering improvements and experimental candidates together, without
@@ -20,9 +43,9 @@ and what evidence supports them. PIPELINE_STATUS is the short current-status sum
 | Reusable parsing and cleaned-envelope adapter | Read heterogeneous JSON consistently and separate canonical fields/provenance from event evidence. | Structural tests and reconciled local cleaning counts; not proof of semantic cleaning sufficiency. | Implemented; Michael owns cleaning rules. |
 | Reviewed field allowlist expanded for cleaned data | Retain useful event fields without indexing dataset labels or source filenames. | All retained records format; field selection can still omit useful evidence and needs security review. | Current cleaned-expanded-v1 policy; historical trial policy retained. |
 | Token-bounded splitting with repeated event context | Fit MiniLM's 256-token input without silently truncating long evidence; keep each part understandable. | Exact reconstruction checks; repeated context capped at 128 tokens. Trade-off: fragmented evidence and repeated text can affect ranking/budget. | Implemented; do not enlarge inputs beyond the model guard. |
-| Pinned MiniLM embeddings and persistent Chroma with capture filters | Make vector generation reproducible and keep search in the authorized capture. | Reopened indexes, input/code/model hashes, stable IDs, provenance and checkpoints. Technical operation is not retrieval relevance. | Implemented locally; Kaggle reference build pending. |
+| Pinned MiniLM embeddings and persistent Chroma with capture filters | Make vector generation reproducible and keep search in the authorized capture. | Reopened indexes, input/code/model hashes, stable IDs, provenance and checkpoints. Technical operation is not retrieval relevance. | Implemented; Kaggle seven-dev build and fresh-host restore passed Nov 8. |
 | Development integrity and evidence audit | Distinguish missing storage/formatting from poor selection. | Seven dev source/event-ID sets reconcile; sampled stored text matches; six-question pilot reveals partial evidence retrieval. | Engineering checks passed; quality acceptance pending. |
-| Kaggle dev-only selection, device and run guards | Standardize reported runs, protect held-out scope and record commit/device/time. | Local guards/setup checks exist; actual T4 execution and private Dataset save/restore are unverified. | Prepared locally, not a completed migration. |
+| Kaggle dev-only selection, device and run guards | Standardize reported runs, protect held-out scope and record commit/device/time. | T4 execution, clean named commit, seven-dev scope, private backup and fresh-host scoped query verified. | Engineering acceptance passed Nov 8; experimental quality comparisons still local. |
 | E1: sibling expansion | Recover omitted fields within an already-found event without re-embedding. | Partial gains under matched maximum budgets; no additional reference events. | Experimental, not default. |
 | E2: GUID-related expansion | Find other events from the same process rather than only sibling parts. | Gains AND regressions at tight budgets; details below. | Experimental; not adopted. |
 | E3: wider dev profiling and two new retrieval audits | Check whether failure patterns persist beyond the familiar pilot before choosing another fix. | Structural profiles for all seven dev captures; two additional full-capture local query sweeps reveal missing candidates and coverage risks. | Diagnostic findings, not an accepted improvement. |
@@ -617,6 +640,9 @@ are local and not published by this task. Control and metadata audits are saved 
 
 ## Handoff for publication / migration
 
+Historical recommendation below: the proposed baseline migration has since completed;
+the November 8 engineering follow-up records what passed and what remains unproven.
+
 Xin requested publication before another experiment. Publish code, tests and pooled records
 only; generated indexes, raw contexts, private source-reference catalogs and archived draft
 stay ignored. No experimental ranking or retention policy is promoted to the default.
@@ -628,3 +654,29 @@ adaptation before shared-index/reference Kaggle use; see PIPELINE_STATUS/KAGGLE_
 Michael's field/time decisions and reviewed query-specific relevance evidence remain pending.
 Later bounded tests can examine retention impact/source diversity; do not use the 59 test
 captures to pick another retrieval algorithm. No Kaggle execution or quality acceptance implied.
+
+## Migration reliability follow-up — 2026-11-08
+
+These are operational improvements/checks, **not new retrieval-quality ablations**. They do
+not change the E1–E8 comparisons, default ranking or scientific evaluation configuration.
+
+| Change/check | Problem and rationale | Verified outcome / limitation |
+| --- | --- | --- |
+| Test private storage on CPU before rebuilding | A code-only notebook save did not preserve the earlier index, so persistence needed a real round-trip test before another long GPU build. | Synthetic upload/download passed; no GPU or capture evidence used for that preflight. |
+| Automatic full-index backup immediately after writer success | Avoid a completed index remaining only in ephemeral session storage while waiting for a handoff. | Entire index, manifests, provenance and checksums saved before validation; 2,169 index files matched after download. Storage operations do not alter ranking. |
+| Fresh-host acceptance, not only same-session reopening | Leftover files/caches can hide an incomplete backup or environment dependency. | Old build/checkout absent; version-1 Dataset downloaded, checksums matched, reference Chroma query returned five hits from 276,228 parts; seven audits / 192 searches passed on the restored index. This is not answer accuracy. |
+| Pin the usable Dataset version | A successful version-save response did not establish that the later version could be downloaded. | Latest/version 2 returned HTTP 404; explicit version 1 restored successfully. Retain the failed-attempt record; do not call version 2 reusable. |
+| Isolate the storage client | Diagnose download failures without changing pinned embedding/query dependencies. | Kaggle 2.2.5 installed with pip --target in a separate directory/process. Version 2 still failed; version 1 worked. Client version and version pinning changed together, so no causal upgrade claim. |
+| Separate private validation artifact | Do not depend on the unavailable index-version update for audit evidence. | A separate version-1 validation Dataset was created, downloaded and verified. Source logs/retrieval evidence remain off limits to the blinded query author. |
+| Record whole allocations and stop after verification | Indexer timing excludes setup, failed attempts, downloads, debugging and idle time. | Indexer: 2,765.821 s (46.10 min). Whole sessions displayed about 1 h and 18 min respectively, then stopped. T4 x2 allocation, one process-visible GPU; weekly quota still applies. |
+
+Reference code: `2e01dc1533b6dbfe4e4786b3105460c0de07669e`; MiniLM snapshot:
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41`; baseline `cleaned-expanded-v1`, 384 dimensions,
+256-token embedding bound. Setup: 145 tests passed, 1 existing Qwen-formatting expected
+failure. No secondary-field policy, timestamp precedence or experimental ranking was adopted.
+No Qwen generation or held-out test evaluation was run during migration.
+
+Next: Michael verifies recipient-side restore and generation handoff; Xin/Michael review
+query-specific evidence and field/time choices. Run matched shared-index/Qwen-budget checks
+before adopting a candidate. The secondary retention variant is still structurally tested,
+not quality-proven. Keep baseline controls and negative results. Freeze before test evaluation.

@@ -1,8 +1,41 @@
 # Seven-capture Kaggle build runbook
 
-Prepared 2026-11-07 for D5, D19 and D20. Code has local CPU tests; the CUDA/T4 build and Kaggle
-Dataset restore still need to be executed on Kaggle. Do not report a successful Kaggle migration
-until those checks pass. No test-capture indexing or Qwen generation is part of this first run.
+Prepared 2026-11-07 for D5, D19 and D20. The procedural examples below are the original
+runbook; see [PIPELINE_STATUS](PIPELINE_STATUS.md) for the subsequently executed checks.
+No test-capture indexing or Qwen generation is part of this migration.
+
+## Verified artifact checkpoint — 2026-11-08
+
+- Reference code commit: `2e01dc1533b6dbfe4e4786b3105460c0de07669e`.
+  Later `main` commits include timestamp-cleaner and answer-parser work. They are not
+  part of this saved index's validated configuration; do not substitute latest `main`
+  during a reproduction or claim that this artifact validates the newer cleaner.
+- Private index Dataset: `xindmia/attack-rag-dev-baseline-55b62da3`, **version 1**.
+  Pin the SDK download handle to `xindmia/attack-rag-dev-baseline-55b62da3/1`.
+  Latest/version 2 returned HTTP 404; do not rely on that version-save marker.
+- The tested fresh-host download used official Kaggle client 2.2.5 installed into an
+  isolated package directory with `pip --target`, without modifying the pinned RAG
+  environment. This does not prove an upgrade was necessary: version pinning and client
+  version changed together. Use a separate process/PYTHONPATH for storage operations;
+  do not load its dependencies into the reference embedding/query process.
+- Kaggle expands the uploaded ZIP. The downloaded root contains the index folder
+  `7c4ed16a166a2f1c/`, `backup-checksums.json` and backup metadata, not necessarily
+  the original ZIP file. All 2,169 index files passed SHA-256 checks in a fresh host.
+- The unchanged reference query runner reopened this downloaded index, checked
+  276,228 stored parts and returned five development-scoped hits. A fresh seven-dev
+  validation sweep also completed 48 questions / 192 searches.
+- Private validation/evidence Dataset: `xindmia/attack-rag-dev-validation-2e3d1994`,
+  **version 1**. Its download was verified separately. Use this artifact for run/evidence
+  records rather than the unavailable version-2 update to the index Dataset. The fresh
+  acceptance worker completed at 15:39:33 UTC and the GPU session was stopped afterward.
+- These Datasets are initially XinDMIA-only, with no collaborators added. Notebook
+  editor access does not grant Dataset access. Arrange appropriate access for Michael
+  separately; do not expose evidence to Michel, the blinded question author.
+
+The original November 7 "not yet tested" statements below describe the runbook's
+pre-execution state, not the latest status. Keep the full GPU allocation record, including
+setup, failed attempts, downloads and idle time, even though Xin subsequently removed
+the separate 20-hour project ceiling. Weekly Kaggle account quota still applies.
 
 ## Before running
 
