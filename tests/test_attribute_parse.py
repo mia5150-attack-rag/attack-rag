@@ -59,3 +59,15 @@ def test_empty_and_garbage():
     assert parse('{"techniques": [') == ()
     with pytest.raises(TypeError):
         parse(None)  # type: ignore[arg-type]
+
+
+def test_layout_asked_for_in_the_proposed_prompt():
+    """docs/PROMPT_PROPOSAL.md asks for this layout; the summary and header lines must not become items."""
+    text = ("Summary: A process read memory of another process and a new service was installed.\n"
+            "Techniques:\n"
+            "T1003.001 | OS Credential Dumping: LSASS Memory\n"
+            "T1543.003 | Create or Modify System Process: Windows Service\n")
+    assert parse(text) == (A("T1003.001", "OS Credential Dumping: LSASS Memory"),
+                           A("T1543.003", "Create or Modify System Process: Windows Service"))
+    assert parse("Summary: Nothing suspicious.\nTechniques:\nNONE") == ()
+    assert parse("Techniques:\nT#### | Technique Name") == ()
