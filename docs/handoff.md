@@ -30,6 +30,12 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-08)
+
+- D8 proposed by Michel (status proposed): each answer item carries an ATT&CK ID and the technique name, and a scoring-side resolver applies an exact-name fallback when the ID is missing or off the list. Adopted on Mon 9 Nov unless Xin or Michael objects. Full wording and reporting rules are in D8.
+- Prompt wording, output syntax and the (ID, name) parser stay with Xin and Michael (D6). The resolver is scoring-side code (`eval/resolve.py`, Michel, no labels needed), so it removes the resolution step from their D8 work.
+- Written 2026-11-08, with an AI assistant: `src/attack_rag/eval/resolve.py` and `tests/test_resolve.py` (16 tests on a synthetic ATT&CK bundle, all passing). Not yet run against the real bundle at 8543c5b (downloaded by `scripts/run_keyword_baseline.py`) and not yet called from `eval/run.py`. Nothing in the generation pipeline changed.
+
 ### Update (2026-11-04)
 
 - Discussed automatic prompt optimisation (Lecture 7: APE, DSPy, TextGrad) as a possible addition. Outcome: deferred, optional and unlikely. Recorded as D34 (open) with the conditions for reconsidering it. No code or data touched.
@@ -170,7 +176,7 @@ Points that need the team:
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
 | 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days | Michel |
-| 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6) | Xin, Michael |
+| 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
 | 22 | Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU | Michel |
 | 23 | Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael |
 | 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
