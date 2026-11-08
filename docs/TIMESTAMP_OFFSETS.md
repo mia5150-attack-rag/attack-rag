@@ -27,7 +27,7 @@ The thresholds were set before the run. The correction applied is `-3600 * domin
 | Outcome | Hosts | Non-Sysmon events with @timestamp |
 | --- | --- | --- |
 | Accepted at 0 h | 89 | 81,446 |
-| Accepted at -7 h (6), -4 h (8), +8 h (1) | 15 | 11,462 shifted |
+| Accepted at -7 h (6), -4 h (8), +8 h (1) | 15 | 11,462 (10,691 shifted in the cleaned output; the 771 difference was not examined) |
 | Rejected, no Sysmon on the host | 22 | 8,903 null |
 | Rejected, Sysmon @timestamp not on an hour grid | 2 | 1,694 null |
 | Rejected, constant -19 h (outside +-14) | 11 | 28,975 null |
