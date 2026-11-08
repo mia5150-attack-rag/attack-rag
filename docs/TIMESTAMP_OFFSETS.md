@@ -1,0 +1,66 @@
+# Timestamp offsets (D36, option A)
+
+Written 2026-11-08 by Michel, drafted with an AI assistant. Status: proposed in D36. Michael owns the cleaner.
+
+## Problem
+
+Sysmon events carry `UtcTime`, which is true UTC. Other channels carry `@timestamp`, which the earlier cleaner rule
+took as UTC. In part of the data `@timestamp` is local time labelled `Z`, so it runs a whole number of hours behind
+`UtcTime`. Using it as UTC puts non-Sysmon events hours away from the Sysmon events of the same host.
+
+## Method
+
+`scripts/measure_timestamp_offsets.py` reads `data/raw/otrf` (MANIFEST `capture_id` and `file` only) and writes
+`configs/timestamp_offsets.json`. For each Sysmon event with both fields, gap = `@timestamp` minus `UtcTime`.
+Per (capture, host), an offset is accepted only if:
+
+| Rule | Threshold |
+| --- | --- |
+| Sysmon events whose gap lies within 60 s of a whole number of hours | at least 95% |
+| Of those, share at the single dominant hour | at least 99% |
+| Dominant hour | within +-14 |
+
+The thresholds were set before the run. The correction applied is `-3600 * dominant_hour` seconds.
+
+## Result (66 captures, 139 capture-hosts)
+
+| Outcome | Hosts | Non-Sysmon events with @timestamp |
+| --- | --- | --- |
+| Accepted at 0 h | 89 | 81,446 |
+| Accepted at -7 h (6), -4 h (8), +8 h (1) | 15 | 11,462 shifted |
+| Rejected, no Sysmon on the host | 22 | 8,903 null |
+| Rejected, Sysmon @timestamp not on an hour grid | 2 | 1,694 null |
+| Rejected, constant -19 h (outside +-14) | 11 | 28,975 null |
+
+39,572 of 132,480 events (30%) end with a null canonical time.
+
+## Validation
+
+Security 4688 events are matched to Sysmon event 1 on (process id, image) and compared. This is a different channel
+from the one that defined the offset.
+
+- 15 hosts with a non-zero offset: 168 of 168 matched events are within 2 s after correction, 0 of 168 before. The same
+  168 hold on the cleaned output from `clean_capture_archive`.
+- 89 zero-offset hosts: 100 of 131 within 2 s, identical before and after. The 31 misses were not examined.
+
+## Limits
+
+- Evidence for each corrected host is the Sysmon events of that host. A host whose non-Sysmon channels run on a
+  different clock from its own Sysmon events would be mis-corrected, and only the 4688 check speaks to this.
+- 14 of the 15 non-zero hosts have 4688 matches. One has none, so its correction rests on the Sysmon gap alone.
+- The 11 hosts at -19 h are constant but not a plausible time zone offset. They are left null. Validating them on
+  4688 is a separate decision, since the rules above were fixed first.
+- A capture that spans a clock change would show a second hour. The 99% rule rejects it only if the second hour
+  holds more than 1% of events.
+- Frozen query windows use `@timestamp`. Whether they agree with the canonical time in the 15 offset captures is not examined.
+- Canonical time is index metadata. Retained evidence text carries the original timestamp fields.
+- Existing cleaned data and index metadata predate this rule and need regenerating
+  (`scripts/clean_otrf_data.py`). Whether embeddings also need recomputing is not confirmed.
+
+## Reproduce
+
+```text
+python scripts/measure_timestamp_offsets.py     # about 40 s, rewrites configs/timestamp_offsets.json
+python scripts/clean_otrf_data.py               # applies the table
+pytest tests/test_timestamp_offsets.py
+```

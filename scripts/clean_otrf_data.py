@@ -18,10 +18,13 @@ from pathlib import Path
 # Add src to path for direct invocation
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from attack_rag.ingest.clean import CleaningReport, clean_capture_archive
+from attack_rag.ingest.clean import CleaningReport, clean_capture_archive, load_offset_table
 
 RAW_DIR = Path("data/raw/otrf")
 DEFAULT_OUTPUT_DIR = Path("data/processed/otrf")
+
+
+OFFSETS = load_offset_table()  # configs/timestamp_offsets.json (D36)
 
 
 def load_manifest(manifest_path: Path) -> dict[str, list[dict[str, str]]]:
@@ -71,6 +74,7 @@ def clean_capture_group(
                 capture_id=capture_id,
                 archive_sha256=row["sha256"],
                 report=report,
+                offsets=OFFSETS,
             )
             for ev in events:
                 out_stream.write(json.dumps(ev) + "\n")

@@ -30,6 +30,7 @@ Use an envelope around event fields, so provenance is never mistaken for securit
     "timestamp": null,
     "timestamp_field": null,
     "timezone_status": "unresolved",
+    "timestamp_offset": null,
     "host": "HOST_EXAMPLE",
     "log_source": "Microsoft-Windows-Sysmon",
     "channel": "Microsoft-Windows-Sysmon/Operational",
@@ -155,3 +156,5 @@ Implement initially on structural fixtures and the trial capture. Choose additio
 captures with the team before examining retrieval results; do not tune on a frozen test split.
 The separate pending decoy/anchor spot check is required before freezing evaluation queries;
 this handoff does not complete it.
+
+**Update 2026-11-08 (D36, proposed):** `canonical.timestamp_offset` is `null` for UtcTime and unresolved events, and `{"seconds": n, "status": "measured" | "unmeasured"}` when an `@timestamp` was shifted by, or nulled for lack of, a measured per-(capture, host) offset. See `docs/TIMESTAMP_OFFSETS.md`.

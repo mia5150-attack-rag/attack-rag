@@ -11,7 +11,7 @@ import hashlib
 import json
 import zipfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
@@ -205,6 +205,51 @@ def extract_canonical(raw: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+DEFAULT_OFFSETS_PATH = Path(__file__).resolve().parents[3] / "configs" / "timestamp_offsets.json"
+
+OffsetTable = Mapping[tuple[str, str], int]
+
+
+def load_offset_table(path: Path | str = DEFAULT_OFFSETS_PATH) -> dict[tuple[str, str], int]:
+    """Load the measured @timestamp corrections: {(capture_id, host lowercased): seconds to add to @timestamp}.
+
+    Built by scripts/measure_timestamp_offsets.py from Sysmon events (UtcTime is true UTC). Only entries that passed
+    its acceptance rules are returned, so a (capture, host) missing from the table is unmeasured.
+    """
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    table: dict[tuple[str, str], int] = {}
+    for cid, hosts in data["captures"].items():
+        for host, entry in hosts.items():
+            if entry.get("accepted"):
+                table[(cid, host)] = -3600 * int(entry["dominant_hour"])
+    return table
+
+
+def apply_offset_table(canonical: dict[str, Any], capture_id: str, offsets: OffsetTable) -> dict[str, Any]:
+    """Option A (D36): put non-Sysmon @timestamp on UTC using the measured per-(capture, host) offset.
+
+    Only the branch that took @timestamp as UTC is touched. Measured offset: shift by it (zero leaves the value
+    as it was). No measured offset: the canonical time is nulled and marked unresolved, because @timestamp is
+    local time labelled Z in part of the data. UtcTime events and TimeCreated or EventTime only events are
+    left alone. The original values stay in the event; `timestamp_offset` records what was applied.
+    """
+    canonical["timestamp_offset"] = None
+    if canonical.get("timestamp_field") != "@timestamp" or canonical.get("timestamp") is None:
+        return canonical
+    key = (capture_id, (canonical.get("host") or "?").lower())
+    shift = offsets.get(key)
+    if shift is None:
+        canonical["timestamp"] = None
+        canonical["timezone_status"] = "unresolved"
+        canonical["timestamp_offset"] = {"seconds": None, "status": "unmeasured"}
+        return canonical
+    if shift:
+        shifted = parse_iso_timestamp(canonical["timestamp"])
+        canonical["timestamp"] = format_iso_utc(shifted + timedelta(seconds=shift))
+    canonical["timestamp_offset"] = {"seconds": shift, "status": "measured"}
+    return canonical
+
+
 def strip_collector_artifacts(raw: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
     """Remove collector telemetry artifacts while preserving legitimate endpoint evidence.
 
@@ -268,8 +313,12 @@ def clean_member_stream(
     member_index: int,
     member_name: str,
     report: CleaningReport,
+    offsets: OffsetTable | None = None,
 ) -> Iterator[dict[str, Any]]:
     """Yield cleaned event envelopes from one raw log member.
+
+    offsets: the table from load_offset_table(). None keeps the earlier rule (non-Sysmon @timestamp taken as UTC),
+    which is wrong for part of the data; production cleaning passes the table (D36).
 
     Maintains 1-based source line numbers even when lines are skipped or quarantined.
     Deduplication is performed per-member using raw byte payloads.
@@ -342,6 +391,8 @@ def clean_member_stream(
 
         # 6. Canonical extraction
         canonical = extract_canonical(raw_obj)
+        if offsets is not None:
+            canonical = apply_offset_table(canonical, capture_id, offsets)
 
         report.retained_events += 1
 
@@ -361,6 +412,7 @@ def clean_capture_archive(
     capture_id: str,
     archive_sha256: str,
     report: CleaningReport | None = None,
+    offsets: OffsetTable | None = None,
 ) -> tuple[list[dict[str, Any]], CleaningReport]:
     """Clean all valid log members within one ZIP archive."""
     if report is None:
@@ -383,6 +435,7 @@ def clean_capture_archive(
                 member_index=member_index,
                 member_name=member.filename,
                 report=report,
+                offsets=offsets,
             ):
                 events.append(envelope)
 

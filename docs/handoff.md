@@ -30,6 +30,12 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-08, timestamps)
+
+- D36 proposed, option A (Michel, drafted with an AI assistant): non-Sysmon canonical time is `@timestamp` shifted by a per-(capture, host) offset measured from that host's Sysmon events, else null. 104 of 139 capture-hosts accepted (15 with a non-zero offset), 35 rejected, 30% of non-Sysmon events with an `@timestamp` get a null canonical time. On Security 4688 against Sysmon event 1, 168 of 168 matches on the corrected hosts agree within 2 s (0 of 168 before).
+- Code: `scripts/measure_timestamp_offsets.py` writes `configs/timestamp_offsets.json`; `ingest/clean.py` gained `load_offset_table`, `apply_offset_table` and an `offsets` argument (default None keeps the earlier rule); `scripts/clean_otrf_data.py` passes the table. `tests/test_timestamp_offsets.py` added; full suite passes. Michael owns `clean.py` and should review the diff.
+- Open: 11 hosts at a constant -19 h are left null; frozen query windows (on `@timestamp`) are not compared with the new canonical times; cleaned data and index metadata need regenerating, and whether embeddings need recomputing is unconfirmed. Details in `docs/TIMESTAMP_OFFSETS.md` and D36.
+
 ### Update (2026-11-08)
 
 - D8 proposed by Michel (status proposed): each answer item carries an ATT&CK ID and the technique name, and a scoring-side resolver applies an exact-name fallback when the ID is missing or off the list. Adopted on Mon 9 Nov unless Xin or Michael objects. Full wording and reporting rules are in D8.

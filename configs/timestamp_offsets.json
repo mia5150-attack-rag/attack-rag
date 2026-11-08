@@ -1,0 +1,1987 @@
+{
+ "captures": {
+  "053e7474-9f53-400d-89e2-2ae71f6d8baa": {
+   "mkt01.pandalab.com": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 55513
+    },
+    "non_sysmon_events_with_at": 1350,
+    "off_grid_events": 861,
+    "on_grid_share": 0.98473,
+    "sysmon_events": 56374
+   }
+  },
+  "17b6c633-1946-4894-b4d8-2ab4503b0707": {
+   "prd01.pandalab.com": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 36776
+    },
+    "non_sysmon_events_with_at": 4961,
+    "off_grid_events": 217,
+    "on_grid_share": 0.99413,
+    "sysmon_events": 36993,
+    "validation_4688_vs_sysmon1": {
+     "matched": 54,
+     "within_2s_corrected": 54,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "89805a26-18b0-4a6a-a54b-d45a4caa09a8": {
+   "mkt01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 56193
+    },
+    "non_sysmon_events_with_at": 2184,
+    "off_grid_events": 1330,
+    "on_grid_share": 0.97688,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 57523
+   }
+  },
+  "SDWIN-190301174830": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 314,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 536
+    },
+    "non_sysmon_events_with_at": 7553,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 536,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 49
+    },
+    "non_sysmon_events_with_at": 13,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 49
+   }
+  },
+  "SDWIN-190518200432": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 275
+    },
+    "non_sysmon_events_with_at": 339,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 275
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 482
+    },
+    "non_sysmon_events_with_at": 4349,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 482,
+    "validation_4688_vs_sysmon1": {
+     "matched": 1,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 408
+    },
+    "non_sysmon_events_with_at": 45,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 408
+   }
+  },
+  "SDWIN-190518202151": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 215
+    },
+    "non_sysmon_events_with_at": 313,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 215
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 381
+    },
+    "non_sysmon_events_with_at": 4807,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 381,
+    "validation_4688_vs_sysmon1": {
+     "matched": 1,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 83
+    },
+    "non_sysmon_events_with_at": 227,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 83
+   }
+  },
+  "SDWIN-190518210125": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 64,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 3906
+    },
+    "non_sysmon_events_with_at": 851,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 3906,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 190,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2015
+    },
+    "non_sysmon_events_with_at": 478,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 2015,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-190518210652": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 161,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 558
+    },
+    "non_sysmon_events_with_at": 547,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 558
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 176,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2383
+    },
+    "non_sysmon_events_with_at": 523,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 2383,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-190518211052": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 178,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 563
+    },
+    "non_sysmon_events_with_at": 399,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 563
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 155,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": false,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2611
+    },
+    "non_sysmon_events_with_at": 892,
+    "off_grid_events": 27908,
+    "on_grid_share": 0.08555,
+    "reason": "off_grid",
+    "sysmon_events": 30519
+   }
+  },
+  "SDWIN-190518211456": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 88,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 298
+    },
+    "non_sysmon_events_with_at": 206,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 298
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 149,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1353
+    },
+    "non_sysmon_events_with_at": 650,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1353,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-190518213907": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 150,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 843
+    },
+    "non_sysmon_events_with_at": 428,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 843
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 192,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1916
+    },
+    "non_sysmon_events_with_at": 1030,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1916,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-190518221344": {
+   "mordordc.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 4459
+    },
+    "non_sysmon_events_with_at": 5776,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 4459,
+    "validation_4688_vs_sysmon1": {
+     "matched": 5,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   },
+   "workstation5.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 521
+    },
+    "non_sysmon_events_with_at": 1032,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 521,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   },
+   "workstation6.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 340
+    },
+    "non_sysmon_events_with_at": 72,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 340
+   }
+  },
+  "SDWIN-190518230752": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 53,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 602
+    },
+    "non_sysmon_events_with_at": 7398,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 602,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 4404
+    },
+    "non_sysmon_events_with_at": 742,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 4404,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-190518235535": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 34
+    },
+    "non_sysmon_events_with_at": 43,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 34
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 189
+    },
+    "non_sysmon_events_with_at": 7532,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 189,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 2,
+     "within_2s_uncorrected": 2
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 29
+    },
+    "non_sysmon_events_with_at": 17,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 29
+   },
+   "workstation7.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 25
+    },
+    "non_sysmon_events_with_at": 18,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 25
+   }
+  },
+  "SDWIN-190625103712": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 55,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 5032
+    },
+    "non_sysmon_events_with_at": 7097,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 5032,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 159
+    },
+    "non_sysmon_events_with_at": 6,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 159
+   }
+  },
+  "SDWIN-190625133822": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 41,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 144
+    },
+    "non_sysmon_events_with_at": 218,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 144,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 320
+    },
+    "non_sysmon_events_with_at": 15,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 320
+   }
+  },
+  "SDWIN-191027055035": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 206,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 4298
+    },
+    "non_sysmon_events_with_at": 572,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 4298,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 390
+    },
+    "non_sysmon_events_with_at": 23,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 390
+   }
+  },
+  "SDWIN-191027223020": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 275,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 754
+    },
+    "non_sysmon_events_with_at": 238,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 754,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 362
+    },
+    "non_sysmon_events_with_at": 101,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 362
+   }
+  },
+  "SDWIN-200721232741": {
+   "mordordc.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 33
+    },
+    "non_sysmon_events_with_at": 198,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 33
+   },
+   "workstation5.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1694
+    },
+    "non_sysmon_events_with_at": 430,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1694,
+    "validation_4688_vs_sysmon1": {
+     "matched": 7,
+     "within_2s_corrected": 6,
+     "within_2s_uncorrected": 6
+    }
+   },
+   "workstation6.mordor.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 35
+    },
+    "non_sysmon_events_with_at": 0,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 35
+   }
+  },
+  "SDWIN-200724174200": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 138
+    },
+    "non_sysmon_events_with_at": 142,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 138
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 519
+    },
+    "non_sysmon_events_with_at": 286,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 519,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2292
+    },
+    "non_sysmon_events_with_at": 342,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 2292,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   }
+  },
+  "SDWIN-200805020926": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 61
+    },
+    "non_sysmon_events_with_at": 68,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 61
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 347
+    },
+    "non_sysmon_events_with_at": 60,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 347
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 268
+    },
+    "non_sysmon_events_with_at": 65,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 268
+   }
+  },
+  "SDWIN-200805034820": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 27
+    },
+    "non_sysmon_events_with_at": 32,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 27
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 391
+    },
+    "non_sysmon_events_with_at": 60,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 391,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 93
+    },
+    "non_sysmon_events_with_at": 26,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 93
+   }
+  },
+  "SDWIN-200806012009": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 146
+    },
+    "non_sysmon_events_with_at": 65,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 146,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 2,
+     "within_2s_uncorrected": 2
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 49
+    },
+    "non_sysmon_events_with_at": 31,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 49
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 23
+    },
+    "non_sysmon_events_with_at": 35,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 23
+   }
+  },
+  "SDWIN-200806015757": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 44,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 220
+    },
+    "non_sysmon_events_with_at": 24,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 220
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 192
+    },
+    "non_sysmon_events_with_at": 26,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 192
+   }
+  },
+  "SDWIN-200806022635": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 209
+    },
+    "non_sysmon_events_with_at": 376,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 209
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1642
+    },
+    "non_sysmon_events_with_at": 345,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1642,
+    "validation_4688_vs_sysmon1": {
+     "matched": 6,
+     "within_2s_corrected": 4,
+     "within_2s_uncorrected": 4
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 635
+    },
+    "non_sysmon_events_with_at": 183,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 635
+   }
+  },
+  "SDWIN-200806030120": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2696
+    },
+    "non_sysmon_events_with_at": 2502,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 2696,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 210
+    },
+    "non_sysmon_events_with_at": 47,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 210
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 402
+    },
+    "non_sysmon_events_with_at": 189,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 402,
+    "validation_4688_vs_sysmon1": {
+     "matched": 1,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   }
+  },
+  "SDWIN-200806031938": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 286
+    },
+    "non_sysmon_events_with_at": 210,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 286,
+    "validation_4688_vs_sysmon1": {
+     "matched": 6,
+     "within_2s_corrected": 6,
+     "within_2s_uncorrected": 6
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 293
+    },
+    "non_sysmon_events_with_at": 45,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 293
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 304
+    },
+    "non_sysmon_events_with_at": 126,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 304,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   }
+  },
+  "SDWIN-200806035621": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 225
+    },
+    "non_sysmon_events_with_at": 203,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 225,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 2,
+     "within_2s_uncorrected": 2
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 201
+    },
+    "non_sysmon_events_with_at": 85,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 201
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1290
+    },
+    "non_sysmon_events_with_at": 339,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1290,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   }
+  },
+  "SDWIN-200806115603": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 158
+    },
+    "non_sysmon_events_with_at": 175,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 158
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 540
+    },
+    "non_sysmon_events_with_at": 155,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 540
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 2653
+    },
+    "non_sysmon_events_with_at": 603,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 2653,
+    "validation_4688_vs_sysmon1": {
+     "matched": 8,
+     "within_2s_corrected": 8,
+     "within_2s_uncorrected": 8
+    }
+   }
+  },
+  "SDWIN-200807103913": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 152
+    },
+    "non_sysmon_events_with_at": 316,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 152
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 718
+    },
+    "non_sysmon_events_with_at": 5605,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 718,
+    "validation_4688_vs_sysmon1": {
+     "matched": 5,
+     "within_2s_corrected": 5,
+     "within_2s_uncorrected": 5
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 98
+    },
+    "non_sysmon_events_with_at": 93,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 98
+   }
+  },
+  "SDWIN-200914080546": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 133
+    },
+    "non_sysmon_events_with_at": 191,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 133
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 5284
+    },
+    "non_sysmon_events_with_at": 5971,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 5284,
+    "validation_4688_vs_sysmon1": {
+     "matched": 21,
+     "within_2s_corrected": 13,
+     "within_2s_uncorrected": 13
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 466
+    },
+    "non_sysmon_events_with_at": 233,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 466,
+    "validation_4688_vs_sysmon1": {
+     "matched": 4,
+     "within_2s_corrected": 4,
+     "within_2s_uncorrected": 4
+    }
+   }
+  },
+  "SDWIN-200917174542": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 86
+    },
+    "non_sysmon_events_with_at": 151,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 86
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 601
+    },
+    "non_sysmon_events_with_at": 219,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 601,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 3
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 6278
+    },
+    "non_sysmon_events_with_at": 786,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 6278,
+    "validation_4688_vs_sysmon1": {
+     "matched": 14,
+     "within_2s_corrected": 13,
+     "within_2s_uncorrected": 13
+    }
+   }
+  },
+  "SDWIN-200918145959": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 2564,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 679
+    },
+    "non_sysmon_events_with_at": 107,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 679,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1668
+    },
+    "non_sysmon_events_with_at": 486,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1668,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-200921001437": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 3511,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 718
+    },
+    "non_sysmon_events_with_at": 283,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 718
+   },
+   "workstation6": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 155,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 1156
+    },
+    "non_sysmon_events_with_at": 560,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1156,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-200922042230": {
+   "mordordc.theshire.local": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 181,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 414
+    },
+    "non_sysmon_events_with_at": 503,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 414,
+    "validation_4688_vs_sysmon1": {
+     "matched": 0,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 68
+    },
+    "non_sysmon_events_with_at": 16,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 68
+   }
+  },
+  "SDWIN-201009173318": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 4768
+    },
+    "non_sysmon_events_with_at": 2723,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 4768,
+    "validation_4688_vs_sysmon1": {
+     "matched": 7,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 666
+    },
+    "non_sysmon_events_with_at": 124,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 666,
+    "validation_4688_vs_sysmon1": {
+     "matched": 4,
+     "within_2s_corrected": 4,
+     "within_2s_uncorrected": 4
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 503
+    },
+    "non_sysmon_events_with_at": 163,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 503,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 1,
+     "within_2s_uncorrected": 1
+    }
+   }
+  },
+  "SDWIN-201009183000": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 509
+    },
+    "non_sysmon_events_with_at": 549,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 509,
+    "validation_4688_vs_sysmon1": {
+     "matched": 2,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   },
+   "workstation5.theshire.local": {
+    "accepted": false,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 14068
+    },
+    "non_sysmon_events_with_at": 802,
+    "off_grid_events": 20462,
+    "on_grid_share": 0.40741,
+    "reason": "off_grid",
+    "sysmon_events": 34530
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 753
+    },
+    "non_sysmon_events_with_at": 671,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 753,
+    "validation_4688_vs_sysmon1": {
+     "matched": 4,
+     "within_2s_corrected": 0,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201012183248": {
+   "mordordc.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 143
+    },
+    "non_sysmon_events_with_at": 182,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 143
+   },
+   "workstation5.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 531
+    },
+    "non_sysmon_events_with_at": 153,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 531,
+    "validation_4688_vs_sysmon1": {
+     "matched": 4,
+     "within_2s_corrected": 4,
+     "within_2s_uncorrected": 4
+    }
+   },
+   "workstation6.theshire.local": {
+    "accepted": true,
+    "dominant_hour": 0,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "0": 87
+    },
+    "non_sysmon_events_with_at": 230,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 87
+   }
+  },
+  "SDWIN-201018195009": {},
+  "SDWIN-201018225619": {},
+  "SDWIN-201019002900": {},
+  "SDWIN-201019033054": {},
+  "SDWIN-201019232515": {
+   "workstation5": {
+    "accepted": false,
+    "dominant_hour": -16,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-16": 467
+    },
+    "non_sysmon_events_with_at": 42,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 467
+   }
+  },
+  "SDWIN-201021001911": {},
+  "SDWIN-201022002145": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": 8,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "8": 1122
+    },
+    "non_sysmon_events_with_at": 99,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1122,
+    "validation_4688_vs_sysmon1": {
+     "matched": 7,
+     "within_2s_corrected": 7,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201022013121": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 1181
+    },
+    "non_sysmon_events_with_at": 110,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1181,
+    "validation_4688_vs_sysmon1": {
+     "matched": 9,
+     "within_2s_corrected": 9,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201022015432": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 775
+    },
+    "non_sysmon_events_with_at": 391,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 775,
+    "validation_4688_vs_sysmon1": {
+     "matched": 5,
+     "within_2s_corrected": 5,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201022022144": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 1055
+    },
+    "non_sysmon_events_with_at": 96,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1055,
+    "validation_4688_vs_sysmon1": {
+     "matched": 5,
+     "within_2s_corrected": 5,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201022025808": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 892
+    },
+    "non_sysmon_events_with_at": 235,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 892,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201022035214": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 1279
+    },
+    "non_sysmon_events_with_at": 274,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1279,
+    "validation_4688_vs_sysmon1": {
+     "matched": 7,
+     "within_2s_corrected": 7,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201023020513": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 1223
+    },
+    "non_sysmon_events_with_at": 93,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 1223,
+    "validation_4688_vs_sysmon1": {
+     "matched": 6,
+     "within_2s_corrected": 6,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201023031210": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 562
+    },
+    "non_sysmon_events_with_at": 130,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 562,
+    "validation_4688_vs_sysmon1": {
+     "matched": 6,
+     "within_2s_corrected": 6,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-201026235835": {
+   "workstation5": {
+    "accepted": true,
+    "dominant_hour": -4,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-4": 266
+    },
+    "non_sysmon_events_with_at": 16,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 266,
+    "validation_4688_vs_sysmon1": {
+     "matched": 3,
+     "within_2s_corrected": 3,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-220630130349": {
+   "pedro-computer": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 13251
+    },
+    "non_sysmon_events_with_at": 394,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "sysmon_events": 13251,
+    "validation_4688_vs_sysmon1": {
+     "matched": 19,
+     "within_2s_corrected": 19,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-220703123711": {
+   "pedro-computer": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 21054
+    },
+    "non_sysmon_events_with_at": 403,
+    "off_grid_events": 0,
+    "on_grid_share": 1.0,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 21054
+   }
+  },
+  "SDWIN-220705170038": {
+   "desktop-cqf82l6": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 24805
+    },
+    "non_sysmon_events_with_at": 260,
+    "off_grid_events": 143,
+    "on_grid_share": 0.99427,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 24948
+   }
+  },
+  "SDWIN-220708104215": {
+   "pedro01": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 17198
+    },
+    "non_sysmon_events_with_at": 713,
+    "off_grid_events": 15,
+    "on_grid_share": 0.99913,
+    "sysmon_events": 17213,
+    "validation_4688_vs_sysmon1": {
+     "matched": 21,
+     "within_2s_corrected": 21,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-220708104300": {
+   "pedro01": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 0.63926,
+    "hour_counts": {
+     "-19": 33418,
+     "-7": 18858
+    },
+    "non_sysmon_events_with_at": 3015,
+    "off_grid_events": 30,
+    "on_grid_share": 0.99943,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 52306
+   }
+  },
+  "SDWIN-220803205800": {
+   "pedro01": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 0.98872,
+    "hour_counts": {
+     "-19": 45577,
+     "-7": 506,
+     "8": 14
+    },
+    "non_sysmon_events_with_at": 1346,
+    "off_grid_events": 53,
+    "on_grid_share": 0.99885,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 46150
+   }
+  },
+  "SDWIN-230718150800": {
+   "dc01": {
+    "accepted": false,
+    "non_sysmon_events_with_at": 1,
+    "reason": "no_sysmon_on_host",
+    "sysmon_events": 0
+   },
+   "dc01.pandalab.com": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 15693
+    },
+    "non_sysmon_events_with_at": 909,
+    "off_grid_events": 240,
+    "on_grid_share": 0.98494,
+    "sysmon_events": 15933,
+    "validation_4688_vs_sysmon1": {
+     "matched": 15,
+     "within_2s_corrected": 15,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-230718151900": {
+   "dc01.pandalab.com": {
+    "accepted": true,
+    "dominant_hour": -7,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-7": 9401
+    },
+    "non_sysmon_events_with_at": 1691,
+    "off_grid_events": 92,
+    "on_grid_share": 0.99031,
+    "sysmon_events": 9493,
+    "validation_4688_vs_sysmon1": {
+     "matched": 8,
+     "within_2s_corrected": 8,
+     "within_2s_uncorrected": 0
+    }
+   }
+  },
+  "SDWIN-230720004300": {
+   "dc01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 10121
+    },
+    "non_sysmon_events_with_at": 3523,
+    "off_grid_events": 325,
+    "on_grid_share": 0.96889,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 10446
+   }
+  },
+  "a9a5e353-d77c-4b07-b449-a3f08271d899": {
+   "mkt01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 47715
+    },
+    "non_sysmon_events_with_at": 5792,
+    "off_grid_events": 191,
+    "on_grid_share": 0.99601,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 47906
+   }
+  },
+  "de69b0f3-324c-40bf-95a7-a51dd1abbd77": {
+   "mkt01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 55231
+    },
+    "non_sysmon_events_with_at": 1693,
+    "off_grid_events": 1172,
+    "on_grid_share": 0.97922,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 56403
+   }
+  },
+  "e32c5e65-eba9-47fa-81f3-8924d10e7506": {
+   "acct01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 37429
+    },
+    "non_sysmon_events_with_at": 4890,
+    "off_grid_events": 163,
+    "on_grid_share": 0.99566,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 37592
+   }
+  },
+  "e60a2995-bdfb-475a-b509-3ef0d0120a39": {
+   "it01.pandalab.com": {
+    "accepted": false,
+    "dominant_hour": -19,
+    "dominant_share_on_grid": 1.0,
+    "hour_counts": {
+     "-19": 34490
+    },
+    "non_sysmon_events_with_at": 5827,
+    "off_grid_events": 251,
+    "on_grid_share": 0.99278,
+    "reason": "unstable_or_out_of_range",
+    "sysmon_events": 34741
+   }
+  }
+ },
+ "method": {
+  "gap_definition": "@timestamp - UtcTime; correction_seconds = -3600 * dominant_hour",
+  "grid_tolerance_s": 60,
+  "max_abs_hour": 14,
+  "min_dominant_share": 0.99,
+  "min_on_grid_share": 0.95,
+  "raw_manifest_rows": 77,
+  "validation_tolerance_s": 2
+ }
+}
