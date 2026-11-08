@@ -1,0 +1,1498 @@
+{
+  "053e7474-9f53-400d-89e2-2ae71f6d8baa": {
+    "capture_id": "053e7474-9f53-400d-89e2-2ae71f6d8baa",
+    "events_with_both_at_tc": 57724,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 57724
+    },
+    "sysmon_events": 56374,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 55392,
+      "55590": 625,
+      "55591": 184,
+      "-25199": 72,
+      "55589": 39
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 56374,
+      "security": 841,
+      "application": 329,
+      "microsoft-windows-powershell/operational": 117,
+      "system": 55,
+      "windows powershell": 8
+    }
+  },
+  "17b6c633-1946-4894-b4d8-2ab4503b0707": {
+    "capture_id": "17b6c633-1946-4894-b4d8-2ab4503b0707",
+    "events_with_both_at_tc": 41954,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 41954
+    },
+    "sysmon_events": 36993,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 36468,
+      "-25199": 163,
+      "16453": 34,
+      "-25198": 27,
+      "-25197": 23
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 36993,
+      "microsoft-windows-powershell/operational": 3118,
+      "security": 1355,
+      "windows powershell": 483,
+      "system": 5
+    }
+  },
+  "89805a26-18b0-4a6a-a54b-d45a4caa09a8": {
+    "capture_id": "89805a26-18b0-4a6a-a54b-d45a4caa09a8",
+    "events_with_both_at_tc": 59707,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 59707
+    },
+    "sysmon_events": 57523,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 56132,
+      "-24882": 864,
+      "-24881": 378,
+      "-24883": 80,
+      "-68399": 56
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 57523,
+      "security": 1592,
+      "application": 451,
+      "microsoft-windows-powershell/operational": 115,
+      "system": 18,
+      "windows powershell": 8
+    }
+  },
+  "a9a5e353-d77c-4b07-b449-a3f08271d899": {
+    "capture_id": "a9a5e353-d77c-4b07-b449-a3f08271d899",
+    "events_with_both_at_tc": 53698,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 53698
+    },
+    "sysmon_events": 47906,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 47441,
+      "-68399": 166,
+      "414877": 40,
+      "-68398": 28,
+      "414878": 25
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 47906,
+      "microsoft-windows-powershell/operational": 3081,
+      "security": 2153,
+      "windows powershell": 472,
+      "application": 82,
+      "system": 4
+    }
+  },
+  "de69b0f3-324c-40bf-95a7-a51dd1abbd77": {
+    "capture_id": "de69b0f3-324c-40bf-95a7-a51dd1abbd77",
+    "events_with_both_at_tc": 58096,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 58096
+    },
+    "sysmon_events": 56403,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 55036,
+      "-18371": 837,
+      "-18372": 206,
+      "-68399": 167,
+      "-18370": 124
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 56403,
+      "security": 1215,
+      "application": 324,
+      "microsoft-windows-powershell/operational": 119,
+      "system": 27,
+      "windows powershell": 8
+    }
+  },
+  "e32c5e65-eba9-47fa-81f3-8924d10e7506": {
+    "capture_id": "e32c5e65-eba9-47fa-81f3-8924d10e7506",
+    "events_with_both_at_tc": 42482,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 42482
+    },
+    "sysmon_events": 37592,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 36961,
+      "-68399": 433,
+      "-68574": 43,
+      "-68398": 18,
+      "-68576": 15
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 37592,
+      "microsoft-windows-powershell/operational": 3075,
+      "security": 1181,
+      "windows powershell": 461,
+      "application": 143,
+      "system": 30
+    }
+  },
+  "e60a2995-bdfb-475a-b509-3ef0d0120a39": {
+    "capture_id": "e60a2995-bdfb-475a-b509-3ef0d0120a39",
+    "events_with_both_at_tc": 40568,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 40568
+    },
+    "sysmon_events": 34741,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 33551,
+      "-68399": 411,
+      "-68394": 376,
+      "-68393": 80,
+      "-68395": 28
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 34741,
+      "microsoft-windows-powershell/operational": 3268,
+      "security": 2043,
+      "windows powershell": 488,
+      "system": 28
+    }
+  },
+  "SDWIN-190301174830": {
+    "capture_id": "SDWIN-190301174830",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 585,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 208,
+      "2": 158,
+      "15": 62,
+      "0": 56,
+      "3": 27
+    },
+    "channels": {
+      "windows powershell": 3889,
+      "microsoft-windows-powershell/operational": 3609,
+      "microsoft-windows-sysmon/operational": 585,
+      "security": 381,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190518202151": {
+    "capture_id": "SDWIN-190518202151",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 679,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 282,
+      "1": 196,
+      "0": 87,
+      "11": 53,
+      "3": 42
+    },
+    "channels": {
+      "windows powershell": 2949,
+      "microsoft-windows-powershell/operational": 1695,
+      "security": 702,
+      "microsoft-windows-sysmon/operational": 679,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190518230752": {
+    "capture_id": "SDWIN-190518230752",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5006,
+    "sysmon_utc_vs_at_gap_dist": {
+      "27": 800,
+      "2": 584,
+      "13": 546,
+      "19": 545,
+      "12": 481
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 5006,
+      "windows powershell": 3693,
+      "microsoft-windows-powershell/operational": 3478,
+      "security": 1016,
+      "microsoft-windows-wmi-activity/operational": 4,
+      "microsoft-windows-taskscheduler/operational": 2
+    }
+  },
+  "SDWIN-190518235535": {
+    "capture_id": "SDWIN-190518235535",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 277,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 188,
+      "3": 19,
+      "10": 14,
+      "5": 13,
+      "9": 9
+    },
+    "channels": {
+      "windows powershell": 3981,
+      "microsoft-windows-powershell/operational": 3479,
+      "microsoft-windows-sysmon/operational": 277,
+      "security": 149,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190625103712": {
+    "capture_id": "SDWIN-190625103712",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5191,
+    "sysmon_utc_vs_at_gap_dist": {
+      "57": 971,
+      "6": 511,
+      "1": 504,
+      "3": 493,
+      "50": 481
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 5191,
+      "windows powershell": 3643,
+      "microsoft-windows-powershell/operational": 3328,
+      "security": 185,
+      "microsoft-windows-taskscheduler/operational": 1,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190625133822": {
+    "capture_id": "SDWIN-190625133822",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 464,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 282,
+      "3": 155,
+      "1": 27
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 464,
+      "windows powershell": 109,
+      "microsoft-windows-powershell/operational": 93,
+      "security": 72
+    }
+  },
+  "SDWIN-191027055035": {
+    "capture_id": "SDWIN-191027055035",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 4688,
+    "sysmon_utc_vs_at_gap_dist": {
+      "4": 1018,
+      "3": 983,
+      "5": 824,
+      "2": 640,
+      "6": 543
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 4688,
+      "security": 793,
+      "microsoft-windows-taskscheduler/operational": 3,
+      "microsoft-windows-terminalservices-remoteconnectionmanager/operational": 2,
+      "microsoft-windows-terminalservices-localsessionmanager/operational": 2,
+      "system": 1
+    }
+  },
+  "SDWIN-200805020926": {
+    "capture_id": "SDWIN-200805020926",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 676,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 388,
+      "2": 158,
+      "0": 83,
+      "3": 21,
+      "4": 16
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 676,
+      "security": 193
+    }
+  },
+  "SDWIN-200807103913": {
+    "capture_id": "SDWIN-200807103913",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 968,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 464,
+      "2": 261,
+      "0": 63,
+      "3": 45,
+      "4": 39
+    },
+    "channels": {
+      "windows powershell": 2868,
+      "microsoft-windows-powershell/operational": 2505,
+      "microsoft-windows-sysmon/operational": 968,
+      "security": 639,
+      "microsoft-windows-wmi-activity/operational": 1,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-200922042230": {
+    "capture_id": "SDWIN-200922042230",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 482,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 289,
+      "2": 134,
+      "0": 48,
+      "3": 11
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 482,
+      "security": 438,
+      "windows powershell": 144,
+      "microsoft-windows-powershell/operational": 118
+    }
+  },
+  "SDWIN-201018195009": {
+    "capture_id": "SDWIN-201018195009",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 0,
+    "sysmon_utc_vs_at_gap_dist": {},
+    "channels": {
+      "microsoft-windows-sysmon/operational": 148,
+      "security": 36
+    }
+  },
+  "SDWIN-201018225619": {
+    "capture_id": "SDWIN-201018225619",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 0,
+    "sysmon_utc_vs_at_gap_dist": {},
+    "channels": {
+      "microsoft-windows-sysmon/operational": 95,
+      "security": 23
+    }
+  },
+  "SDWIN-201019002900": {
+    "capture_id": "SDWIN-201019002900",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 0,
+    "sysmon_utc_vs_at_gap_dist": {},
+    "channels": {
+      "microsoft-windows-sysmon/operational": 711,
+      "security": 202,
+      "system": 2
+    }
+  },
+  "SDWIN-201019033054": {
+    "capture_id": "SDWIN-201019033054",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 0,
+    "sysmon_utc_vs_at_gap_dist": {},
+    "channels": {
+      "microsoft-windows-sysmon/operational": 241,
+      "security": 43,
+      "system": 2
+    }
+  },
+  "SDWIN-230718150800": {
+    "capture_id": "SDWIN-230718150800",
+    "events_with_both_at_tc": 16843,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 16843
+    },
+    "sysmon_events": 15933,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 15685,
+      "65907": 189,
+      "65908": 51,
+      "-25190": 4,
+      "-25199": 4
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 15933,
+      "security": 638,
+      "microsoft-windows-kernel-io/operational": 98,
+      "application": 63,
+      "microsoft-windows-powershell/operational": 62,
+      "windows powershell": 37,
+      "system": 12
+    }
+  },
+  "SDWIN-230718151900": {
+    "capture_id": "SDWIN-230718151900",
+    "events_with_both_at_tc": 11184,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 11184
+    },
+    "sysmon_events": 9493,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 9375,
+      "65907": 73,
+      "65908": 15,
+      "-25195": 5,
+      "-25198": 5
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 9493,
+      "security": 1388,
+      "microsoft-windows-kernel-io/operational": 138,
+      "application": 69,
+      "microsoft-windows-powershell/operational": 45,
+      "windows powershell": 32,
+      "directory service": 12,
+      "system": 7
+    }
+  },
+  "SDWIN-230720004300": {
+    "capture_id": "SDWIN-230720004300",
+    "events_with_both_at_tc": 13969,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 13969
+    },
+    "sysmon_events": 10446,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 10121,
+      "52862": 316,
+      "52861": 8,
+      "52863": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 10446,
+      "windows powershell": 1554,
+      "microsoft-windows-powershell/operational": 1171,
+      "security": 680,
+      "microsoft-windows-kernel-io/operational": 74,
+      "application": 30,
+      "system": 14
+    }
+  },
+  "SDWIN-190518210125": {
+    "capture_id": "SDWIN-190518210125",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5921,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1819,
+      "2": 1582,
+      "3": 779,
+      "6": 539,
+      "5": 533
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 5921,
+      "windows powershell": 578,
+      "security": 559,
+      "microsoft-windows-powershell/operational": 437,
+      "system": 8,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190518210652": {
+    "capture_id": "SDWIN-190518210652",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 2941,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1899,
+      "2": 693,
+      "0": 319,
+      "3": 29,
+      "4": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 2941,
+      "security": 599,
+      "windows powershell": 440,
+      "microsoft-windows-powershell/operational": 354,
+      "system": 10,
+      "microsoft-windows-wmi-activity/operational": 3,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-190518211052": {
+    "capture_id": "SDWIN-190518211052",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 31082,
+    "sysmon_utc_vs_at_gap_dist": {
+      "115": 2912,
+      "116": 2786,
+      "114": 2404,
+      "101": 1920,
+      "117": 1820
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 31082,
+      "security": 1000,
+      "windows powershell": 326,
+      "microsoft-windows-powershell/operational": 258,
+      "microsoft-windows-wmi-activity/operational": 37,
+      "system": 2,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-190518211456": {
+    "capture_id": "SDWIN-190518211456",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1651,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 698,
+      "1": 636,
+      "0": 174,
+      "3": 138,
+      "4": 5
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1651,
+      "security": 696,
+      "windows powershell": 217,
+      "microsoft-windows-powershell/operational": 173,
+      "system": 6,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-200805034820": {
+    "capture_id": "SDWIN-200805034820",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 511,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 206,
+      "1": 198,
+      "3": 89,
+      "5": 7,
+      "0": 5
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 511,
+      "security": 118
+    }
+  },
+  "SDWIN-200806012009": {
+    "capture_id": "SDWIN-200806012009",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 218,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 70,
+      "1": 63,
+      "0": 60,
+      "3": 20,
+      "4": 5
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 218,
+      "security": 130,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-200806015757": {
+    "capture_id": "SDWIN-200806015757",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 412,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 189,
+      "2": 173,
+      "3": 49,
+      "5": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 412,
+      "security": 94
+    }
+  },
+  "SDWIN-200806022635": {
+    "capture_id": "SDWIN-200806022635",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 2486,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1373,
+      "2": 524,
+      "3": 294,
+      "0": 262,
+      "4": 24
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 2486,
+      "security": 894,
+      "microsoft-windows-wmi-activity/operational": 5,
+      "system": 4,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-200806030120": {
+    "capture_id": "SDWIN-200806030120",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 3308,
+    "sysmon_utc_vs_at_gap_dist": {
+      "4": 962,
+      "1": 682,
+      "5": 609,
+      "2": 573,
+      "3": 353
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 3308,
+      "security": 2354,
+      "microsoft-windows-powershell/operational": 198,
+      "windows powershell": 178,
+      "microsoft-windows-wmi-activity/operational": 4,
+      "system": 4
+    }
+  },
+  "SDWIN-200806031938": {
+    "capture_id": "SDWIN-200806031938",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 883,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 407,
+      "2": 281,
+      "0": 107,
+      "3": 74,
+      "4": 9
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 883,
+      "security": 375,
+      "system": 4,
+      "microsoft-windows-taskscheduler/operational": 2
+    }
+  },
+  "SDWIN-200806115603": {
+    "capture_id": "SDWIN-200806115603",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 3351,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1599,
+      "2": 1554,
+      "0": 117,
+      "3": 44,
+      "6": 19
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 3351,
+      "security": 904,
+      "windows powershell": 23,
+      "system": 3,
+      "microsoft-windows-powershell/operational": 2,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-200917174542": {
+    "capture_id": "SDWIN-200917174542",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 6965,
+    "sysmon_utc_vs_at_gap_dist": {
+      "3": 1933,
+      "4": 1574,
+      "1": 1460,
+      "2": 1190,
+      "5": 374
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 6965,
+      "security": 1139,
+      "microsoft-windows-wmi-activity/operational": 7,
+      "system": 5,
+      "microsoft-windows-taskscheduler/operational": 3,
+      "microsoft-windows-windows firewall with advanced security/firewall": 1,
+      "microsoft-windows-bits-client/operational": 1
+    }
+  },
+  "SDWIN-200918145959": {
+    "capture_id": "SDWIN-200918145959",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 2347,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1224,
+      "2": 838,
+      "0": 245,
+      "3": 36,
+      "4": 4
+    },
+    "channels": {
+      "security": 2764,
+      "microsoft-windows-sysmon/operational": 2347,
+      "microsoft-windows-powershell/operational": 204,
+      "windows powershell": 178,
+      "microsoft-windows-wmi-activity/operational": 8,
+      "microsoft-windows-windows firewall with advanced security/firewall": 1,
+      "microsoft-windows-taskscheduler/operational": 1,
+      "system": 1
+    }
+  },
+  "SDWIN-201009183000": {
+    "capture_id": "SDWIN-201009183000",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 35792,
+    "sysmon_utc_vs_at_gap_dist": {
+      "146": 2891,
+      "144": 2702,
+      "2": 2442,
+      "145": 2114,
+      "143": 2111
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 35792,
+      "security": 1985,
+      "system": 11,
+      "windows powershell": 11,
+      "microsoft-windows-wmi-activity/operational": 8,
+      "microsoft-windows-taskscheduler/operational": 4,
+      "microsoft-windows-windows firewall with advanced security/firewall": 2,
+      "microsoft-windows-bits-client/operational": 1
+    }
+  },
+  "SDWIN-190518213907": {
+    "capture_id": "SDWIN-190518213907",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 2759,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1401,
+      "2": 1110,
+      "0": 130,
+      "3": 110,
+      "-1": 6
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 2759,
+      "security": 1135,
+      "windows powershell": 369,
+      "microsoft-windows-powershell/operational": 288,
+      "system": 6,
+      "microsoft-windows-wmi-activity/operational": 2
+    }
+  },
+  "SDWIN-200724174200": {
+    "capture_id": "SDWIN-200724174200",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 2949,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1870,
+      "2": 480,
+      "0": 453,
+      "3": 118,
+      "4": 25
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 2951,
+      "security": 742,
+      "microsoft-windows-powershell/operational": 14,
+      "windows powershell": 9,
+      "microsoft-windows-wmi-activity/operational": 3
+    }
+  },
+  "SDWIN-200806035621": {
+    "capture_id": "SDWIN-200806035621",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1716,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 877,
+      "2": 718,
+      "3": 58,
+      "0": 32,
+      "4": 20
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1716,
+      "security": 622,
+      "system": 3,
+      "microsoft-windows-wmi-activity/operational": 1,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-200914080546": {
+    "capture_id": "SDWIN-200914080546",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5883,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 1799,
+      "1": 1791,
+      "3": 615,
+      "4": 587,
+      "5": 465
+    },
+    "channels": {
+      "security": 6138,
+      "microsoft-windows-sysmon/operational": 5883,
+      "windows powershell": 108,
+      "microsoft-windows-powershell/operational": 90,
+      "microsoft-windows-wmi-activity/operational": 53,
+      "microsoft-windows-taskscheduler/operational": 2,
+      "system": 2,
+      "microsoft-windows-windows firewall with advanced security/firewall": 1,
+      "microsoft-windows-terminalservices-remoteconnectionmanager/operational": 1
+    }
+  },
+  "SDWIN-200921001437": {
+    "capture_id": "SDWIN-200921001437",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1874,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 996,
+      "2": 626,
+      "0": 202,
+      "3": 47,
+      "4": 3
+    },
+    "channels": {
+      "security": 3406,
+      "microsoft-windows-sysmon/operational": 1874,
+      "windows powershell": 563,
+      "microsoft-windows-powershell/operational": 528,
+      "system": 6,
+      "microsoft-windows-wmi-activity/operational": 5,
+      "microsoft-windows-taskscheduler/operational": 1
+    }
+  },
+  "SDWIN-201009173318": {
+    "capture_id": "SDWIN-201009173318",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5937,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1077,
+      "8": 914,
+      "2": 878,
+      "6": 699,
+      "7": 598
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 5937,
+      "security": 2476,
+      "microsoft-windows-powershell/operational": 350,
+      "windows powershell": 178,
+      "microsoft-windows-wmi-activity/operational": 6
+    }
+  },
+  "SDWIN-190518200432": {
+    "capture_id": "SDWIN-190518200432",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1165,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 478,
+      "3": 198,
+      "1": 181,
+      "12": 54,
+      "14": 50
+    },
+    "channels": {
+      "windows powershell": 2078,
+      "microsoft-windows-powershell/operational": 2009,
+      "microsoft-windows-sysmon/operational": 1165,
+      "security": 645,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-190518221344": {
+    "capture_id": "SDWIN-190518221344",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 5320,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 1632,
+      "10": 1176,
+      "7": 579,
+      "2": 536,
+      "9": 448
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 5320,
+      "security": 5212,
+      "microsoft-windows-powershell/operational": 849,
+      "windows powershell": 806,
+      "microsoft-windows-wmi-activity/operational": 11,
+      "system": 2
+    }
+  },
+  "SDWIN-201019232515": {
+    "capture_id": "SDWIN-201019232515",
+    "events_with_both_at_tc": 509,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 509
+    },
+    "sysmon_events": 467,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-57600": 463,
+      "-57598": 4
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 467,
+      "security": 41,
+      "system": 1
+    }
+  },
+  "SDWIN-201023031210": {
+    "capture_id": "SDWIN-201023031210",
+    "events_with_both_at_tc": 692,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 692
+    },
+    "sysmon_events": 562,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 562
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 562,
+      "security": 128,
+      "system": 2
+    }
+  },
+  "SDWIN-201026235835": {
+    "capture_id": "SDWIN-201026235835",
+    "events_with_both_at_tc": 282,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 282
+    },
+    "sysmon_events": 266,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 266
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 266,
+      "security": 16
+    }
+  },
+  "SDWIN-191027223020": {
+    "capture_id": "SDWIN-191027223020",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1116,
+    "sysmon_utc_vs_at_gap_dist": {
+      "2": 476,
+      "1": 401,
+      "3": 178,
+      "0": 60,
+      "5": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1116,
+      "security": 613,
+      "system": 1
+    }
+  },
+  "SDWIN-200721232741": {
+    "capture_id": "SDWIN-200721232741",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 1762,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 813,
+      "2": 649,
+      "3": 212,
+      "0": 82,
+      "4": 6
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1762,
+      "security": 512,
+      "microsoft-windows-powershell/operational": 60,
+      "windows powershell": 55,
+      "microsoft-windows-wmi-activity/operational": 1
+    }
+  },
+  "SDWIN-201012183248": {
+    "capture_id": "SDWIN-201012183248",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 761,
+    "sysmon_utc_vs_at_gap_dist": {
+      "1": 410,
+      "2": 249,
+      "3": 86,
+      "4": 12,
+      "5": 2
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 761,
+      "security": 562,
+      "system": 3
+    }
+  },
+  "SDWIN-201022002145": {
+    "capture_id": "SDWIN-201022002145",
+    "events_with_both_at_tc": 1221,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1221
+    },
+    "sysmon_events": 1122,
+    "sysmon_utc_vs_at_gap_dist": {
+      "28800": 1118,
+      "28802": 3,
+      "28803": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1122,
+      "security": 98,
+      "system": 1
+    }
+  },
+  "SDWIN-201022013121": {
+    "capture_id": "SDWIN-201022013121",
+    "events_with_both_at_tc": 1291,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1291
+    },
+    "sysmon_events": 1181,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 1176,
+      "-14398": 5
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1181,
+      "security": 109,
+      "system": 1
+    }
+  },
+  "SDWIN-201022015432": {
+    "capture_id": "SDWIN-201022015432",
+    "events_with_both_at_tc": 1166,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1166
+    },
+    "sysmon_events": 775,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 568,
+      "-14399": 119,
+      "-14398": 87,
+      "-14397": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 775,
+      "security": 390,
+      "system": 1
+    }
+  },
+  "SDWIN-201022022144": {
+    "capture_id": "SDWIN-201022022144",
+    "events_with_both_at_tc": 1151,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1151
+    },
+    "sysmon_events": 1055,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 1053,
+      "-14398": 1,
+      "-14397": 1
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1055,
+      "security": 94,
+      "system": 2
+    }
+  },
+  "SDWIN-201022025808": {
+    "capture_id": "SDWIN-201022025808",
+    "events_with_both_at_tc": 1127,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1127
+    },
+    "sysmon_events": 892,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 888,
+      "-14399": 4
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 892,
+      "security": 233,
+      "system": 2
+    }
+  },
+  "SDWIN-201022035214": {
+    "capture_id": "SDWIN-201022035214",
+    "events_with_both_at_tc": 1553,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1553
+    },
+    "sysmon_events": 1279,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 1277,
+      "-14398": 2
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1279,
+      "security": 272,
+      "system": 2
+    }
+  },
+  "SDWIN-201023020513": {
+    "capture_id": "SDWIN-201023020513",
+    "events_with_both_at_tc": 1316,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 1316
+    },
+    "sysmon_events": 1223,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-14400": 1219,
+      "-14398": 2,
+      "-14397": 2
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 1223,
+      "security": 91,
+      "system": 2
+    }
+  },
+  "SDWIN-201021001911": {
+    "capture_id": "SDWIN-201021001911",
+    "events_with_both_at_tc": 0,
+    "dominant_gap_sec": null,
+    "dominant_gap_hours": null,
+    "is_constant_gap": false,
+    "gap_distribution": {},
+    "sysmon_events": 0,
+    "sysmon_utc_vs_at_gap_dist": {},
+    "channels": {
+      "security": 1705,
+      "microsoft-windows-sysmon/operational": 660,
+      "system": 1
+    }
+  },
+  "SDWIN-220630130349": {
+    "capture_id": "SDWIN-220630130349",
+    "events_with_both_at_tc": 13645,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 13645
+    },
+    "sysmon_events": 13251,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 13233,
+      "-25199": 18
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 13251,
+      "security": 307,
+      "microsoft-windows-powershell/operational": 54,
+      "windows powershell": 32,
+      "system": 1
+    }
+  },
+  "SDWIN-220703123711": {
+    "capture_id": "SDWIN-220703123711",
+    "events_with_both_at_tc": 21457,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 21457
+    },
+    "sysmon_events": 21054,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 21047,
+      "-68398": 3,
+      "-68397": 2,
+      "-68399": 2
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 21054,
+      "security": 218,
+      "microsoft-windows-powershell/operational": 113,
+      "windows powershell": 67,
+      "system": 5
+    }
+  },
+  "SDWIN-220705170038": {
+    "capture_id": "SDWIN-220705170038",
+    "events_with_both_at_tc": 25208,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 25208
+    },
+    "sysmon_events": 24948,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 24644,
+      "-68399": 101,
+      "332280": 93,
+      "332281": 39,
+      "-68398": 32
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 24948,
+      "security": 252,
+      "system": 4,
+      "application": 3,
+      "microsoft-windows-powershell/operational": 1
+    }
+  },
+  "SDWIN-220708104215": {
+    "capture_id": "SDWIN-220708104215",
+    "events_with_both_at_tc": 17926,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 17926
+    },
+    "sysmon_events": 17213,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-25200": 17172,
+      "-25199": 26,
+      "93144": 5,
+      "94149": 4,
+      "91411": 2
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 17213,
+      "security": 405,
+      "microsoft-windows-powershell/operational": 185,
+      "windows powershell": 120,
+      "application": 2,
+      "system": 1
+    }
+  },
+  "SDWIN-220708104300": {
+    "capture_id": "SDWIN-220708104300",
+    "events_with_both_at_tc": 55321,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 55321
+    },
+    "sysmon_events": 52306,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 33244,
+      "-25200": 18612,
+      "-25199": 231,
+      "-68399": 158,
+      "448506": 13
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 52306,
+      "security": 2282,
+      "microsoft-windows-powershell/operational": 469,
+      "windows powershell": 202,
+      "system": 58,
+      "application": 4
+    }
+  },
+  "SDWIN-220803205800": {
+    "capture_id": "SDWIN-220803205800",
+    "events_with_both_at_tc": 47496,
+    "dominant_gap_sec": 0,
+    "dominant_gap_hours": 0.0,
+    "is_constant_gap": true,
+    "gap_distribution": {
+      "0": 47496
+    },
+    "sysmon_events": 46150,
+    "sysmon_utc_vs_at_gap_dist": {
+      "-68400": 44967,
+      "-68399": 610,
+      "-25200": 506,
+      "38032": 13,
+      "28786": 11
+    },
+    "channels": {
+      "microsoft-windows-sysmon/operational": 46150,
+      "security": 736,
+      "microsoft-windows-powershell/operational": 358,
+      "windows powershell": 242,
+      "application": 8,
+      "system": 2
+    }
+  }
+}

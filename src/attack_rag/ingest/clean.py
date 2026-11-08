@@ -11,6 +11,7 @@ import hashlib
 import json
 import zipfile
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
@@ -53,6 +54,36 @@ def is_apple_double(filename: str) -> bool:
     return filename.startswith("__MACOSX/") or Path(filename).name.startswith("._")
 
 
+def parse_iso_timestamp(val: Any) -> datetime | None:
+    """Parse raw timestamp strings safely into UTC datetimes."""
+    if not isinstance(val, str) or not val.strip():
+        return None
+    clean_s = val.strip().rstrip("Z")
+    try:
+        dt = datetime.fromisoformat(clean_s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except ValueError:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(clean_s[:26], fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def format_iso_utc(dt: datetime) -> str:
+    """Format datetime as UTC ISO 8601 string ending with Z.
+
+    If microsecond is present, outputs 3 millisecond digits.
+    """
+    if dt.microsecond:
+        return dt.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def extract_canonical(raw: Mapping[str, Any]) -> dict[str, Any]:
     """Extract and normalize typed canonical fields without altering raw values."""
     # Event ID
@@ -92,25 +123,73 @@ def extract_canonical(raw: Mapping[str, Any]) -> dict[str, Any]:
             host = val.strip()
             break
 
-    # Timestamp precedence: UtcTime (utc) > TimeCreated (unresolved) > @timestamp (utc) > EventTime (unresolved)
+    # Timestamp extraction with source-aware rules and conflict flagging:
+    # 1. Sysmon events: UtcTime is authoritative UTC.
+    # 2. Non-Sysmon channels: @timestamp is authoritative UTC if present.
+    # 3. Unresolved: standalone TimeCreated or EventTime without confirmed UTC.
+    utc_raw = raw.get("UtcTime")
+    tc_raw = raw.get("TimeCreated")
+    at_raw = raw.get("@timestamp")
+    et_raw = raw.get("EventTime")
+
+    utc_dt = parse_iso_timestamp(utc_raw)
+    tc_dt = parse_iso_timestamp(tc_raw)
+    at_dt = parse_iso_timestamp(at_raw)
+    et_dt = parse_iso_timestamp(et_raw)
+
+    is_sysmon = bool(
+        (log_source and "Sysmon" in log_source)
+        or (channel and "Sysmon" in channel)
+        or (utc_dt is not None)
+    )
+
     timestamp: str | None = None
     timestamp_field: str | None = None
-    timezone_status = "unresolved"
+    timezone_status: str = "unresolved"
+    timestamp_conflict: dict[str, Any] | None = None
 
-    if isinstance(raw.get("UtcTime"), str) and raw["UtcTime"].strip():
-        timestamp = raw["UtcTime"].strip()
+    if is_sysmon and utc_dt is not None:
+        timestamp = format_iso_utc(utc_dt)
         timestamp_field = "UtcTime"
         timezone_status = "utc"
-    elif isinstance(raw.get("TimeCreated"), str) and raw["TimeCreated"].strip():
-        timestamp = raw["TimeCreated"].strip()
-        timestamp_field = "TimeCreated"
-        timezone_status = "unresolved"
-    elif isinstance(raw.get("@timestamp"), str) and raw["@timestamp"].strip():
-        timestamp = raw["@timestamp"].strip()
+
+        # Check for conflict with TimeCreated, @timestamp, or EventTime
+        other_raw = tc_raw or at_raw or et_raw
+        other_dt = tc_dt or at_dt or et_dt
+        other_field = "TimeCreated" if tc_dt else ("@timestamp" if at_dt else ("EventTime" if et_dt else None))
+        if other_dt is not None and other_field is not None:
+            delta = (other_dt - utc_dt).total_seconds()
+            if abs(delta) > 2.0:
+                timestamp_conflict = {
+                    "authoritative_utc": str(utc_raw),
+                    "divergent_field": other_field,
+                    "divergent_value": str(other_raw),
+                    "delta_seconds": round(delta, 3),
+                }
+    elif at_dt is not None:
+        timestamp = format_iso_utc(at_dt)
         timestamp_field = "@timestamp"
         timezone_status = "utc"
-    elif isinstance(raw.get("EventTime"), str) and raw["EventTime"].strip():
-        timestamp = raw["EventTime"].strip()
+
+        # Check for conflict with TimeCreated or EventTime
+        other_raw = tc_raw or et_raw
+        other_dt = tc_dt or et_dt
+        other_field = "TimeCreated" if tc_dt else ("EventTime" if et_dt else None)
+        if other_dt is not None and other_field is not None:
+            delta = (other_dt - at_dt).total_seconds()
+            if abs(delta) > 2.0:
+                timestamp_conflict = {
+                    "authoritative_utc": str(at_raw),
+                    "divergent_field": other_field,
+                    "divergent_value": str(other_raw),
+                    "delta_seconds": round(delta, 3),
+                }
+    elif tc_dt is not None:
+        timestamp = None
+        timestamp_field = "TimeCreated"
+        timezone_status = "unresolved"
+    elif et_dt is not None:
+        timestamp = None
         timestamp_field = "EventTime"
         timezone_status = "unresolved"
 
@@ -118,6 +197,7 @@ def extract_canonical(raw: Mapping[str, Any]) -> dict[str, Any]:
         "timestamp": timestamp,
         "timestamp_field": timestamp_field,
         "timezone_status": timezone_status,
+        "timestamp_conflict": timestamp_conflict,
         "host": host,
         "log_source": log_source,
         "channel": channel,

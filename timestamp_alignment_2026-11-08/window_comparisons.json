@@ -1,0 +1,398 @@
+[
+  {
+    "capture_id": "053e7474-9f53-400d-89e2-2ae71f6d8baa",
+    "build_queries_window": "6 September 2023, 07:14 to 07:25 UTC",
+    "canonical_window": "5 September 2023 15:47 to 6 September 2023 14:21 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "17b6c633-1946-4894-b4d8-2ab4503b0707",
+    "build_queries_window": "18 August 2023, 08:56 to 09:10 UTC",
+    "canonical_window": "18 August 2023, 04:21 to 16:03 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "89805a26-18b0-4a6a-a54b-d45a4caa09a8",
+    "build_queries_window": "5 September 2023, 09:51 to 10:03 UTC",
+    "canonical_window": "5 September 2023 09:51 to 6 September 2023 04:58 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "a9a5e353-d77c-4b07-b449-a3f08271d899",
+    "build_queries_window": "15 August 2023, 09:53 to 10:07 UTC",
+    "canonical_window": "10 August 2023 14:39 to 16 August 2023 05:00 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "de69b0f3-324c-40bf-95a7-a51dd1abbd77",
+    "build_queries_window": "5 September 2023, 10:43 to 10:55 UTC",
+    "canonical_window": "5 September 2023 10:43 to 6 September 2023 05:50 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "e32c5e65-eba9-47fa-81f3-8924d10e7506",
+    "build_queries_window": "15 August 2023, 05:33 to 05:47 UTC",
+    "canonical_window": "15 August 2023 05:33 to 16 August 2023 00:43 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "e60a2995-bdfb-475a-b509-3ef0d0120a39",
+    "build_queries_window": "27 August 2023, 03:04 to 03:14 UTC",
+    "canonical_window": "22 August 2023 03:09 to 27 August 2023 22:09 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-190301174830",
+    "build_queries_window": "21 September 2020, 22:58 to 22:59 UTC",
+    "canonical_window": "21 September 2020, 22:58 to 22:59 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518202151",
+    "build_queries_window": "7 August 2020, 14:32 to 14:35 UTC",
+    "canonical_window": "7 August 2020, 14:32 to 14:35 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518230752",
+    "build_queries_window": "22 September 2020, 07:36 to 07:37 UTC",
+    "canonical_window": "22 September 2020, 07:36 to 07:37 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518235535",
+    "build_queries_window": "22 October 2020, 18:32 to 18:34 UTC",
+    "canonical_window": "22 October 2020, 18:32 to 18:34 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190625103712",
+    "build_queries_window": "22 September 2020, 08:11 to 08:12 UTC",
+    "canonical_window": "22 September 2020, 08:11 to 08:12 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190625133822",
+    "build_queries_window": "22 September 2020, 08:28 to 08:29 UTC",
+    "canonical_window": "22 September 2020, 08:28 to 08:29 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-191027055035",
+    "build_queries_window": "22 September 2020, 08:37 to 08:39 UTC",
+    "canonical_window": "22 September 2020, 08:37 to 08:39 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200805020926",
+    "build_queries_window": "5 August 2020, 06:09 to 06:10 UTC",
+    "canonical_window": "5 August 2020, 06:09 to 06:10 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200807103913",
+    "build_queries_window": "7 August 2020, 14:39 to 14:42 UTC",
+    "canonical_window": "7 August 2020, 14:39 to 14:42 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200922042230",
+    "build_queries_window": "22 September 2020, 08:22 to 08:23 UTC",
+    "canonical_window": "22 September 2020, 08:22 to 08:23 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-201018195009",
+    "build_queries_window": "18 October 2020, 23:49 to 23:50 UTC",
+    "canonical_window": "18 October 2020, 07:49 to 23:50 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201018225619",
+    "build_queries_window": "19 October 2020, 02:56 to 02:56 UTC",
+    "canonical_window": "18 October 2020 10:56 to 19 October 2020 02:56 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201019002900",
+    "build_queries_window": "19 October 2020, 04:28 to 04:29 UTC",
+    "canonical_window": "19 October 2020, 04:28 to 12:28 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201019033054",
+    "build_queries_window": "19 October 2020, 07:30 to 07:30 UTC",
+    "canonical_window": "19 October 2020, 03:30 to 07:30 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-230718150800",
+    "build_queries_window": "19 July 2023, 12:20 to 12:25 UTC",
+    "canonical_window": "18 July 2023 18:01 to 19 July 2023 19:24 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-230718151900",
+    "build_queries_window": "19 July 2023, 09:02 to 09:06 UTC",
+    "canonical_window": "18 July 2023 14:43 to 19 July 2023 16:06 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-230720004300",
+    "build_queries_window": "19 July 2023, 05:32 to 05:35 UTC",
+    "canonical_window": "18 July 2023 14:52 to 20 July 2023 00:34 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-190518210125",
+    "build_queries_window": "20 September 2020, 06:57 to 06:59 UTC",
+    "canonical_window": "20 September 2020, 06:57 to 06:59 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518210652",
+    "build_queries_window": "20 September 2020, 16:16 to 16:18 UTC",
+    "canonical_window": "20 September 2020, 16:16 to 16:18 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518211052",
+    "build_queries_window": "18 September 2020, 17:07 to 17:09 UTC",
+    "canonical_window": "18 September 2020, 17:05 to 17:09 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-190518211456",
+    "build_queries_window": "20 September 2020, 21:08 to 21:10 UTC",
+    "canonical_window": "20 September 2020, 21:08 to 21:10 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200805034820",
+    "build_queries_window": "5 August 2020, 07:48 to 07:49 UTC",
+    "canonical_window": "5 August 2020, 07:48 to 07:49 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806012009",
+    "build_queries_window": "6 August 2020, 05:20 to 05:21 UTC",
+    "canonical_window": "6 August 2020, 05:20 to 05:21 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806015757",
+    "build_queries_window": "22 September 2020, 18:53 to 18:54 UTC",
+    "canonical_window": "22 September 2020, 18:53 to 18:54 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806022635",
+    "build_queries_window": "6 August 2020, 06:26 to 06:28 UTC",
+    "canonical_window": "6 August 2020, 06:26 to 06:28 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806030120",
+    "build_queries_window": "6 August 2020, 07:01 to 07:02 UTC",
+    "canonical_window": "6 August 2020, 07:01 to 07:02 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806031938",
+    "build_queries_window": "6 August 2020, 07:19 to 07:21 UTC",
+    "canonical_window": "6 August 2020, 07:19 to 07:21 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806115603",
+    "build_queries_window": "6 August 2020, 15:56 to 15:57 UTC",
+    "canonical_window": "6 August 2020, 15:56 to 15:57 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200917174542",
+    "build_queries_window": "17 September 2020, 21:45 to 21:48 UTC",
+    "canonical_window": "17 September 2020, 21:45 to 21:48 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200918145959",
+    "build_queries_window": "18 September 2020, 19:00 to 19:01 UTC",
+    "canonical_window": "18 September 2020, 18:59 to 19:01 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201009183000",
+    "build_queries_window": "9 October 2020, 22:30 to 22:32 UTC",
+    "canonical_window": "9 October 2020, 22:27 to 22:32 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-190518213907",
+    "build_queries_window": "20 September 2020, 21:38 to 21:40 UTC",
+    "canonical_window": "20 September 2020, 21:38 to 21:40 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200724174200",
+    "build_queries_window": "2 September 2020, 01:43 to 01:46 UTC",
+    "canonical_window": "2 September 2020, 01:43 to 01:46 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200806035621",
+    "build_queries_window": "6 August 2020, 07:56 to 07:58 UTC",
+    "canonical_window": "6 August 2020, 07:56 to 07:58 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200914080546",
+    "build_queries_window": "14 September 2020, 12:05 to 12:06 UTC",
+    "canonical_window": "14 September 2020, 12:05 to 12:06 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-200921001437",
+    "build_queries_window": "21 September 2020, 04:14 to 04:16 UTC",
+    "canonical_window": "21 September 2020, 04:14 to 04:16 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-201009173318",
+    "build_queries_window": "9 October 2020, 21:33 to 21:36 UTC",
+    "canonical_window": "9 October 2020, 21:33 to 21:36 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518200432",
+    "build_queries_window": "7 August 2020, 18:32 to 18:33 UTC",
+    "canonical_window": "7 August 2020, 18:32 to 18:33 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-190518221344",
+    "build_queries_window": "22 July 2020, 04:00 to 04:05 UTC",
+    "canonical_window": "22 July 2020, 04:00 to 04:05 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-201019232515",
+    "build_queries_window": "21 October 2020, 09:40 to 09:41 UTC",
+    "canonical_window": "21 October 2020 09:40 to 22 October 2020 01:41 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201023031210",
+    "build_queries_window": "23 October 2020, 03:12 to 03:12 UTC",
+    "canonical_window": "23 October 2020, 03:12 to 07:12 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201026235835",
+    "build_queries_window": "27 October 2020, 08:28 to 08:29 UTC",
+    "canonical_window": "27 October 2020, 08:28 to 12:29 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-191027223020",
+    "build_queries_window": "20 September 2020, 01:17 to 01:20 UTC",
+    "canonical_window": "20 September 2020, 01:17 to 01:19 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-200721232741",
+    "build_queries_window": "22 July 2020, 03:27 to 03:28 UTC",
+    "canonical_window": "22 July 2020, 03:27 to 03:28 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-201012183248",
+    "build_queries_window": "12 October 2020, 22:32 to 22:35 UTC",
+    "canonical_window": "12 October 2020, 22:32 to 22:35 UTC",
+    "window_match": true
+  },
+  {
+    "capture_id": "SDWIN-201022002145",
+    "build_queries_window": "22 October 2020, 12:21 to 12:21 UTC",
+    "canonical_window": "22 October 2020, 04:21 to 12:21 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201022013121",
+    "build_queries_window": "22 October 2020, 01:31 to 01:31 UTC",
+    "canonical_window": "22 October 2020, 01:31 to 05:31 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201022015432",
+    "build_queries_window": "22 October 2020, 01:54 to 01:54 UTC",
+    "canonical_window": "22 October 2020, 01:54 to 05:54 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201022022144",
+    "build_queries_window": "22 October 2020, 02:21 to 02:21 UTC",
+    "canonical_window": "22 October 2020, 02:21 to 06:21 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201022025808",
+    "build_queries_window": "22 October 2020, 02:57 to 02:58 UTC",
+    "canonical_window": "22 October 2020, 02:57 to 06:58 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201022035214",
+    "build_queries_window": "22 October 2020, 03:52 to 03:52 UTC",
+    "canonical_window": "22 October 2020, 03:52 to 07:52 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201023020513",
+    "build_queries_window": "23 October 2020, 02:04 to 02:05 UTC",
+    "canonical_window": "23 October 2020, 02:04 to 06:05 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-201021001911",
+    "build_queries_window": "21 October 2020, 04:19 to 04:19 UTC",
+    "canonical_window": "21 October 2020, 04:19 to 12:19 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220630130349",
+    "build_queries_window": "18 August 2022, 06:55 to 06:59 UTC",
+    "canonical_window": "18 August 2022, 06:55 to 13:58 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220703123711",
+    "build_queries_window": "18 August 2022, 03:46 to 05:36 UTC",
+    "canonical_window": "18 August 2022 03:46 to 19 August 2022 00:36 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220705170038",
+    "build_queries_window": "5 July 2022, 02:00 to 02:02 UTC",
+    "canonical_window": "1 July 2022 05:42 to 5 July 2022 21:02 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220708104215",
+    "build_queries_window": "4 August 2022, 07:50 to 08:37 UTC",
+    "canonical_window": "3 August 2022 06:27 to 4 August 2022 15:37 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220708104300",
+    "build_queries_window": "8 August 2022, 01:39 to 12:51 UTC",
+    "canonical_window": "2 August 2022 21:04 to 8 August 2022 20:57 UTC",
+    "window_match": false
+  },
+  {
+    "capture_id": "SDWIN-220803205800",
+    "build_queries_window": "3 August 2022, 04:01 to 11:35 UTC",
+    "canonical_window": "2 August 2022 20:56 to 4 August 2022 02:31 UTC",
+    "window_match": false
+  }
+]

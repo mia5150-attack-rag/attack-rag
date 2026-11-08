@@ -78,7 +78,7 @@ class TestClean(unittest.TestCase):
         self.assertEqual(cleaned["tags"], ["custom_tag"])
 
     def test_extract_canonical_fields(self):
-        # Case 1: UtcTime present -> UTC
+        # Case 1: UtcTime present -> UTC (ISO 8601 with Z) and conflict flagged
         raw1 = {
             "EventID": "10",
             "Channel": "security",
@@ -92,11 +92,15 @@ class TestClean(unittest.TestCase):
         self.assertEqual(c1["channel"], "Security")
         self.assertEqual(c1["log_source"], "Microsoft-Windows-Security-Auditing")
         self.assertEqual(c1["host"], "HOST1")
-        self.assertEqual(c1["timestamp"], "2020-10-18 07:50:06.220")
+        self.assertEqual(c1["timestamp"], "2020-10-18T07:50:06.220Z")
         self.assertEqual(c1["timestamp_field"], "UtcTime")
         self.assertEqual(c1["timezone_status"], "utc")
+        self.assertIsNotNone(c1["timestamp_conflict"])
+        self.assertEqual(c1["timestamp_conflict"]["divergent_field"], "TimeCreated")
+        self.assertEqual(c1["timestamp_conflict"]["divergent_value"], "2020-10-18 03:50:06.220")
+        self.assertEqual(c1["timestamp_conflict"]["delta_seconds"], -14400.0)
 
-        # Case 2: TimeCreated only -> unresolved
+        # Case 2: TimeCreated only -> unresolved, canonical timestamp empty
         raw2 = {
             "EventID": 4688,
             "Channel": "Security",
@@ -104,9 +108,39 @@ class TestClean(unittest.TestCase):
         }
         c2 = extract_canonical(raw2)
         self.assertEqual(c2["event_id"], 4688)
-        self.assertEqual(c2["timestamp"], "2020-10-18 03:50:06.220")
+        self.assertIsNone(c2["timestamp"])
         self.assertEqual(c2["timestamp_field"], "TimeCreated")
         self.assertEqual(c2["timezone_status"], "unresolved")
+        self.assertIsNone(c2["timestamp_conflict"])
+
+        # Case 3: Non-Sysmon with @timestamp matching TimeCreated -> UTC, no conflict
+        raw3 = {
+            "EventID": 4624,
+            "Channel": "Security",
+            "SourceName": "Microsoft-Windows-Security-Auditing",
+            "TimeCreated": "2020-10-18T07:50:06.220Z",
+            "@timestamp": "2020-10-18T07:50:06.220Z",
+        }
+        c3 = extract_canonical(raw3)
+        self.assertEqual(c3["timestamp"], "2020-10-18T07:50:06.220Z")
+        self.assertEqual(c3["timestamp_field"], "@timestamp")
+        self.assertEqual(c3["timezone_status"], "utc")
+        self.assertIsNone(c3["timestamp_conflict"])
+
+        # Case 4: Non-Sysmon with @timestamp divergent from TimeCreated -> UTC, conflict flagged
+        raw4 = {
+            "EventID": 4624,
+            "Channel": "Security",
+            "SourceName": "Microsoft-Windows-Security-Auditing",
+            "TimeCreated": "2020-10-18 00:50:06.220",
+            "@timestamp": "2020-10-18T07:50:06.220Z",
+        }
+        c4 = extract_canonical(raw4)
+        self.assertEqual(c4["timestamp"], "2020-10-18T07:50:06.220Z")
+        self.assertEqual(c4["timestamp_field"], "@timestamp")
+        self.assertEqual(c4["timezone_status"], "utc")
+        self.assertIsNotNone(c4["timestamp_conflict"])
+        self.assertEqual(c4["timestamp_conflict"]["divergent_field"], "TimeCreated")
 
     def test_clean_member_stream_deduplication_and_quarantine(self):
         # Line 1: valid

@@ -1,0 +1,128 @@
+[
+  {
+    "capture_id": "053e7474-9f53-400d-89e2-2ae71f6d8baa",
+    "frozen_anchor_value": "2023-09-06 14:18:39.253",
+    "source_field": "UtcTime",
+    "target_line": 35890,
+    "canonical_timestamp": "2023-09-06T14:18:39.253Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-09-06 14:18:39.253",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-09-06T07:18:39.274Z",
+      "delta_seconds": -25199.979
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "17b6c633-1946-4894-b4d8-2ab4503b0707",
+    "frozen_anchor_value": "2023-08-18 15:58:43.512",
+    "source_field": "UtcTime",
+    "target_line": 17718,
+    "canonical_timestamp": "2023-08-18T15:58:43.512Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-08-18 15:58:43.512",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-08-18T08:58:43.541Z",
+      "delta_seconds": -25199.971
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "89805a26-18b0-4a6a-a54b-d45a4caa09a8",
+    "frozen_anchor_value": "2023-09-06 04:56:42.315",
+    "source_field": "UtcTime",
+    "target_line": 48335,
+    "canonical_timestamp": "2023-09-06T04:56:42.315Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-09-06 04:56:42.315",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-09-05T09:56:42.332Z",
+      "delta_seconds": -68399.983
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "a9a5e353-d77c-4b07-b449-a3f08271d899",
+    "frozen_anchor_value": "2023-08-16 04:57:25.644",
+    "source_field": "UtcTime",
+    "target_line": 30903,
+    "canonical_timestamp": "2023-08-16T04:57:25.644Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-08-16 04:57:25.644",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-08-15T09:57:25.693Z",
+      "delta_seconds": -68399.951
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "de69b0f3-324c-40bf-95a7-a51dd1abbd77",
+    "frozen_anchor_value": "2023-09-06 05:47:37.667",
+    "source_field": "UtcTime",
+    "target_line": 33808,
+    "canonical_timestamp": "2023-09-06T05:47:37.667Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-09-06 05:47:37.667",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-09-05T10:47:37.676Z",
+      "delta_seconds": -68399.991
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "e32c5e65-eba9-47fa-81f3-8924d10e7506",
+    "frozen_anchor_value": "2023-08-16 00:37:47.791",
+    "source_field": "UtcTime",
+    "target_line": 23337,
+    "canonical_timestamp": "2023-08-16T00:37:47.791Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-08-16 00:37:47.791",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-08-15T05:37:47.835Z",
+      "delta_seconds": -68399.956
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  },
+  {
+    "capture_id": "e60a2995-bdfb-475a-b509-3ef0d0120a39",
+    "frozen_anchor_value": "2023-08-27 22:06:44.963",
+    "source_field": "UtcTime",
+    "target_line": 19168,
+    "canonical_timestamp": "2023-08-27T22:06:44.963Z",
+    "canonical_source_field": "UtcTime",
+    "canonical_status": "utc",
+    "has_conflict": true,
+    "conflict_details": {
+      "authoritative_utc": "2023-08-27 22:06:44.963",
+      "divergent_field": "TimeCreated",
+      "divergent_value": "2023-08-27T03:06:44.978Z",
+      "delta_seconds": -68399.985
+    },
+    "exact_match_with_anchor": true,
+    "delta_seconds": 0.0
+  }
+]

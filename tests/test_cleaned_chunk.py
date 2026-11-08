@@ -19,7 +19,7 @@ def test_real_cleaning_fixture_provenance_metadata_and_policy():
     assert len({chunk.chunk_id for chunk in chunks}) == 10
     for chunk, record in zip(chunks, records):
         assert chunk.chunk_id == "event:" + record["event_key"]
-        assert chunk.metadata["timestamp"] == record["canonical"]["timestamp"]
+        assert chunk.metadata.get("timestamp") == record["canonical"]["timestamp"]
         assert chunk.capture_id == record["capture_id"]
         assert record["capture_id"] not in chunk.text
         assert record["source"]["member_name"] not in chunk.text
