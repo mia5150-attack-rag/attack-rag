@@ -100,6 +100,12 @@ Check `timestamp_audit.json` privately for per-capture clock categories. No Qwen
 Count all GPU allocation time, not just model work. Stop the session after backup checks.
 Save notebook **code only** (Quick Save, outputs Never); do not Save & Run All.
 
+The full equivalence check is CPU-heavy even in the reference GPU session: it regenerates
+token parts and reads every stored vector. Aggregate audit totals update after each
+capture, not every batch. A large capture can therefore take several minutes with no
+visible change in those totals. Do not rerun the launcher over an active job; inspect
+child CPU usage and recent database-write times using read-only diagnostics if needed.
+
 If any document or non-time metadata differs, migration stops: do not bypass the guard.
 A reviewed full rebuild may then be needed. Preserve the failed run and old baseline.
 If an upload is created but not yet downloadable, keep the session/run available until
