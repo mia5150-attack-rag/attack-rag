@@ -30,6 +30,15 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-08, evening, check-in sent)
+
+- Progress update emailed to the instructor side on Sun 8 Nov at 19:38 (Michel, subject "Project Update: MIA 5150 B00, Group 21"). To: Jatin Kumar (TA). Cc: Imran Ahmad, Michael, Xin. Sent by email because no submission option for the check-in was found in Brightspace. The email offers to resubmit wherever the instructor prefers.
+- Content: project summary; done since the proposal (66 captures, cleaning to about 799,000 events, 519 frozen questions, 7 development and 59 test captures, keyword baseline 0.45 advisory against 0.35 random and 0.10 on open-ended queries, search system on Kaggle for the 7 development captures, answer format and scorer); what is left (Qwen integration, retrieval validation on development captures, first Qwen result, configuration lock, one test run, report and presentation); aim to finish testing around 19 Nov; fine-tuning left open for now (D13).
+- Not in the email: the questions in item 20 (tuned-arm clearance, check-in format, presentation and report dates). Item 20 stays open. No reply recorded yet.
+- Decisions confirmed by all three members, per Michel, 2026-11-08: D5, D26 to D28, D19, D20, D8, D36. The status column in `docs/DECISIONS.md` has not been updated to match; update it in the next session.
+- Kaggle GPU ceiling: the separate 20-hour project ceiling is confirmed removed (Michel, 2026-11-08); weekly Kaggle account quota still applies. Affects D13 criterion 4 and the GPU arithmetic in the 2026-11-04 entry.
+- Source of the email text: the sent copy (PDF export from Outlook) was shared in chat and is not committed.
+
 ### Update (2026-11-08, timestamps)
 
 - D36 proposed, option A (Michel, drafted with an AI assistant): non-Sysmon canonical time is `@timestamp` shifted by a per-(capture, host) offset measured from that host's Sysmon events, else null. 104 of 139 capture-hosts accepted (15 with a non-zero offset), 35 rejected, 30% of non-Sysmon events with an `@timestamp` get a null canonical time. On Security 4688 against Sysmon event 1, 168 of 168 matches on the corrected hosts agree within 2 s (0 of 168 before).
@@ -180,10 +189,10 @@ Points that need the team:
 | 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure | Xin |
 | 15 | ~~Run the keyword baseline on the full selection (D18)~~ Done 2026-11-03 by Michel (test split, `a1bed42`) | Michel |
 | 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. ~~Propose D5~~ Adopted 2026-11-03 (option A, 7 dev / 59 test, `scripts/draw_split.py`); confirm with the team at the 6 Nov check-in | Michel |
-| 17 | Prepare the 6 Nov check-in: working number, blockers, plan. Decide on fine-tuning (D13 conditional) | All |
+| 17 | ~~Prepare the 6 Nov check-in: working number, blockers, plan.~~ Update emailed 2026-11-08 19:38 (see update above; blockers not listed in it). Fine-tuning decision (D13 conditional) still open, left open in the email | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
-| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days | Michel |
+| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send | Michel |
 | 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
 | 22 | Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU | Michel |
 | 23 | Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael |
