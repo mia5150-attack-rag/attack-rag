@@ -18,6 +18,8 @@ import zipfile
 
 BASELINE = 'xindmia/attack-rag-dev-baseline-55b62da3/1'
 BASELINE_ID = '7c4ed16a166a2f1c'
+OPAQUE_NAME = 'private-backup.bin'
+OPAQUE_HEADER = b'ATTACK-RAG-PRIVATE-BACKUP-V1\n'
 
 
 def sha(path):
@@ -56,6 +58,40 @@ def package(folder, inputs):
     return hashes
 
 
+def package_opaque(folder, inputs):
+    """Opaque container avoids server-side ZIP expansion; download two named files."""
+    folder.mkdir(parents=True, exist_ok=False)
+    container = folder / OPAQUE_NAME
+    container.write_bytes(OPAQUE_HEADER)
+    hashes = {}
+    with zipfile.ZipFile(container, 'a', zipfile.ZIP_DEFLATED) as archive:
+        for root, name in inputs:
+            for path in sorted(root.rglob('*')):
+                if path.is_file():
+                    relative = str(Path(name) / path.relative_to(root))
+                    if relative in hashes:
+                        raise ValueError('Duplicate artifact path')
+                    hashes[relative] = sha(path)
+                    archive.write(path, relative)
+    (folder / 'backup-checksums.json').write_text(json.dumps(hashes, indent=2) + '\n')
+    return hashes
+
+
+def unpack_opaque(folder):
+    container = folder / OPAQUE_NAME
+    with container.open('rb') as stream:
+        if stream.read(len(OPAQUE_HEADER)) != OPAQUE_HEADER:
+            raise ValueError('Unrecognised private backup format')
+    with zipfile.ZipFile(container) as archive:
+        for entry in archive.infolist():
+            target = (folder / entry.filename).resolve()
+            if (not target.is_relative_to(folder.resolve()) or target.exists() or
+                    (entry.external_attr >> 16) & 0o170000 == 0o120000):
+                raise ValueError('Unsafe/overwriting archive entry')
+        archive.extractall(folder)
+    return verify_backup(folder)
+
+
 def storage_operation(operation, reference, folder):
     """Only called in the isolated storage process, never the RAG environment."""
     from kaggle.api.kaggle_api_extended import KaggleApi
@@ -73,11 +109,20 @@ def storage_operation(operation, reference, folder):
                 metadata = json.loads(Path(metadata_path).read_text())
                 if metadata.get('info', metadata)['isPrivate'] is not True:
                     raise ValueError('Dataset is not private')
-                api.dataset_download_files(reference, path=str(folder), quiet=True, unzip=True)
+                if operation == 'download-opaque':
+                    folder.mkdir(parents=True, exist_ok=True)
+                    for name in ('backup-checksums.json', OPAQUE_NAME):
+                        api.dataset_download_file(reference, name, path=str(folder), quiet=True)
+                else:
+                    api.dataset_download_files(reference, path=str(folder), quiet=True, unzip=True)
                 break
             except Exception as error:
                 code = getattr(getattr(error, 'response', None), 'status_code', None)
-                if isinstance(error, ValueError) or code in (401, 403) or attempt == 17:
+                own_opaque = (operation == 'download-opaque' and
+                              api.get_config_value('username').lower() == reference.split('/')[0].lower())
+                # Bounded read-only retries for our own newly uploaded private files;
+                # no credential/permission changes, and 401 is always fatal.
+                if isinstance(error, ValueError) or code == 401 or (code == 403 and not own_opaque) or attempt == 17:
                     raise
                 time.sleep(10)
 
@@ -86,7 +131,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-dir', type=Path)
     parser.add_argument('--owner', default='xindmia')
-    parser.add_argument('--storage-op', choices=('create', 'download'), help=argparse.SUPPRESS)
+    parser.add_argument('--storage-op', choices=('create', 'download', 'download-opaque'), help=argparse.SUPPRESS)
     parser.add_argument('--reference', help=argparse.SUPPRESS)
     parser.add_argument('--folder', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -139,7 +184,7 @@ def main():
 
     def save_private(inputs, label):
         upload = run / ('upload-' + label)
-        hashes = package(upload, inputs)
+        hashes = package_opaque(upload, inputs)
         reference = args.owner + '/attack-rag-dev-d36-' + label + '-' + uuid4().hex[:8]
         metadata = {'id': reference, 'title': 'Attack RAG D36 dev ' + label,
                     'licenses': [{'name': 'other'}],
@@ -149,8 +194,8 @@ def main():
         record('save-private-' + label, **{label + '_dataset': reference + '/1'})
         storage('create', reference, upload, 'create-private-' + label)
         restored = run / ('restored-' + label)
-        storage('download', reference + '/1', restored, 'restore-private-' + label)
-        if verify_backup(restored) != len(hashes):
+        storage('download-opaque', reference + '/1', restored, 'restore-private-' + label)
+        if unpack_opaque(restored) != len(hashes):
             raise ValueError('Restored file count differs')
         record('verified-private-' + label, **{label + '_checksum_files': len(hashes)})
         return restored

@@ -20,7 +20,7 @@ from uuid import uuid4
 from attack_rag.ingest.index_runtime import development_capture_ids, git_state, validate_runtime
 from attack_rag.retrieval.embed import build_embedder
 from attack_rag.retrieval.store import ChromaStore
-from run_kaggle_timestamp_migration import package, verify_backup
+from run_kaggle_timestamp_migration import package_opaque, unpack_opaque
 
 
 def compare_hits(before, after):
@@ -120,7 +120,7 @@ def main():
         if not token:
             raise ValueError('Private backup requested without Kaggle Secret in child environment')
         upload = args.output_dir.parent / (args.output_dir.name + '-upload')
-        hashes = package(upload, [(args.output_dir, 'qualification')])
+        hashes = package_opaque(upload, [(args.output_dir, 'qualification')])
         ref = args.owner + '/attack-rag-dev-d36-search-audit-' + uuid4().hex[:8]
         (upload / 'dataset-metadata.json').write_text(json.dumps({
             'id': ref, 'title': 'Attack RAG D36 private search qualification', 'licenses': [{'name': 'other'}],
@@ -128,12 +128,12 @@ def main():
         env = dict(os.environ, KAGGLE_API_TOKEN=token, PYTHONPATH=str(args.storage_packages))
         helper = str(Path(__file__).with_name('run_kaggle_timestamp_migration.py').resolve())
         restored_dir = args.output_dir.parent / (args.output_dir.name + '-restored')
-        for operation, reference, folder in (('create', ref, upload), ('download', ref + '/1', restored_dir)):
+        for operation, reference, folder in (('create', ref, upload), ('download-opaque', ref + '/1', restored_dir)):
             result = subprocess.run([sys.executable, helper, '--storage-op', operation, '--reference', reference,
                                      '--folder', str(folder)], env=env, capture_output=True, text=True, timeout=600)
             if result.returncode:
                 raise RuntimeError('Private qualification backup failed; sanitized storage diagnostics: ' + result.stdout)
-        if verify_backup(restored_dir) != len(hashes):
+        if unpack_opaque(restored_dir) != len(hashes):
             raise ValueError('Qualification backup count differs')
         summary.update(private_dataset=ref + '/1', private_files_verified=len(hashes))
         (args.output_dir / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')

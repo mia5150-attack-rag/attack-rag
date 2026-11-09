@@ -34,3 +34,25 @@ def test_backup_rejects_path_traversal_and_wrong_counts(tmp_path):
         runner.verify_backup(folder)
     with pytest.raises(ValueError, match='checksum count'):
         runner.verify_backup(folder, 2)
+
+
+def test_opaque_backup_round_trip_without_server_extraction(tmp_path):
+    original = tmp_path / 'index'; original.mkdir()
+    (original / 'manifest.json').write_text('{"policy":"D36"}')
+    upload = tmp_path / 'opaque'
+    runner.package_opaque(upload, [(original, 'new-index')])
+    assert (upload / runner.OPAQUE_NAME).read_bytes().startswith(runner.OPAQUE_HEADER)
+    assert runner.unpack_opaque(upload) == 1
+    with pytest.raises(ValueError, match='overwriting'):
+        runner.unpack_opaque(upload)
+
+
+def test_opaque_backup_rejects_traversal(tmp_path):
+    folder = tmp_path / 'bad'; folder.mkdir()
+    container = folder / runner.OPAQUE_NAME
+    container.write_bytes(runner.OPAQUE_HEADER)
+    with zipfile.ZipFile(container, 'a') as archive:
+        archive.writestr('../escape', 'not allowed')
+    with pytest.raises(ValueError, match='Unsafe'):
+        runner.unpack_opaque(folder)
+    assert not (tmp_path / 'escape').exists()
