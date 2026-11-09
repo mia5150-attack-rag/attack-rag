@@ -30,6 +30,7 @@ def compare_hits(before, after):
         'ranked_ids_equal': old_ids == new_ids,
         'membership_equal': set(old_ids) == set(new_ids),
         'retained_ids': len(set(old_ids) & set(new_ids)),
+        'ranked_text_equal': [r['text_sha256'] for r in before] == [r['text_sha256'] for r in after],
         'score_multiset_equal': len(before) == len(after) and all(
             math.isclose(a, b, abs_tol=1e-7, rel_tol=0)
             for a, b in zip(sorted(r['score'] for r in before), sorted(r['score'] for r in after))),
@@ -55,6 +56,7 @@ def main():
     parser.add_argument('--restored-index', type=Path, required=True)
     parser.add_argument('--paired-log', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--all-pairs', action='store_true', help='Qualify every frozen dev search, not only initial differences')
     parser.add_argument('--storage-packages', type=Path, help='Optional isolated Kaggle client; enables private backup')
     parser.add_argument('--owner', default='xindmia')
     args = parser.parse_args()
@@ -81,9 +83,9 @@ def main():
         if (manifest['model'], manifest['revision']) != (manifests[0]['model'], manifests[0]['revision']):
             raise ValueError('Embedding identity differs')
     pairs = [json.loads(line) for line in args.paired_log.read_text().splitlines()]
-    if len(pairs) != 192:
+    if len(pairs) != 192 or len({(row['query_id'], row['k']) for row in pairs}) != 192:
         raise ValueError('Require the complete 192-pair development record')
-    selected = [row for row in pairs if not row['same_ranked_ids'] or not row['same_scores']]
+    selected = pairs if args.all_pairs else [row for row in pairs if not row['same_ranked_ids'] or not row['same_scores']]
     queries = {row['query_id']: row for row in map(json.loads,
         Path('data/eval/queries/v0002_queries.jsonl').read_text().splitlines()) if row['capture_id'] in dev}
     if len(queries) != 48 or any(row['query_id'] not in queries or row['k'] not in (5, 10, 20, 50) for row in selected):
@@ -112,6 +114,7 @@ def main():
                         pooled[label + '_' + key] += value
             output.write(json.dumps({'query_id': q['query_id'], 'k': k, 'comparisons': comparisons, 'runs': runs}) + '\n')
     summary = {**runtime, 'status': 'completed', 'selected_pairs': len(selected), 'pooled': dict(pooled),
+               'scope': 'all 192 development searches' if args.all_pairs else 'initially differing development searches',
                'ended_utc': datetime.now(timezone.utc).isoformat(),
                'wall_seconds': round(time.monotonic()-started, 3),
                'caveat': 'Diagnostic only; tied scores/vectors do not establish equivalent security evidence. No ranking change.'}

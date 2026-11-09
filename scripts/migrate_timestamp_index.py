@@ -111,8 +111,13 @@ def paired_searches(source, target, manifest, dev, output, device):
                 counts['same_ranked_ids'] += same_ids
                 counts['same_scores'] += same_scores
                 counts['scoped_nonempty'] += scoped
+                # Private per-run detail makes future differences reconstructable;
+                # the initial 2a33fae run recorded only the comparison booleans.
+                detail = lambda hits: [{'id': h.chunk.chunk_id, 'score': h.score,
+                                       'text_sha256': hashlib.sha256(h.chunk.text.encode()).hexdigest()} for h in hits]
                 log.write(json.dumps({'query_id': q['query_id'], 'k': k, 'same_ranked_ids': same_ids,
-                                      'same_scores': same_scores, 'scoped_nonempty': scoped}) + '\n')
+                                      'same_scores': same_scores, 'scoped_nonempty': scoped,
+                                      'before': detail(before), 'after': detail(after)}) + '\n')
                 log.flush()
     return dict(counts)
 

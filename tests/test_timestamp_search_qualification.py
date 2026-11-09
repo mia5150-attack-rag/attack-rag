@@ -31,3 +31,9 @@ def test_vector_tie_does_not_imply_identical_evidence():
 def test_non_tie_distance_change_is_reported():
     result = audit.compare_hits([row('a', score=0.5)], [row('a', score=0.4)])
     assert result['ranked_ids_equal'] and not result['score_multiset_equal']
+
+
+def test_equal_text_bag_is_not_equal_context_order():
+    result = audit.compare_hits([row('a', text='one'), row('b', text='two')],
+                                [row('b', text='two'), row('a', text='one')])
+    assert result['text_multiset_equal'] and not result['ranked_text_equal']
