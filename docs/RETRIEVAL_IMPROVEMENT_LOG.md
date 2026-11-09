@@ -4,9 +4,9 @@ This is a pooled, team-readable record. No raw evidence, reference-event descrip
 prompt tuning should be sent to Michel (D6). Detailed outputs remain in ignored `runs/`.
 Local experiments are exploratory, not reported Kaggle results or adopted retrieval policy.
 
-## Current checkpoint — 2026-11-08
+## Current checkpoint — 2026-11-09
 
-**D36 implementation follow-up (engineering accepted; extended qualification pending):**
+**D36 implementation follow-up (engineering accepted; extended qualification complete with limits):**
 Xin reports agreement with Michel to proceed.
 Rationale: treating locally recorded `@timestamp` as UTC separated related channels
 by hours. Adopt measured per-(capture, host) corrections, leave unsupported times
@@ -17,7 +17,7 @@ unresolved timestamps. This avoids unnecessary embedding work without assuming t
 is unchanged. Unit coverage includes actual Chroma metadata deletion and explicit
 timezone-offset formatting. Kaggle restore/backup and the seven-dev engineering sweep
 passed; use [the new restore guide](KAGGLE_D36_RESTORE.md). Initial ranked-ID differences
-and the unfinished read-back of the extended all-search audit are recorded below.
+and the completed extended all-search audit, including residual differences, are recorded below.
 Frozen windows remain an open compatibility issue. No E1–E8 algorithm is adopted by D36.
 
 Baseline Kaggle migration and **engineering acceptance** are complete: 100,090 development
@@ -112,9 +112,32 @@ actual/expected first/repeat counts, underfilled/empty results, ranked IDs, scor
 exact evidence order, without changing or inventing retrieval hits. It preserves the
 earlier partial attempt in its private backup. Local and Kaggle tests: **203 passed,
 1 existing expected failure**. Private audit `xindmia/attack-rag-dev-d36-search-audit-b952172e/1`
-was created and its file listing is visible; final pooled results/read-back are pending
-because the editor became blank and browser download requires Safari approval. Do not
-infer that the complete text-order check passed, or attribute any underfill to D36 yet.
+was independently downloaded to Xin's Mac on Nov 9; all six archived file hashes matched
+the downloaded checksum manifest. The completed audit ended `2026-11-09T02:21:36.971780Z`
+after 516.007 seconds. Its results supersede the earlier readback-pending checkpoint:
+
+| Comparison / diagnostic | All-192 result | Interpretation |
+| --- | --- | --- |
+| Migrated vs restored | 192/192 equal ranked IDs, membership, ordered text, score and vector multisets | Saved-copy retrieval fidelity verified in this run. |
+| Baseline vs migrated IDs / membership | 186/192 equal | Not perfect baseline equivalence. |
+| Baseline vs migrated ordered text / text bags / score bags | 191/192 equal | One k=50 case changes selected evidence, retaining 49/50 IDs; review privately before declaring it harmless. |
+| Baseline vs migrated vector bags | 190/192 equal | Selected candidates differ; every stored vector by ID was independently verified unchanged during migration. |
+| Repeated ranked IDs within each store | 192/192 stable in all three | Repeatability observed under this run, not a guarantee for every environment. |
+| Underfilled first/repeat results | Five configurations in each store, with identical configuration/count patterns | Existing behavior also present in baseline; no causal diagnosis or invented replacement hits. |
+| Empty results / returned hits | Zero empty; 4,010 hits per store | Operational result counts, not relevance or attribution accuracy. |
+
+**Why retain these diagnostics:** metadata-only migration should preserve documents and
+vectors, but that alone does not guarantee identical approximate-search selections.
+Checking exact ordered text exposed a residual evidence change that the six-case
+text-bag check did not establish away. No tie-breaker, overfetch, reranking or chunk-rule
+change is justified solely by this audit. Underfill needs a separate controlled study;
+the one changed-text case needs evidence-quality review, keeping Michel blind under D6.
+
+Notebook Version 7 (`D36 verified handoff and audit - d7f7508`) is successful, with a
+current top handoff note and preserved historical cells. Quick Save used Never save
+output; do not Run All. At approximately `2026-11-09T22:47Z`, draft session off and zero
+active events were verified. Exact earlier-session shutdown time/total GPU allocation
+remains unobserved and must be reconciled against Kaggle usage, not audit runtime alone.
 
 **Still open:** canonical times vs frozen @timestamp-based question windows; original
 time fields remain in model-visible evidence; unsupported clocks; independent recipient

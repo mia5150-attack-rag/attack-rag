@@ -83,12 +83,19 @@ Timestamp changes in the dev data were formatting normalisation and removal of u
 canonical times; all events are retained. This subset did not exercise a non-zero measured
 host offset. Frozen question windows and original raw time fields remain a separate concern.
 
-The initial search comparison had 186/192 identical ranked-ID results. Six-case follow-up
-found matching text bags/scores; the extended all-search order/count audit has created
-a private backup, but its final pooled results are not yet read back because of a blank
-Kaggle editor and a Safari download-permission prompt. This is not yet a claim of complete
-retrieval equivalence. All code is on GitHub; 203 tests passed locally and on Kaggle,
-plus one existing expected failure. Notebook Version 6 is saved; newer draft publication
-and GPU shutdown are pending the UI recovery. No Qwen accuracy claim is made.
+**Nov 9 follow-up:** the all-search audit completed all 192 comparisons; its private
+backup was downloaded to Xin's Mac and all six file hashes verified. Migrated vs restored
+results match in all 192 cases. Compared with the baseline, ranked IDs match in 186/192
+and ordered text in 191/192. One k=50 search changes selected evidence (49/50 IDs retained);
+this still needs private relevance review. Five searches return fewer than requested in
+each store, with identical count patterns; the cause is not diagnosed. No empty searches.
+This verifies restoration, not complete baseline equivalence or attribution accuracy.
+
+All code is on GitHub; 203 tests passed locally and on Kaggle, plus one existing expected
+failure. Notebook Version 7 (`D36 verified handoff and audit - d7f7508`) is saved successfully
+with a current top handoff note. Use the restore guide, not Run All. The draft GPU session
+is verified off, with zero active events, at approximately Nov 9 22:47 UTC. Exact total
+allocation still needs reconciliation with Kaggle usage because the earlier stop time was
+not observed. No Qwen evaluation or held-out test captures were run.
 
 See [pipeline status](PIPELINE_STATUS.md) and [improvement log](RETRIEVAL_IMPROVEMENT_LOG.md).

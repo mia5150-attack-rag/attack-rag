@@ -19,6 +19,16 @@ Michael to the new index Dataset; no collaborators were added by the migration s
 | Embedder / revision | `sentence-transformers/all-MiniLM-L6-v2` / `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` |
 | Checksum count | 2,174 unpacked index files |
 | Private validation records | `xindmia/attack-rag-dev-d36-checks-opaque-c3d7461d/1` |
+| Final 192-pair private audit | `xindmia/attack-rag-dev-d36-search-audit-b952172e/1` |
+
+The [saved notebook Version 7](https://www.kaggle.com/code/smichelhebert/attack-rag-trial?scriptVersionId=367844768)
+contains the current handoff note and historical launchers. Do not Run All. The final
+audit completed all 192 development configurations; independent download verified all
+six audit-file hashes. Migrated vs restored ordered results match in all 192 cases.
+Baseline vs migrated ordered text matches in 191/192, not 192/192; one k=50 evidence
+selection needs review. Five configurations underfill in all three stores, with identical
+count patterns and no empty results. No causal diagnosis or relevance guarantee follows.
+See [current pipeline status](PIPELINE_STATUS.md) for acceptance limits and GPU accounting.
 
 The index build and restore code pins are intentionally different: the later commits fix
 backup transport and add read-only qualification, not a different cleaner, chunk formatter

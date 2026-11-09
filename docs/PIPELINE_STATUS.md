@@ -1,13 +1,13 @@
 # Pipeline progress and next steps
 
-Snapshot: 2026-11-08. This is the current-status summary; detailed measurements go in
+Snapshot: 2026-11-09. This is the current-status summary; detailed measurements go in
 [pipeline NOTES](../notebooks/rag_pipeline/NOTES.md), rules in [CHUNKING_POLICY](CHUNKING_POLICY.md),
 and team approvals in [DECISIONS](DECISIONS.md). Update this file when a milestone changes.
 No production-readiness or attribution-accuracy claim is implied by a completed engineering step.
 
-## Current handoff — 2026-11-08
+## Current handoff — 2026-11-09
 
-**D36 engineering migration accepted; extended qualification follow-up below.**
+**D36 engineering migration accepted; extended qualification completed with limits below.**
 The new separate index is `34e71f6f168516b1`, built at `2a33fae` from the seven
 dev captures: **100,090 events / 276,228 parts**. Every regenerated document/part ID
 matched, every stored vector was verified unchanged, and no document embeddings were
@@ -39,17 +39,34 @@ after 51 pairs on an exact-k/scope assertion; minimum dev size is 388 parts, so 
 of available data does not explain a short result set. The corrected `d7f7508`
 audit keeps a strict scope guard and records actual/expected first/repeat counts,
 underfills, empty results and exact evidence order; it does not change retrieval.
-Its private backup `xindmia/attack-rag-dev-d36-search-audit-b952172e/1` is visible
-with checksum/container files, meaning the comparison loop reached backup creation.
-Its pooled results and download verification are not yet read back: the notebook
-editor became blank, and independent browser download is awaiting Safari permission.
-Do not claim all-192 evidence-order equivalence or diagnose the underfill cause yet.
+Its private backup `xindmia/attack-rag-dev-d36-search-audit-b952172e/1` was independently
+downloaded to Xin's Mac on Nov 9; all **six file SHA-256 hashes matched**. The audit
+completed all 192 pairs in **516.007 seconds**, ending `2026-11-09T02:21:36.971780Z`:
 
-Notebook Version **6**, `D36 timestamp migration launcher - 2a33fae`, saved with
-Quick Save / Never save output. Recovery/audit launchers were added to the saved
-draft, but a newer notebook version is not yet verified. Do not Run All or reuse
-the old bulk-download recipe; use the current GitHub restore guide.
-GPU shutdown/accounting and final notebook publication are pending editor recovery.
+- Migrated vs restored: **192/192** identical ranked IDs, membership, ordered text,
+  score multisets and vector multisets. Repeat calls were stable in every store.
+- Baseline vs migrated: ranked IDs/membership equal **186/192**; ordered text,
+  text multisets and score multisets equal **191/192**; vector multisets equal 190/192.
+  The one different-text case was at k=50, with 49/50 IDs retained. It needs private
+  evidence review; do not dismiss it as merely a duplicate-ID or ordering change.
+- **Five underfilled configurations in each store**, including repeats; the same
+  configurations/counts across all three stores. No empty searches, 4,010 hits per
+  store. This is not a newly observed D36-only regression; its cause is not diagnosed.
+
+This establishes restore fidelity, not perfect baseline equivalence or security relevance.
+Original per-ID vectors/documents remained unchanged; selected-result differences are
+a separate observation. No ranking fix or default retrieval change was adopted.
+
+Notebook Version **7**, `D36 verified handoff and audit - d7f7508`, saved with
+Quick Save / Never save output; Kaggle shows **Successful**. A new top handoff note
+points to the current restore guide and records the audit limits. Historical trial,
+migration and recovery cells are preserved. **Do not Run All** or reuse the old
+bulk-download recipe; use the current GitHub restore guide.
+At approximately `2026-11-09T22:47Z`, the draft session was verified **off**, with
+**zero active events**. The resumed editor session showed roughly 10–11 minutes of
+T4 x2 allocation, with no model jobs executed in this follow-up. The earlier session's
+final stop time was not observed: reconcile total allocation with Kaggle's usage display,
+not just the 516-second audit runtime. No exact weekly GPU-hours total is claimed.
 
 The **baseline seven-development-capture pipeline is built and reusable on Kaggle**:
 cleaned envelopes → field-controlled text → token-bounded chunks → MiniLM embeddings →
