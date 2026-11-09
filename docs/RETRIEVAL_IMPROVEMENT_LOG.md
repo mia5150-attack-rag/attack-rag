@@ -6,6 +6,18 @@ Local experiments are exploratory, not reported Kaggle results or adopted retrie
 
 ## Current checkpoint — 2026-11-08
 
+**D36 implementation follow-up:** Xin reports agreement with Michel to proceed.
+Rationale: treating locally recorded `@timestamp` as UTC separated related channels
+by hours. Adopt measured per-(capture, host) corrections, leave unsupported times
+unresolved and preserve raw evidence. A new dev-only metadata migration makes a
+separate store and checks every regenerated part/document/non-time field before
+reusing vectors, including bitwise vector verification and explicit removal of old
+unresolved timestamps. This avoids unnecessary embedding work without assuming text
+is unchanged. Unit coverage includes actual Chroma metadata deletion and explicit
+timezone-offset formatting. Kaggle paired searches, restore and backup are pending;
+record actual results here before switching the handoff. Frozen windows remain an
+open compatibility issue. No E1–E8 retrieval algorithm is adopted by D36.
+
 Baseline Kaggle migration and **engineering acceptance** are complete: 100,090 development
 events / 276,228 chunks, fresh-host download/checksums, restored search and seven-dev
 integrity/search validation (48 questions / 192 searches). This does not reproduce the

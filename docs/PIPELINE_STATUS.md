@@ -7,6 +7,15 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 ## Current handoff — 2026-11-08
 
+**D36 follow-up in progress:** Xin reports agreement with Michel to adopt option A and
+authorizes a separate Kaggle index migration. The cleaner already applies measured
+per-host offsets; new migration code verifies all text/part IDs before reusing vectors,
+changes timestamp metadata only, and preserves the accepted baseline below.
+Local tests: 196 passed / 1 existing expected failure. Kaggle run/backup acceptance for
+the new variant is pending; the historical baseline is still the verified artifact.
+See [timestamp policy and migration](TIMESTAMP_OFFSETS.md). No frozen query windows,
+hard time filters, held-out events or Qwen prompts are changed.
+
 The **baseline seven-development-capture pipeline is built and reusable on Kaggle**:
 cleaned envelopes → field-controlled text → token-bounded chunks → MiniLM embeddings →
 capture-scoped Chroma retrieval. Fresh-host restore, checksum verification, stored-count

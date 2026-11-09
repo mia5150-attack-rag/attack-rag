@@ -1,6 +1,8 @@
 # Timestamp offsets (D36, option A)
 
-Written 2026-11-08 by Michel, drafted with an AI assistant. Status: proposed in D36. Michael owns the cleaner.
+Written 2026-11-08 by Michel, drafted with an AI assistant. D36 option A adopted for pipeline
+implementation after Xin reported agreement with Michel on 2026-11-08. Michael owns the cleaner.
+Kaggle migration acceptance is tracked separately in [PIPELINE_STATUS](PIPELINE_STATUS.md).
 
 ## Problem
 
@@ -54,8 +56,10 @@ from the one that defined the offset.
   holds more than 1% of events.
 - Frozen query windows use `@timestamp`. Whether they agree with the canonical time in the 15 offset captures is not examined.
 - Canonical time is index metadata. Retained evidence text carries the original timestamp fields.
-- Existing cleaned data and index metadata predate this rule and need regenerating
-  (`scripts/clean_otrf_data.py`). Whether embeddings also need recomputing is not confirmed.
+- Existing cleaned data and index metadata predate this rule and need regenerating.
+  The versioned migration below reuses vectors only if every regenerated part ID, text
+  and non-time metadata field matches; it verifies vectors remain bit-for-bit unchanged.
+  A mismatch stops the migration, rather than silently reusing a stale embedding.
 
 ## Reproduce
 
@@ -64,3 +68,35 @@ python scripts/measure_timestamp_offsets.py     # about 40 s, rewrites configs/t
 python scripts/clean_otrf_data.py               # applies the table
 pytest tests/test_timestamp_offsets.py
 ```
+
+## Apply to the saved development index
+
+Do not remeasure offsets on test data or regenerate all captures during development.
+Use the committed offset table and regenerate only the seven development captures.
+Keep the verified baseline Dataset/index unchanged; write a separate timestamp-policy
+identity. Unknown canonical times are omitted from Chroma metadata, not replaced with
+guessed values; the event itself is retained.
+
+```text
+python scripts/prepare_dev_captures.py --output-dir /NEW/cleaned-dev
+python scripts/migrate_timestamp_index.py --source-index /RESTORED/7c4ed16a166a2f1c --input-dir /NEW/cleaned-dev --output-root /NEW/indexes --platform kaggle --device cuda:0 --verify-searches
+```
+
+Paths above are placeholders, not literal commands to run unchanged. The migration
+requires the baseline's pinned packages, tokenizer revision, clean named commit and
+one visible T4. It copies the baseline store, regenerates every chunk for comparison,
+updates timestamp metadata only, checks deletions of unresolved timestamps and compares
+48 frozen development questions at k=5/10/20/50 before/after. Ranking differences are
+reported, not hidden or automatically interpreted as quality gains.
+
+For Xin's private Kaggle run, `scripts/run_kaggle_timestamp_migration.py` orchestrates
+setup, isolated Kaggle 2.2.5 client, explicit baseline version 1, checksums, migration,
+immediate new private index backup, download verification, seven-capture validation,
+restored query and a separate private checks backup. Supply `MIGRATION_KAGGLE_TOKEN`
+from Kaggle Secrets in a child environment, never in arguments or source. Launch with
+`--run-dir /kaggle/working/runs/NEW-RUN-NAME` from the pinned checkout. No collaborators
+are added and no evidence should be printed into the shared notebook (D6).
+
+This fixes accepted host-clock offsets in **canonical metadata**, not every timestamp
+disagreement. Frozen question windows and original timestamp strings in evidence remain
+unchanged. Do not introduce hard time filtering until their basis has been reconciled.

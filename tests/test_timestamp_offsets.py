@@ -5,13 +5,22 @@ from pathlib import Path
 import pytest
 
 from attack_rag.ingest.clean import (CleaningReport, apply_offset_table, clean_member_stream, extract_canonical,
-                                     load_offset_table)
+                                     load_offset_table, format_iso_utc, parse_iso_timestamp)
 
 HOST = "WKS01.lab.local"
 SEC = {"Channel": "Security", "EventID": 4688, "Hostname": HOST, "@timestamp": "2020-10-18T03:50:06.220Z",
        "TimeCreated": "2020-10-18T03:50:06.220Z"}
 SYS = {"Channel": "Microsoft-Windows-Sysmon/Operational", "EventID": 1, "Hostname": HOST,
        "@timestamp": "2020-10-18T03:50:06.220Z", "UtcTime": "2020-10-18 10:50:06.218"}
+
+
+@pytest.mark.parametrize(('raw', 'expected'), [
+    ('2020-01-01T02:00:00+02:00', '2020-01-01T00:00:00Z'),
+    ('2020-01-01T23:30:00-02:00', '2020-01-02T01:30:00Z'),
+    ('2020-01-01T02:00:00.123+02:00', '2020-01-01T00:00:00.123Z'),
+])
+def test_utc_format_converts_aware_time_instead_of_relabelling(raw, expected):
+    assert format_iso_utc(parse_iso_timestamp(raw)) == expected
 
 
 def canon(raw, offsets, cid="C1"):

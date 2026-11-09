@@ -79,6 +79,8 @@ def format_iso_utc(dt: datetime) -> str:
 
     If microsecond is present, outputs 3 millisecond digits.
     """
+    # Appending Z must not relabel a non-UTC wall clock as UTC.
+    dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
     if dt.microsecond:
         return dt.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
