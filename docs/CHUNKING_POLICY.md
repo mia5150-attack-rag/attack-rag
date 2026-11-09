@@ -40,6 +40,19 @@ ranking effects of repeated context, and no demonstrated attribution improvement
 background-word contamination and exact-identifier matching still need analysis. Full data
 formatting success is not a retrieval-quality or semantic-cleaning audit.
 
+## Canonical timestamp metadata follow-up — 2026-11-08
+
+Timestamp follow-up (2026-11-08): D36 option A is now settled. See
+[timestamp policy](TIMESTAMP_OFFSETS.md) and [Kaggle D36 runbook](KAGGLE_D36_RUN.md).
+It changes canonical index timestamps, not this field allowlist, text formatter,
+256/128-token splitting or retrieval ranking policy. The separate migration rejects
+any changed text/part IDs, verifies vectors are unchanged and removes timestamp metadata
+when the canonical time is unresolved; it does not remove the event. The index manifest
+adds `timestamp_policy: D36-option-A-v1` and the offset-table hash. Original time fields
+remain in evidence, so Qwen-context integration must distinguish them from canonical
+metadata; frozen query windows are not silently shifted. This does not adopt the
+service-field experiment below.
+
 ## Separate experimental service-field variant — 2026-11-07
 
 Default `cleaned-expanded-v1` is unchanged. Experimental script

@@ -15,6 +15,12 @@ Local tests: 196 passed / 1 existing expected failure. Kaggle run/backup accepta
 the new variant is pending; the historical baseline is still the verified artifact.
 See [timestamp policy and migration](TIMESTAMP_OFFSETS.md). No frozen query windows,
 hard time filters, held-out events or Qwen prompts are changed.
+Execution commit `2a33faeca84587b7a42d860dd79000a8473d7333` is published. Kaggle setup
+also passed 196 tests / 1 existing expected failure; explicit baseline-v1 download and
+2,169 checksum checks passed. `d36-migration-01` is running the complete text/vector
+verification. Notebook Version **6**, `D36 timestamp migration launcher - 2a33fae`,
+saved successfully with Quick Save and **Never save output**; this is code publication,
+not acceptance of the still-running index. [D36 runbook](KAGGLE_D36_RUN.md).
 
 The **baseline seven-development-capture pipeline is built and reusable on Kaggle**:
 cleaned envelopes → field-controlled text → token-bounded chunks → MiniLM embeddings →
@@ -24,7 +30,7 @@ human retrieval-quality acceptance are separate unfinished milestones.
 
 - Code used: `2e01dc1533b6dbfe4e4786b3105460c0de07669e`.
   Remote `main` subsequently advanced through `4fdfb71` with timestamp-cleaner changes
-  (D36 proposal), answer parsing/resolution and a starting-prompt proposal. The saved
+  (D36, now settled), answer parsing/resolution and a starting-prompt proposal. The saved
   index is a verified baseline at the older SHA, not a validation of those newer changes.
   Restore with the named build commit/packages; assess new cleaning/index metadata
   compatibility in a separate versioned follow-up before switching the reference run.

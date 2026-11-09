@@ -23,11 +23,11 @@ events / 276,228 chunks, fresh-host download/checksums, restored search and seve
 integrity/search validation (48 questions / 192 searches). This does not reproduce the
 E1–E8 quality comparisons on the shared Kaggle index, establish Qwen accuracy, or adopt a
 new retrieval algorithm. Default chunking, embedding and retrieval policy remain unchanged.
-New team commits through `4fdfb71` subsequently changed timestamp cleaning (D36 proposal)
+New team commits through `4fdfb71` subsequently changed timestamp cleaning (D36, now settled)
 and added answer parsing/resolution. They are not covered by the saved index's pinned
-`2e01dc1` acceptance run. Preserve that baseline; review approvals and cleaned/index
-metadata compatibility separately before generating a new reference artifact. Whether
-unchanged evidence vectors can be reused requires a checked comparison, not an assumption.
+`2e01dc1` acceptance run. Preserve that baseline; validate cleaned/index metadata
+compatibility separately before accepting a new reference artifact. Whether unchanged
+evidence vectors can be reused requires the checked comparison in the D36 follow-up above.
 
 Known-good private index: `xindmia/attack-rag-dev-baseline-55b62da3/1`.
 Separate verified private evidence: `xindmia/attack-rag-dev-validation-2e3d1994/1`.
