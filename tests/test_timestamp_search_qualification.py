@@ -37,3 +37,10 @@ def test_equal_text_bag_is_not_equal_context_order():
     result = audit.compare_hits([row('a', text='one'), row('b', text='two')],
                                 [row('b', text='two'), row('a', text='one')])
     assert result['text_multiset_equal'] and not result['ranked_text_equal']
+
+
+def test_underfilled_results_are_not_reported_as_equal_payloads():
+    result = audit.compare_hits([row('a'), row('b')], [row('a')])
+    assert not result['membership_equal'] and not result['score_multiset_equal']
+    assert not result['text_multiset_equal'] and not result['ranked_text_equal']
+    assert result['retained_ids'] == 1

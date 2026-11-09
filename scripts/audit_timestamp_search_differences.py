@@ -12,6 +12,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -40,6 +41,8 @@ def compare_hits(before, after):
 
 
 def records(store, hits):
+    if not hits:
+        return []
     import numpy as np
     result = store.collection.get(ids=[h.chunk.chunk_id for h in hits], include=['embeddings'])
     vectors = {key: hashlib.sha256(np.asarray(vector, dtype='<f4').tobytes()).hexdigest()
@@ -57,16 +60,27 @@ def main():
     parser.add_argument('--paired-log', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--all-pairs', action='store_true', help='Qualify every frozen dev search, not only initial differences')
+    parser.add_argument('--previous-attempt-dir', type=Path, help='Preserve an earlier partial private audit in the new backup')
     parser.add_argument('--storage-packages', type=Path, help='Optional isolated Kaggle client; enables private backup')
     parser.add_argument('--owner', default='xindmia')
     args = parser.parse_args()
     token = os.environ.pop('MIGRATION_KAGGLE_TOKEN', None)
     os.environ.pop('KAGGLE_API_TOKEN', None)
     args.output_dir.mkdir(parents=True, exist_ok=False)
+    if args.previous_attempt_dir:
+        previous = args.previous_attempt_dir / 'differences.jsonl'
+        shutil.copyfile(previous, args.output_dir / 'previous_failed_pairs.jsonl')
+        (args.output_dir / 'previous_attempt.json').write_text(json.dumps({
+            'commit': 'd12fa4f563b2636b6c834acea55d5be18b2f8c01',
+            'completed_pairs': sum(1 for _ in previous.open()),
+            'failure': 'Unexpected scope/count assertion; exact returned counts were not recorded'}))
     started = time.monotonic()
     import torch
     runtime = validate_runtime('cuda:0', 'kaggle', torch, git_state(), os.environ.get('EXPECTED_COMMIT'))
     dev = development_capture_ids(Path('data/eval/splits/split_v1.csv'))
+    migration_audit = json.loads((args.migrated_index / 'timestamp_audit.json').read_text())
+    if migration_audit['status'] != 'complete' or set(migration_audit['per_capture']) != set(dev):
+        raise ValueError('Require the completed seven-dev migration audit')
     source, migrated, restored = [ChromaStore(str(p / 'chroma'), 'cleaned_events') for p in
                                   (args.source_index, args.migrated_index, args.restored_index)]
     manifests = [json.loads((p / 'manifest.json').read_text()) for p in
@@ -93,16 +107,29 @@ def main():
     embedder = build_embedder({'model': manifests[0]['model'], 'revision': manifests[0]['revision'],
                               'device': 'cuda:0', 'local_files_only': True})
     pooled = Counter()
+    (args.output_dir / 'run.json').write_text(json.dumps({**runtime, 'selected_pairs': len(selected),
+        'started_utc': datetime.now(timezone.utc).isoformat(), 'index_id': args.migrated_index.name}, indent=2))
     with (args.output_dir / 'differences.jsonl').open('x') as output:
         for pair in selected:
             q = queries[pair['query_id']]; k = pair['k']
             vector = embedder.embed([q['text']])[0]
             runs = {}
+            returned_counts = {}
+            expected = min(k, migration_audit['per_capture'][q['capture_id']]['parts'])
             for label, store in (('baseline', source), ('migrated', migrated), ('restored', restored)):
                 hits = store.query(vector, k, [q['capture_id']])
                 again = store.query(vector, k, [q['capture_id']])
-                if len(hits) != k or any(h.chunk.capture_id != q['capture_id'] for h in hits + again):
-                    raise ValueError('Unexpected scope/count')
+                if any(h.chunk.capture_id != q['capture_id'] for h in hits + again):
+                    raise ValueError('Unexpected capture scope: stop qualification')
+                if len(hits) > k or len(again) > k:
+                    raise ValueError('Backend returned more than requested k')
+                # Underfilled ANN results are a measured retrieval limitation, not
+                # something the audit may hide or replace with synthetic hits.
+                returned_counts[label] = {'first': len(hits), 'repeat': len(again), 'expected': expected}
+                pooled[label + '_underfilled'] += len(hits) < expected
+                pooled[label + '_repeat_underfilled'] += len(again) < expected
+                pooled[label + '_empty'] += not hits
+                pooled[label + '_returned_hits'] += len(hits)
                 runs[label] = records(store, hits)
                 pooled[label + '_repeat_ranked_ids_equal'] += [h.chunk.chunk_id for h in hits] == [h.chunk.chunk_id for h in again]
             comparisons = {'baseline_vs_migrated': compare_hits(runs['baseline'], runs['migrated']),
@@ -112,7 +139,11 @@ def main():
                 for key, value in values.items():
                     if isinstance(value, bool):
                         pooled[label + '_' + key] += value
-            output.write(json.dumps({'query_id': q['query_id'], 'k': k, 'comparisons': comparisons, 'runs': runs}) + '\n')
+            output.write(json.dumps({'query_id': q['query_id'], 'k': k, 'returned_counts': returned_counts,
+                                     'comparisons': comparisons, 'runs': runs}) + '\n')
+            output.flush()
+            (args.output_dir / 'progress.json').write_text(json.dumps({'completed_pairs': pooled['audited_pairs'],
+                'selected_pairs': len(selected), 'wall_seconds': round(time.monotonic()-started, 2)}))
     summary = {**runtime, 'status': 'completed', 'selected_pairs': len(selected), 'pooled': dict(pooled),
                'scope': 'all 192 development searches' if args.all_pairs else 'initially differing development searches',
                'ended_utc': datetime.now(timezone.utc).isoformat(),
