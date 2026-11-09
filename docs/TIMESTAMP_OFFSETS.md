@@ -71,6 +71,21 @@ pytest tests/test_timestamp_offsets.py
 
 ## Apply to the saved development index
 
+Implementation checkpoint (2026-11-08 ET): the separate seven-dev index was created
+at `2a33fae`, with 100,090 events / 276,228 parts and exact text/vector preservation.
+Its opaque private backup was restored on Kaggle at `46ceb80`, with 2,174 matching file
+hashes, seven capture audits / 192 searches and a five-hit smoke query. Use
+[the D36 restore guide](KAGGLE_D36_RESTORE.md); no rebuild is needed for team use.
+The older baseline is retained. Current tests passed locally and on Kaggle: 203 passed,
+1 existing expected failure. Extended all-search rank/count qualification is tracked
+in [the improvement log](RETRIEVAL_IMPROVEMENT_LOG.md); it is not an accuracy result.
+
+In this dev subset, 250,208 part timestamps changed formatting only and 11,021 old
+unsupported timestamps were removed; no non-zero measured host correction was applied.
+This is not a new real-offset validation. 6,464 events remain unresolved and all remain
+indexed. Original field conflicts are intentionally retained. Question windows and
+model-visible raw time strings have not been reconciled by this migration.
+
 Do not remeasure offsets on test data or regenerate all captures during development.
 Use the committed offset table and regenerate only the seven development captures.
 Keep the verified baseline Dataset/index unchanged; write a separate timestamp-policy

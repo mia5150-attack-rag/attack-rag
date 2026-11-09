@@ -1,5 +1,9 @@
 # Restore the saved dev index on Kaggle — no rebuild
 
+This guide preserves the **older baseline**. For the newer D36 timestamp-policy index,
+use [KAGGLE_D36_RESTORE](KAGGLE_D36_RESTORE.md), which uses the verified opaque backup
+and individual-file download route. Do not mix the two guides' code/index/checksum pins.
+
 For **Michael/Xin and their coding agents**. Michel should use pooled status documents
 only under D6: this index and the query output contain log evidence. Sharing Dataset
 access does not change that rule.

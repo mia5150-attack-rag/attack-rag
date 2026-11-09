@@ -7,7 +7,10 @@ Read [PIPELINE_STATUS](PIPELINE_STATUS.md) for actual run acceptance and artifac
 
 ## Execution pin and prerequisites
 
-- Migration code: `2a33faeca84587b7a42d860dd79000a8473d7333`.
+- Accepted index build code: `2a33faeca84587b7a42d860dd79000a8473d7333`.
+- Current runner/transport/qualification code: `d7f7508e9d2aa4fd22105d22c8d75e18871eacee`.
+- For ordinary team use, prefer [restore and search](KAGGLE_D36_RESTORE.md), not this
+  migration exercise. The saved index was restored/validated on Kaggle under `46ceb80`.
 - Private notebook `smichelhebert/attack-rag-trial`; do **not** Run All. Older trial
   and debugging cells are historical. Only the new D36 launcher/monitor are needed.
 - Internet on, T4 x2 allocation, `CUDA_VISIBLE_DEVICES=0` before torch imports.
@@ -18,7 +21,7 @@ Read [PIPELINE_STATUS](PIPELINE_STATUS.md) for actual run acceptance and artifac
 
 ## Launch from a verified checkout
 
-Securely clone/check out the full SHA above, using the first-cell authentication pattern
+Securely clone/check out the current runner SHA above, using the first-cell authentication pattern
 in [KAGGLE_RESTORE_QUICKSTART](KAGGLE_RESTORE_QUICKSTART.md), with the new SHA and a new
 checkout path such as `/kaggle/working/attack-rag-d36`. The clone must be clean.
 Do not use a credential-bearing remote URL. Then run this operational wrapper:
@@ -28,7 +31,7 @@ import os, subprocess, sys
 from pathlib import Path
 from kaggle_secrets import UserSecretsClient
 
-COMMIT = "2a33faeca84587b7a42d860dd79000a8473d7333"
+COMMIT = "d7f7508e9d2aa4fd22105d22c8d75e18871eacee"
 repo = Path("/kaggle/working/attack-rag-d36")
 run = Path("/kaggle/working/runs/d36-migration-NEW")
 os.environ["EXPECTED_COMMIT"] = COMMIT
@@ -69,7 +72,8 @@ It does not add Dataset collaborators or change notebook sharing.
    including deletion of old guessed times when the new canonical value is unresolved.
 5. Verify all document vectors are unchanged, counts/scope match, and compare the
    same 48 query vectors on both stores at k=5/10/20/50. Report ranking differences.
-6. Immediately save a **new private version-1 index Dataset**, download it again,
+6. Immediately save a **new private version-1 index Dataset** as an opaque container,
+   download its two named files through the individual-file API, unpack/verify it,
    verify all checksums, then run seven-dev integrity/search validation and a scoped
    five-hit smoke query on that restored copy.
 7. Save and verify a separate private checks Dataset. Index and check artifacts have
@@ -110,3 +114,17 @@ If any document or non-time metadata differs, migration stops: do not bypass the
 A reviewed full rebuild may then be needed. Preserve the failed run and old baseline.
 If an upload is created but not yet downloadable, keep the session/run available until
 its explicit version-1 download works. A creation response alone is not acceptance.
+
+## Recorded transport repair
+
+The original `2a33fae` full migration completed, but its bulk ZIP Dataset download
+returned 403/404 despite private metadata, a file listing and “ready” status. The
+individual-file endpoint worked. Recovery code `46ceb80` saved the unchanged store
+as a header-marked `private-backup.bin` plus `backup-checksums.json`; the committed
+unpacker verifies the archive and rejects traversal, symlinks and overwrites.
+The saved copy passed all 2,174 hashes, seven dev audits, 192 searches and a five-hit
+query. No second chunking/indexing pass or document embedding was performed.
+
+The current runner uses this transport. The index still records its true build
+commit `2a33fae`; the recovery and later diagnostic commits do not retroactively
+change that identity. Newly rebuilding from the current runner creates a new identity.

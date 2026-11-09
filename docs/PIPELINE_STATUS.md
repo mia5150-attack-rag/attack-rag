@@ -7,20 +7,49 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 ## Current handoff — 2026-11-08
 
-**D36 follow-up in progress:** Xin reports agreement with Michel to adopt option A and
-authorizes a separate Kaggle index migration. The cleaner already applies measured
-per-host offsets; new migration code verifies all text/part IDs before reusing vectors,
-changes timestamp metadata only, and preserves the accepted baseline below.
-Local tests: 196 passed / 1 existing expected failure. Kaggle run/backup acceptance for
-the new variant is pending; the historical baseline is still the verified artifact.
-See [timestamp policy and migration](TIMESTAMP_OFFSETS.md). No frozen query windows,
-hard time filters, held-out events or Qwen prompts are changed.
-Execution commit `2a33faeca84587b7a42d860dd79000a8473d7333` is published. Kaggle setup
-also passed 196 tests / 1 existing expected failure; explicit baseline-v1 download and
-2,169 checksum checks passed. `d36-migration-01` is running the complete text/vector
-verification. Notebook Version **6**, `D36 timestamp migration launcher - 2a33fae`,
-saved successfully with Quick Save and **Never save output**; this is code publication,
-not acceptance of the still-running index. [D36 runbook](KAGGLE_D36_RUN.md).
+**D36 engineering migration accepted; extended qualification follow-up below.**
+The new separate index is `34e71f6f168516b1`, built at `2a33fae` from the seven
+dev captures: **100,090 events / 276,228 parts**. Every regenerated document/part ID
+matched, every stored vector was verified unchanged, and no document embeddings were
+computed. Only timestamp metadata changed; the older baseline is preserved.
+
+- New private index: `xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`.
+- Verified private checks: `xindmia/attack-rag-dev-d36-checks-opaque-c3d7461d/1`.
+- Recovery at `46ceb80`: 2,174 downloaded/unpacked file hashes, seven capture audits,
+  48 dev questions / 192 searches and a five-hit restored smoke query passed.
+  Private checks backup also downloaded and verified (10 files).
+- Metadata changes: 250,208 formatting-only; 11,021 old unsupported timestamps removed;
+  14,999 parts unchanged. All events remain indexed; 6,464 events have unresolved
+  canonical time. No non-zero measured offset was applied in these seven captures.
+- Initial paired searches: 186/192 identical ranked IDs/scores (1e-7 tolerance);
+  all 192 scoped/nonempty. Six-case follow-up at `46ceb80` found matching text
+  **multisets** and score multisets on all six, not a proof of identical context order.
+  See the improvement log for limits and the extended all-search check.
+- Current code `d7f7508`: **203 passed / 1 existing expected failure**, locally and
+  on Kaggle. Code changes after the build add backup transport and diagnostics,
+  not new cleaning fields, chunk text, vectors or a ranking policy.
+
+Use [the D36 restore guide](KAGGLE_D36_RESTORE.md) for team execution; no rebuild is
+needed. No collaborators were added to the new private artifacts: Michael needs
+separate access. Michel remains outside evidence/indices/private outputs (D6).
+Frozen query windows, hard time filtering, held-out events and Qwen prompts are unchanged.
+
+**Extended audit checkpoint:** the initial all-search audit at `d12fa4f` stopped
+after 51 pairs on an exact-k/scope assertion; minimum dev size is 388 parts, so lack
+of available data does not explain a short result set. The corrected `d7f7508`
+audit keeps a strict scope guard and records actual/expected first/repeat counts,
+underfills, empty results and exact evidence order; it does not change retrieval.
+Its private backup `xindmia/attack-rag-dev-d36-search-audit-b952172e/1` is visible
+with checksum/container files, meaning the comparison loop reached backup creation.
+Its pooled results and download verification are not yet read back: the notebook
+editor became blank, and independent browser download is awaiting Safari permission.
+Do not claim all-192 evidence-order equivalence or diagnose the underfill cause yet.
+
+Notebook Version **6**, `D36 timestamp migration launcher - 2a33fae`, saved with
+Quick Save / Never save output. Recovery/audit launchers were added to the saved
+draft, but a newer notebook version is not yet verified. Do not Run All or reuse
+the old bulk-download recipe; use the current GitHub restore guide.
+GPU shutdown/accounting and final notebook publication are pending editor recovery.
 
 The **baseline seven-development-capture pipeline is built and reusable on Kaggle**:
 cleaned envelopes → field-controlled text → token-bounded chunks → MiniLM embeddings →

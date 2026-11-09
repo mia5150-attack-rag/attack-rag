@@ -6,7 +6,8 @@ Local experiments are exploratory, not reported Kaggle results or adopted retrie
 
 ## Current checkpoint — 2026-11-08
 
-**D36 implementation follow-up:** Xin reports agreement with Michel to proceed.
+**D36 implementation follow-up (engineering accepted; extended qualification pending):**
+Xin reports agreement with Michel to proceed.
 Rationale: treating locally recorded `@timestamp` as UTC separated related channels
 by hours. Adopt measured per-(capture, host) corrections, leave unsupported times
 unresolved and preserve raw evidence. A new dev-only metadata migration makes a
@@ -14,9 +15,10 @@ separate store and checks every regenerated part/document/non-time field before
 reusing vectors, including bitwise vector verification and explicit removal of old
 unresolved timestamps. This avoids unnecessary embedding work without assuming text
 is unchanged. Unit coverage includes actual Chroma metadata deletion and explicit
-timezone-offset formatting. Kaggle paired searches, restore and backup are pending;
-record actual results here before switching the handoff. Frozen windows remain an
-open compatibility issue. No E1–E8 retrieval algorithm is adopted by D36.
+timezone-offset formatting. Kaggle restore/backup and the seven-dev engineering sweep
+passed; use [the new restore guide](KAGGLE_D36_RESTORE.md). Initial ranked-ID differences
+and the unfinished read-back of the extended all-search audit are recorded below.
+Frozen windows remain an open compatibility issue. No E1–E8 algorithm is adopted by D36.
 
 Baseline Kaggle migration and **engineering acceptance** are complete: 100,090 development
 events / 276,228 chunks, fresh-host download/checksums, restored search and seven-dev
@@ -40,6 +42,84 @@ or prompt-tuning material. Confirm whether his technical index access is needed.
 Dataset permissions were changed by this documentation update.
 
 ## Purpose and record format
+
+### D36: canonical timestamp metadata and transport qualification — 2026-11-08 ET
+
+**Why:** some original clocks disagree by hours; unverified local times must not be
+presented as trusted UTC. D36 was settled by the team. Michael's cleaner already
+applies the committed per-(capture, host) table; Xin's task was to carry that policy
+through the saved dev index without silently changing evidence or hiding regressions.
+
+**Implementation:** `migrate_timestamp_index.py` copies the quiescent baseline to a
+new identity, regenerates every token part, rejects changed text/IDs/non-time metadata,
+updates timestamp metadata only (including explicit deletion for unresolved values),
+and verifies every persisted float32 vector is unchanged. A UTC-formatting edge case
+was fixed: an explicitly offset-aware datetime must be converted to UTC before adding Z.
+The field allowlist, 256/128 token policy, MiniLM snapshot and ranking strategy are unchanged.
+
+**Observed seven-dev results:** 100,090 retained events / 276,228 parts; all documents
+and vectors match, zero document embeddings computed. Part-level categories:
+
+| Timestamp category | Parts |
+| --- | ---: |
+| Same instant, formatting normalised | 250,208 |
+| Old unsupported canonical time removed | 11,021 |
+| Unchanged | 14,999 |
+| Changed instant or newly resolved time | 0 |
+
+6,464 events have unresolved canonical time; none were discarded. 86,228 events still
+flag original time-field conflicts, intentionally: raw fields and conflict evidence
+are preserved, not rewritten to make the flags disappear. No accepted non-zero host
+offset was applied in this development subset. The implementation is exercised here,
+but real non-zero-offset effectiveness relies on Michel's prior cross-channel checks
+and the cleaner's synthetic tests, not a new empirical claim from these seven captures.
+
+**Storage acceptance:** build `2a33fae`, index `34e71f6f168516b1`. The first private
+ZIP artifact (`...d36-index-002b0fd2/1`) listed private/ready but bulk download returned
+403/404. The individual-file endpoint worked. Recovery `46ceb80` saved an opaque
+container and checksum JSON, downloaded both, unpacked safely and verified **2,174
+files** before opening Chroma. New private artifact:
+`xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`. Seven capture audits / 48 questions /
+192 searches and a five-hit restored smoke query passed. Separate private checks
+`xindmia/attack-rag-dev-d36-checks-opaque-c3d7461d/1` downloaded/verified (10 files).
+No second indexing pass, extra fields, permission grants or held-out events were used.
+The older baseline `...baseline-55b62da3/1` remains intact. Bulk-download failure cause
+is not established; the working alternate transport is not a claim to have fixed Kaggle.
+
+**Retrieval stability:** initial paired queries used one query vector for both stores,
+at k=5/10/20/50. 186/192 had identical ranked IDs and scores (absolute tolerance 1e-7);
+all 192 were scoped/nonempty. This is not perfect ranked-ID equivalence. Initial logs
+recorded comparison booleans only; later code also records private IDs/scores/text hashes
+so future discrepancies can be reconstructed. Original differing IDs were not saved,
+so their exact original payload differences cannot be reconstructed retrospectively.
+
+A six-configuration replay at `46ceb80` found:
+
+- Baseline vs migrated: ranked IDs/membership equal on 3/6; score multisets and exact
+  text multisets equal on 6/6; vector-hash multisets equal on 5/6. This compares alternative
+  selected candidates; it does not contradict bitwise preservation of every vector by ID.
+- Migrated vs downloaded copy: ranked IDs, scores, text/vector multisets equal on 6/6.
+- Repeated calls within each of the three stores: ranked IDs stable on 6/6.
+
+These observations are consistent with duplicate/tied candidates, not proof of the ANN
+mechanism or of identical ordered Qwen context. Equal evidence bags can still differ in
+order, affecting a downstream context budget. No tie-breaking/ranking change was adopted.
+
+**Extended qualification:** an all-192 replay at `d12fa4f` stopped after 51 pairs at
+an exact-k/scope assertion. Minimum dev size is 388 parts, so a small corpus is not the
+explanation. `d7f7508` separates the scope safety guard from count diagnostics: it records
+actual/expected first/repeat counts, underfilled/empty results, ranked IDs, scores and
+exact evidence order, without changing or inventing retrieval hits. It preserves the
+earlier partial attempt in its private backup. Local and Kaggle tests: **203 passed,
+1 existing expected failure**. Private audit `xindmia/attack-rag-dev-d36-search-audit-b952172e/1`
+was created and its file listing is visible; final pooled results/read-back are pending
+because the editor became blank and browser download requires Safari approval. Do not
+infer that the complete text-order check passed, or attribute any underfill to D36 yet.
+
+**Still open:** canonical times vs frozen @timestamp-based question windows; original
+time fields remain in model-visible evidence; unsupported clocks; independent recipient
+execution/access; human relevance checks; Qwen attribution. No hard time filters, query
+rewrites or accuracy/production claims follow from this engineering milestone.
 
 Keep implemented engineering improvements and experimental candidates together, without
 calling every experiment an improvement. For each change record: problem, rationale,

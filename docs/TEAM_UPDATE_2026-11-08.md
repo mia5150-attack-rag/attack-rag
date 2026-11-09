@@ -1,5 +1,8 @@
 # Team update — RAG pipeline, 8 November 2026
 
+Evening update: see the D36 follow-up below for the newer timestamp-policy index;
+the earlier baseline handoff is retained as a dated record.
+
 Hi Michael and Michel,
 
 The baseline RAG retrieval pipeline is now built and tested on Kaggle for our **seven
@@ -62,3 +65,30 @@ Supporting documents: [Pipeline status](PIPELINE_STATUS.md) and
 for Michael and his coding agent is in the [restore-only quickstart](KAGGLE_RESTORE_QUICKSTART.md):
 exact pins, Secrets, checksum verification and one scoped search, without rebuilding.
 The historical build/full-validation procedure remains in [Kaggle runbook](KAGGLE_DEV_RUN.md).
+## D36 follow-up for the team — 8 Nov, evening ET
+
+Michel's timestamp policy is carried through a separate Kaggle dev index. All 100,090
+events / 276,228 chunks retain identical text and vectors; only canonical timestamp
+metadata changed. The original baseline is preserved. No document re-embedding or
+held-out evaluation was performed.
+
+The new private index (`xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`) was downloaded,
+unpacked and verified against 2,174 hashes, then passed seven capture audits / 48 questions /
+192 searches and a five-hit smoke query. Validation records are separately backed up.
+Use [D36 restore/search instructions](KAGGLE_D36_RESTORE.md), not a rebuild or the old
+bulk-download procedure. Michael needs access to this new private Dataset; no automatic
+invitations were sent. Michel should use pooled docs only under D6.
+
+Timestamp changes in the dev data were formatting normalisation and removal of unsupported
+canonical times; all events are retained. This subset did not exercise a non-zero measured
+host offset. Frozen question windows and original raw time fields remain a separate concern.
+
+The initial search comparison had 186/192 identical ranked-ID results. Six-case follow-up
+found matching text bags/scores; the extended all-search order/count audit has created
+a private backup, but its final pooled results are not yet read back because of a blank
+Kaggle editor and a Safari download-permission prompt. This is not yet a claim of complete
+retrieval equivalence. All code is on GitHub; 203 tests passed locally and on Kaggle,
+plus one existing expected failure. Notebook Version 6 is saved; newer draft publication
+and GPU shutdown are pending the UI recovery. No Qwen accuracy claim is made.
+
+See [pipeline status](PIPELINE_STATUS.md) and [improvement log](RETRIEVAL_IMPROVEMENT_LOG.md).
