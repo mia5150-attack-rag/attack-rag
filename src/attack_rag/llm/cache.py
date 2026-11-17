@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -33,8 +34,54 @@ class CachedClient:
     """
 
     def __init__(self, inner: LLMClient, cache_dir: Path, identity: dict[str, Any]):
-        raise NotImplementedError
+        self.inner = inner
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.identity = dict(identity)
+        self.model = str(identity.get("model", ""))
+        self.adapter = identity.get("adapter")
+        self.quantization = identity.get("quantization")
+        self.name = getattr(inner, "name", "cached")
 
     def generate(self, prompt: str, *, system: str | None = None, max_tokens: int = 1024,
                  temperature: float = 0.0, seed: int | None = None) -> LLMResponse:
-        raise NotImplementedError
+        key = cache_key(
+            model=self.model,
+            adapter=self.adapter,
+            quantization=self.quantization,
+            prompt=prompt,
+            system=system,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            seed=seed,
+        )
+        entry_path = self.cache_dir / f"{key}.json"
+        if entry_path.is_file():
+            data = json.loads(entry_path.read_text(encoding="utf-8"))
+            return LLMResponse(
+                text=data["text"],
+                model=data["model"],
+                usage=data.get("usage", {}),
+                adapter=data.get("adapter"),
+                quantization=data.get("quantization"),
+            )
+
+        resp = self.inner.generate(
+            prompt,
+            system=system,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            seed=seed,
+        )
+        payload = {
+            "key": key,
+            "text": resp.text,
+            "model": resp.model,
+            "usage": dict(resp.usage),
+            "adapter": resp.adapter,
+            "quantization": resp.quantization,
+        }
+        tmp_path = self.cache_dir / f"{key}.tmp"
+        tmp_path.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp_path, entry_path)
+        return resp

@@ -86,9 +86,8 @@ def test_validate_chunks_rejects_any_leaky_chunk():
         validate_chunks([ok, bad])
 
 
-# --- prompt contamination control (pending implementation) ---------------
+# --- prompt contamination control ----------------------------------------
 
-@pytest.mark.xfail(raises=NotImplementedError, strict=False, reason="format_context not implemented yet")
 def test_context_contains_event_text_but_no_identifiers():
     chunk = LogChunk("CAP-SECRET-123:0001", "CAP-SECRET-123", "powershell.exe -enc AAAA",
                      {"capture_id": "CAP-SECRET-123", "host": "WIN10"})
