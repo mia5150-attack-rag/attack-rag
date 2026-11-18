@@ -30,6 +30,11 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-17)
+
+- Instructor email (item 20) sent on Mon 16 Nov (Michel, reported 2026-11-17). Recipients, wording and any reply are
+  not recorded here.
+
 ### Update (2026-11-08, evening, check-in sent)
 
 - Progress update emailed to the instructor side on Sun 8 Nov at 19:38 (Michel, subject "Project Update: MIA 5150 B00, Group 21"). To: Jatin Kumar (TA). Cc: Imran Ahmad, Michael, Xin. Sent by email because no submission option for the check-in was found in Brightspace. The email offers to resubmit wherever the instructor prefers.
@@ -192,7 +197,7 @@ Points that need the team:
 | 17 | ~~Prepare the 6 Nov check-in: working number, blockers, plan.~~ Update emailed 2026-11-08 19:38 (see update above; blockers not listed in it). Fine-tuning decision (D13 conditional) still open, left open in the email | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
-| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send | Michel |
+| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded | Michel |
 | 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
 | 22 | Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU | Michel |
 | 23 | Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael |
