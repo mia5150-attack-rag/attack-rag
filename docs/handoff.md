@@ -34,6 +34,30 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 - Instructor email (item 20) sent on Mon 16 Nov (Michel, reported 2026-11-17). Recipients, wording and any reply are
   not recorded here.
+- D13 (tuned arm): still being evaluated (Michel, 2026-11-17). The 13 and 15 Nov decision dates passed.
+- Xin expects to finish the indexing by the weekend of 21 to 22 Nov (reported by Michel, 2026-11-17).
+- Commits since the 8 Nov entries, read from `git log` and the docs they touched (written with an AI assistant; no
+  file under `data/labels/` or `data/processed/` opened, D6):
+  - Xin, 8 to 9 Nov (`2a33fae` to `9242c72`): the seven-capture development index was migrated to the D36 timestamps
+    on Kaggle as a separate index (100,090 events, 276,228 parts; text and vectors unchanged, no re-embedding) and
+    restored with 2,174 file hashes matching. All-192-search audit: migrated and restored copies agree on 192 of 192;
+    against the pre-D36 baseline, ranked IDs agree on 186 of 192, one k=50 search changes selected evidence and needs
+    private review, and five searches underfill in every store (cause not diagnosed). Restore fidelity only; no
+    relevance or accuracy claim. Use `docs/KAGGLE_D36_RESTORE.md`. Michael needs access to the new private dataset.
+    Frozen query windows are not reconciled with the canonical times. Details: `docs/PIPELINE_STATUS.md`,
+    `docs/RETRIEVAL_IMPROVEMENT_LOG.md`.
+  - Michael, 16 Nov (`21b27f6`): `prompts/v0001.md` (same text as `docs/PROMPT_PROPOSAL.md`), `load_prompt` and
+    `format_context` in `pipeline/prompt.py`, `CachedClient` in `llm/cache.py`, with tests; the expected-failure
+    marker in `tests/test_scaffold_v2.py` is removed. Tests not rerun for this entry.
+- Still raising `NotImplementedError` at `21b27f6`: `pipeline/rag.py`, `pipeline/unguided.py`, `llm/local_client.py`,
+  `eval/run.py`, `eval/labels.py`, `eval/controls.py`, `scripts/run_eval.py`. No Qwen run on project data since the
+  trial; the development run planned for 14 Nov has not happened. No index for the 59 test captures on Kaggle yet.
+- Dates: the targets in the 2026-11-04 planning entry have passed. A re-baseline is proposed, not agreed, in the
+  project plan workbook (status 17 Nov v2, kept outside the repo): code Fri 20 Nov, development run Sat 21, freeze
+  Sun 22, test run Mon 23 to Tue 24, scoring Wed 25, presentation Fri 27 Nov unless the instructor confirms a later
+  date. The D35 experiments-stop date of Fri 20 Nov cannot be met.
+- To settle: who writes `pipeline/rag.py` (the plan names Xin; Michael wrote the prompt part) and who owns
+  `eval/controls.py` (handoff of 4 Nov proposes Michael; scoring is Michel's).
 
 ### Update (2026-11-08, evening, check-in sent)
 
@@ -191,7 +215,7 @@ Points that need the team:
 | 11 | Replace the stale primer copy in the Claude project with the current Word master | Michel |
 | 12 | Validate retrieval on development questions (`docs/RAG_VALIDATION_CHECKLIST.md`) before wiring Qwen; no tuning on frozen sets (D5) | Xin |
 | 13 | Choose and time the Kaggle path for the index (D19): rebuild with GPU embeddings or upload the local index as a dataset. Do the full build after retrieval validation settles the configuration | Xin |
-| 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure | Xin |
+| 14 | Finish Qwen context formatting and the comparison runner; clear the one expected test failure. 2026-11-16: context formatting written and the expected-failure marker removed by Michael (`21b27f6`); `rag.py` still open | Xin |
 | 15 | ~~Run the keyword baseline on the full selection (D18)~~ Done 2026-11-03 by Michel (test split, `a1bed42`) | Michel |
 | 16 | ~~Build and freeze both query sets~~ Done 2026-11-03. ~~Propose D5~~ Adopted 2026-11-03 (option A, 7 dev / 59 test, `scripts/draw_split.py`); confirm with the team at the 6 Nov check-in | Michel |
 | 17 | ~~Prepare the 6 Nov check-in: working number, blockers, plan.~~ Update emailed 2026-11-08 19:38 (see update above; blockers not listed in it). Fine-tuning decision (D13 conditional) still open, left open in the email | All |
@@ -205,9 +229,9 @@ Points that need the team:
 
 ### Member status
 
-- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13).
-- **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. The keyword baseline was run by Michel (D18, `a1bed42`). Next, proposed and to confirm: no-retrieval arm, response cache and local client, label-shuffle and hand-review controls, per-technique count for D13.
-- **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, prompt, output parsing and RAG generation (Qwen integration; some of it proposed to move to Michael).
+- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13). 2026-11-17: instructor email sent 16 Nov; evaluation runner (item 23) not started in the repo; D10 (item 22) open.
+- **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. The keyword baseline was run by Michel (D18, `a1bed42`). Next, proposed and to confirm: no-retrieval arm, response cache and local client, label-shuffle and hand-review controls, per-technique count for D13. 2026-11-17: prompt v0001, prompt loader, context formatter and response cache committed 16 Nov (`21b27f6`). Open: `unguided.py`, `local_client.py`, labels loader, restore check on the D36 development index.
+- **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, prompt, output parsing and RAG generation (Qwen integration; some of it proposed to move to Michael). 2026-11-17: D36 development index migrated and verified on Kaggle (9 Nov, `9242c72`). Open: human relevance review, the remaining indexing (expected by 21 to 22 Nov), `rag.py` owner to confirm.
 
 ### Where we were (2026-09-28 evening, Week 4)
 
