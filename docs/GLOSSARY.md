@@ -1,0 +1,80 @@
+# Glossary and comment rules
+
+Status: pilot, 2026-11-19 (Michel, with an AI assistant). For review by Michael and Xin before it is applied to the
+rest of the code.
+
+Purpose: the code is submitted with the report, so a reader should be able to follow it with the proposal and the
+report open beside it. Comments use the words of the proposal and the report. Where the code uses a different name,
+the comment says so once.
+
+## 1. Terms
+
+The left column is the wording of the proposal. Comments use it. The middle column is what the same thing is called
+in the code.
+
+| Term in the proposal and report | Name in the code | Meaning |
+| --- | --- | --- |
+| Technique attribution | `TriageResult`, `answer_items` | Naming the MITRE ATT&CK techniques that a set of log events shows. The task of the study. |
+| Capture | `capture_id` | One recorded simulated attack from the Mordor/OTRF dataset, with its log events and its ATT&CK labels. The unit of evidence (D1, D3). |
+| Event | `LogEvent`, cleaned event, envelope | One log record of a capture, after cleaning. |
+| Log chunk | `LogChunk`, chunk, part | The unit of text that is embedded and retrieved. One event per chunk; an event too long for the embedding model is split into parts (D9, `docs/CHUNKING_POLICY.md`). |
+| Query | query, question | One analyst-style question about one capture. The proposal says "query"; the report draft sometimes says "question". |
+| Query-capture pair | `(query_id, capture_id)` | The unit that is scored (D1). |
+| Use case | `use` | Advisory, proactive review or incident. Results are reported per use case and never pooled. |
+| Candidate list | `candidates` | The techniques an advisory query names: the true ones plus decoys (D32). |
+| Decoy | decoy | A technique in a candidate list that did not occur in the capture. |
+| Incident anchor | `anchor_type` | The starting point an incident query gives: a user, a process or a time (D25, D31). |
+| Condition | system, arm | One of the things compared: keyword baseline, no-retrieval, RAG, and the LoRA/PEFT-adapted model if it is run. |
+| Keyword baseline | `baseline/keyword.py`, system `keyword` | Word matching of capture text against ATT&CK technique descriptions. No model (D18). |
+| No-retrieval (unguided prompting) | `UnguidedPipeline`, system `unguided` | The model sees the query plus a random sample of the capture's events, with the same token budget as RAG (D12). |
+| RAG (retrieval-augmented generation) | `RagPipeline`, system `rag` | The model sees the query plus the log chunks that a search retrieved for it. |
+| Retrieval, top-k | `retrieve`, `top_k` | Finding the k chunks most similar to the query. Dense retrieval compares embedding vectors (D38). |
+| Token budget | `retrieval.context_token_budget`, evidence budget | The amount of log text shown to the model per query, in model tokens. One value for both model conditions (D12). |
+| Frozen and LoRA/PEFT-adapted | `adapter_path` null or set | The base model as released, and the same model after fine-tuning (D7, D13). |
+| Development and test captures | split `dev`, `test` | The 7 captures used while building and tuning, and the 59 captures run once per frozen configuration (D5). |
+| Check set | `check_v1` | The hand-written queries used to confirm results on the generated set (D33). |
+| Precision, recall, set F1 | `set_prf`, `prf_subtechnique`, `prf_technique` | The metric: computed over sets of technique IDs for each query-capture pair (D1, D2). |
+| Bootstrap confidence interval | `bootstrap_ci` | The reported uncertainty, from resampling captures (D3). |
+| Label-shuffle control | `label_shuffle_control` | Rescoring the same answers against answer keys moved between captures. Scores should fall (D15). |
+| Answer resolution | `resolve_answer` | Turning the (ID, name) items of a model answer into the final set of technique IDs (D8). |
+| Trial | `notebooks/trial/` | The two-day run on one capture, reported in the proposal. |
+
+## 2. Comment rules
+
+1. **Start each file with its place in the study.** One sentence on what the file is, in the proposal's terms, with
+   the proposal or report section and the decision (D number) it implements. Then what it does and why it exists.
+2. **Say what, then why.** Each function and class gets a plain sentence on what it returns or does. A rule that comes
+   from the study design names its decision, for example "(D18 item 3)".
+3. **Explain each step of dense code.** A short comment sits above each logical step. A formula gets one sentence on
+   what it measures.
+4. **Use the glossary's terms.** Introduce a code name once, next to the proposal's term.
+5. **Write full sentences a reviewer can check.** No shorthand, no history of how the code was written, no claims
+   about results.
+6. **Mark what only the author knows.** Where the reason for a choice is not in the documentation, the comment says
+   "Author to confirm:" and states the question. The author replaces it.
+7. **Change no code.** `python scripts/check_comments_only.py` must report no code differences, and the tests must
+   pass before and after.
+
+## 3. What is not a comment
+
+- Files under `prompts/` are inputs to models and are never edited in this pass.
+- A script's opening docstring is printed as its command-line help. It may be rewritten, and the checker lists it.
+- Markers that steer tools, such as `# noqa`, stay as they are.
+
+## 4. Files to leave until the index builds are finished
+
+The index build records the SHA-256 of six source files in the identity of each index
+(`scripts/index_cleaned_otrf.py`). Editing even a comment in one of them gives a later index build a different
+identity from the development index already on Kaggle. These files are left alone until the index for the test
+captures is built:
+
+`src/attack_rag/ingest/chunk.py`, `src/attack_rag/ingest/field_policy.py`, `src/attack_rag/ingest/token_split.py`,
+`src/attack_rag/retrieval/embed.py`, `src/attack_rag/ingest/index_runtime.py`, `scripts/index_cleaned_otrf.py`.
+
+## 5. Pilot files
+
+| File | Main author | What the pilot shows |
+| --- | --- | --- |
+| `src/attack_rag/baseline/keyword.py` | Michel | A method file behind a reported number. |
+| `src/attack_rag/llm/cache.py` | Michael | An infrastructure file with step-by-step comments. |
+| `src/attack_rag/retrieval/lexical.py` | Xin | A compact experimental file that had almost no comments. |
