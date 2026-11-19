@@ -1,7 +1,7 @@
 # Glossary and comment rules
 
-Status: pilot, 2026-11-19 (Michel, with an AI assistant). For review by Michael and Xin before it is applied to the
-rest of the code.
+Status: in progress, 2026-11-19 (Michel, with an AI assistant), on the branch `comments-pilot`. For review by Michael
+and Xin before it is merged.
 
 Purpose: the code is submitted with the report, so a reader should be able to follow it with the proposal and the
 report open beside it. Comments use the words of the proposal and the report. Where the code uses a different name,
