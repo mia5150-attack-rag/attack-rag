@@ -1,4 +1,9 @@
-"""Dev-only copy-on-write field-retention experiment; never alter baseline policy."""
+"""Role in the study: a retrieval experiment on the development captures. It builds a separate copy of the
+index text with additional event fields kept, to test whether they help. Experimental: it produces no
+reported number, and no method tested here was adopted (docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Dev-only copy-on-write field-retention experiment; never alter baseline policy.
+"""
 import argparse
 from dataclasses import replace
 from datetime import datetime, timezone

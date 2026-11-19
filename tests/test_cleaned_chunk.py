@@ -1,3 +1,6 @@
+"""What these tests check: turning cleaned events into log chunks and splitting long events into parts that fit
+the embedding model (D9). They run without the project's capture data, a model or a GPU.
+"""
 import copy
 import json
 from pathlib import Path

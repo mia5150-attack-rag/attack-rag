@@ -73,14 +73,23 @@ captures is built:
 
 ## 5. Progress
 
-| Part of the repository | Status |
+| Part of the repository | Status on 2026-11-19 |
 | --- | --- |
-| `src/attack_rag/` (28 files with code) | Done on 2026-11-19, except the six files in section 4. |
-| Entry-point scripts (`run_eval.py`, `score_run.py`, `compare_runs.py`, `run_keyword_baseline.py`, `clean_otrf_data.py`, `build_queries.py`) | To do. |
-| Other scripts, tests, notebooks | To do. Experimental one-off scripts may get a short header only. |
+| `src/attack_rag/` (28 files with code) | Done, except the five source files in section 4. Full treatment: file opening, every function, a comment per step. |
+| Entry-point scripts (`run_eval.py`, `score_run.py`, `compare_runs.py`, `convert_keyword_run.py`, `run_keyword_baseline.py`, `clean_otrf_data.py`, `build_queries.py`) | Done. Opening "Role in the study", function notes and numbered steps in `main`. |
+| The other 39 scripts | Header only: a "Role in the study" paragraph in front of the existing opening text. The body comments are unchanged. `scripts/index_cleaned_otrf.py` is held back (section 4). |
+| Tests (37 files) | Header only: "What these tests check". |
+| Notebooks | Not touched. |
 
-Places marked "Author to confirm:" in the code are questions for the file's author:
-`llm/cache.py` (storage choice), `eval/retrieval_regression.py` (meaning of hit, complete and probe),
-`retrieval/context_expansion.py` (evidence layout of the experiments).
+For the authors to check:
+- Places marked "Author to confirm:" in the code: `llm/cache.py` (storage choice), `eval/retrieval_regression.py`
+  (meaning of hit, complete and probe), `retrieval/context_expansion.py` (evidence layout of the experiments).
+- The headers of the retrieval-experiment scripts and their tests were written from each file's own opening line, its
+  test names and the experiment documents, without a full reading of the code. Xin should correct any that miss the
+  point: `audit_command_coverage.py`, `audit_reference_fields.py`, `audit_timestamp_search_differences.py`,
+  `build_service_field_variant.py`, `compare_dev_retrieval.py`, `copy_dev_index.py`, `experiment_*.py`,
+  `experimental_search_arms.py`, `migrate_timestamp_index.py`, `profile_dev_retrieval.py`,
+  `recover_kaggle_d36_backup.py`, `run_kaggle_timestamp_migration.py`, `validate_dev_retrieval.py`.
+- Comments still say "question" in a few places where the code's own variable is named `questions`.
 
 The first three files (`baseline/keyword.py`, `llm/cache.py`, `retrieval/lexical.py`) were the pilot that set the style.

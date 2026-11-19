@@ -1,3 +1,6 @@
+"""What these tests check: the comparison of retrieval methods on the development captures, experiment E6
+(scripts/compare_dev_retrieval.py). They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 import json
 from pathlib import Path

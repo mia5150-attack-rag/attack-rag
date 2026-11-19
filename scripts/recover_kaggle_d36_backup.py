@@ -1,4 +1,7 @@
-"""Persist the completed D36 store using individual-file downloads, then qualify it.
+"""Role in the study: Kaggle operations for the development index (D19). It saves the index built with the
+corrected times as a private dataset and verifies the saved copy.
+
+Persist the completed D36 store using individual-file downloads, then qualify it.
 
 No re-indexing, re-embedding, permission changes or test captures. Requires a clean
 named Kaggle checkout, the preserved completed migration and a Secret in child env.

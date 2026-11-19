@@ -1,4 +1,8 @@
-"""Evaluator-only command-field coverage for user-selected dev diagnostic terms.
+"""Role in the study: a diagnostic from the retrieval experiments on the development captures. It checks how
+much of the command-line evidence the retrieved log chunks cover. Experimental: it produces no reported
+number, and no method tested here was adopted (docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Evaluator-only command-field coverage for user-selected dev diagnostic terms.
 
 Terms select non-exhaustive source references AFTER search; never feed retrieval.
 Reference events/commands are not technique labels or query-specific answer keys.

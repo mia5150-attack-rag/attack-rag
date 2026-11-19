@@ -1,4 +1,7 @@
-"""Stream structural retrieval-risk profiles for the frozen dev captures only.
+"""Role in the study: a diagnostic from the retrieval work on the development captures. It profiles structural
+features of the captures that bear on retrieval. Tooling; it produces no reported number.
+
+Stream structural retrieval-risk profiles for the frozen dev captures only.
 
 Private diagnostics, not relevance gold or attribution scores. No model/index/gold
 labels are read. Query anchors come only from published dev question text.

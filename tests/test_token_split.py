@@ -1,3 +1,6 @@
+"""What these tests check: splitting a long log chunk into parts that fit the embedding model, without losing
+or changing text (ingest/token_split.py, D9). They run without the project's capture data, a model or a GPU.
+"""
 import pytest
 
 from attack_rag.ingest.token_split import split_chunk

@@ -1,3 +1,7 @@
+"""What these tests check: the split into development and test captures (eval/split.py, D5): one development
+capture per family, drawn outside the check-set sample. They run without the project's capture data, a model
+or a GPU.
+"""
 from attack_rag.eval.split import draw_split
 
 FAMILIES = {

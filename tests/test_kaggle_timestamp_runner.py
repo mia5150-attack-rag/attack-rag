@@ -1,3 +1,6 @@
+"""What these tests check: the Kaggle runner for the time-correction migration of the development index (D36).
+They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 import json
 from pathlib import Path

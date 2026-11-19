@@ -1,4 +1,8 @@
-"""Extract high-signal events per capture for the decoy-exclusion and anchor passes.
+"""Role in the study: part of building the evaluation queries. It extracts the events that the LLM-assisted
+review read to decide which techniques may be offered as decoys for each capture, and to choose the incident
+anchors (D32, D25; docs/DECOY_EXCLUSION.md).
+
+Extract high-signal events per capture for the decoy-exclusion and anchor passes.
 
 Writes one text file per capture to data/processed/evidence/<capture_id>.txt (git-ignored).
 Each line cites its source as <file>#<member>:<line>. Repeated identical summaries are collapsed

@@ -1,4 +1,7 @@
-"""Draw the seeded capture sample for the hand-written check set (QUERY_METHOD.md section 10, D33).
+"""Role in the study: part of building the evaluation queries. It draws the 30 captures on which the hand-
+written check set is used (D33).
+
+Draw the seeded capture sample for the hand-written check set (QUERY_METHOD.md section 10, D33).
 
 All 7 LSASS campaigns plus 23 single-technique captures, allocated across families in proportion
 to their size (largest remainder), drawn with a fixed seed. Uses capture metadata only.

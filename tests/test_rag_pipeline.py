@@ -1,4 +1,9 @@
-"""Tests for pipeline/rag.py and the budget packer shared by the RAG and no-retrieval arms (D12)."""
+"""What these tests check: the RAG condition (pipeline/rag.py) and the routine that fills the token budget,
+which the RAG and no-retrieval conditions share (D12, D38). They run without the project's capture data, a
+model or a GPU.
+
+Tests for pipeline/rag.py and the budget packer shared by the RAG and no-retrieval arms (D12).
+"""
 import random
 
 import pytest

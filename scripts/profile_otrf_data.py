@@ -1,4 +1,7 @@
-"""Pooled structural profile of the committed OTRF selection. Run from the repository root.
+"""Role in the study: data selection (docs/DATA_SELECTION.md). It prints pooled counts for the selected
+captures, with nothing per capture.
+
+Pooled structural profile of the committed OTRF selection. Run from the repository root.
 
 Prints counts pooled over all 66 captures only: no per-capture or per-family output, so the
 person building evaluation queries can read it without seeing which events belong to which

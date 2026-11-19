@@ -1,4 +1,7 @@
-"""Check every file in data/raw/otrf against MANIFEST.csv (size and SHA-256). Run from the repository root.
+"""Role in the study: reproducibility of the data (D27). It checks that every committed capture file matches
+its recorded size and checksum.
+
+Check every file in data/raw/otrf against MANIFEST.csv (size and SHA-256). Run from the repository root.
 
 Exit status 0 when all files match and no unlisted zip is present, 1 otherwise.
 """

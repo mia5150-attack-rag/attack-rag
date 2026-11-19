@@ -1,4 +1,8 @@
-"""Replay six dev-pilot rankings with budget-matched dense/sibling context selection.
+"""Role in the study: retrieval experiment E1. It tests adding the other parts of the top retrieved events to
+the evidence, under the same token budget as plain dense retrieval. Experimental: it produces no reported
+number, and no method tested here was adopted (docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Replay six dev-pilot rankings with budget-matched dense/sibling context selection.
 
 Not an adopted retrieval policy; no fresh search, re-embedding, Qwen, or test data.
 Detailed outputs contain evidence and must remain private under D6.

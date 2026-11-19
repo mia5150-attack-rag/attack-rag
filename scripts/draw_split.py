@@ -1,4 +1,7 @@
-"""Draw the development/test split by capture (D5, option A) and write data/eval/splits/split_v1.csv.
+"""Role in the study: fixes which captures are development captures and which are test captures, before any
+prompt or retrieval work (D5).
+
+Draw the development/test split by capture (D5, option A) and write data/eval/splits/split_v1.csv.
 
 The output file lists capture IDs and their split only (no family or labels). The console prints
 pooled counts only, so the query writer can run this and commit the file without opening it.

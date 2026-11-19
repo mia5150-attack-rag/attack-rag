@@ -1,4 +1,9 @@
-"""Unit tests for attack_rag.llm.local_client (mocked torch/transformers/peft)."""
+"""What these tests check: the model client for Qwen (llm/local_client.py): quantized loading, the chat format,
+seeding and token counts. The model libraries are replaced by stand-ins. They run without the project's
+capture data, a model or a GPU.
+
+Unit tests for attack_rag.llm.local_client (mocked torch/transformers/peft).
+"""
 from __future__ import annotations
 
 import sys

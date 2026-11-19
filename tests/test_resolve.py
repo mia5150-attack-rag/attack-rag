@@ -1,4 +1,9 @@
-"""Tests for eval/resolve.py (D8). The STIX bundle is synthetic, so no ATT&CK download is needed."""
+"""What these tests check: answer resolution (eval/resolve.py, D8): valid IDs, revoked IDs, the exact-name
+fallback, mismatches, repeats and the advisory candidate filter. They run without the project's capture
+data, a model or a GPU.
+
+Tests for eval/resolve.py (D8). The STIX bundle is synthetic, so no ATT&CK download is needed.
+"""
 import json
 
 import pytest

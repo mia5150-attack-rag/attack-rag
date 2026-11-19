@@ -1,3 +1,6 @@
+"""What these tests check: copying one development capture's stored vectors for local diagnostics
+(scripts/copy_dev_index.py). They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 from pathlib import Path
 import sys

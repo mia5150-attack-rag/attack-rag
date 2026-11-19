@@ -1,3 +1,7 @@
+"""What these tests check: the experimental step that adds the other parts of a retrieved event to the
+evidence, and the token-budget packing used in the experiments (retrieval/context_expansion.py). They run
+without the project's capture data, a model or a GPU.
+"""
 import pytest
 from attack_rag.schemas import LogChunk
 from attack_rag.retrieval.context_expansion import sibling_candidates, pack_context, render_context

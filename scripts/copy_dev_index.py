@@ -1,4 +1,7 @@
-"""Copy one dev capture's stored vectors for local diagnostics, without re-embedding.
+"""Role in the study: tooling for the retrieval experiments. It copies one development capture's stored vectors
+so that diagnostics can run locally without embedding again.
+
+Copy one dev capture's stored vectors for local diagnostics, without re-embedding.
 
 Not a Kaggle build or an ANN-ranking-equivalent replica. Source DB is read only
 through scoped get calls; the original files are never overwritten by this tool.

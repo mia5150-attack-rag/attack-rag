@@ -1,4 +1,9 @@
-"""Replay fixed existing retrieval arms across all seven dev captures.
+"""Role in the study: retrieval experiment E6. It compares the retrieval methods tried so far (dense, sibling
+parts, related events, keyword, hybrid) on the seven development captures under the same token budgets.
+Experimental: it produces no reported number, and no method tested here was adopted
+(docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Replay fixed existing retrieval arms across all seven dev captures.
 
 Local exploratory comparisons, not Qwen scores or reported Kaggle results.
 Private cases/catalogs contain paths and evidence; do not commit them or send to Michel.

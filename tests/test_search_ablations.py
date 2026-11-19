@@ -1,3 +1,6 @@
+"""What these tests check: the retrieval experiments E7 and E8 (scripts/experimental_search_arms.py). They run
+without the project's capture data, a model or a GPU.
+"""
 import copy
 import importlib.util
 from pathlib import Path

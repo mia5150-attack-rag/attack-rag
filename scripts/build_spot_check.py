@@ -1,4 +1,7 @@
-"""Build the human spot-check workbook for the LLM-assisted decoy exclusions and incident anchors.
+"""Role in the study: part of building the evaluation queries. It prepares the workbook with which a team
+member who does not write queries checked the decoy exclusions and the incident anchors by hand (D25, D32).
+
+Build the human spot-check workbook for the LLM-assisted decoy exclusions and incident anchors.
 
 Seeded sample: 10 captures (2 LSASS campaigns, 8 single-technique). For each, every "present" and
 "unsure" judgement plus up to 5 "absent" judgements that the second pass resolved from "unsure"

@@ -1,4 +1,8 @@
-"""Parser for D8 (pipeline/attribute.py). It extracts only; validation is tested in test_resolve.py."""
+"""What these tests check: reading a model's answer into (technique ID, technique name) items in the accepted
+layouts (pipeline/attribute.py, D8). They run without the project's capture data, a model or a GPU.
+
+Parser for D8 (pipeline/attribute.py). It extracts only; validation is tested in test_resolve.py.
+"""
 import pytest
 
 from attack_rag.pipeline.attribute import parse_answer_items as parse

@@ -1,4 +1,9 @@
-"""D8 interface: AnswerItem and TriageResult.answer_items feed eval.resolve.resolve_answer unchanged."""
+"""What these tests check: that the answer items read from a model's text pass unchanged into answer
+resolution, the step that builds the scored set of technique IDs (D8). They run without the project's
+capture data, a model or a GPU.
+
+D8 interface: AnswerItem and TriageResult.answer_items feed eval.resolve.resolve_answer unchanged.
+"""
 import json
 
 from attack_rag.eval.resolve import load_catalogue, resolve_answer

@@ -1,3 +1,7 @@
+"""What these tests check: the response cache (llm/cache.py). A repeated request is served from disk, and
+requests that differ in model, adapter or quantization never share an entry (D7, D17). They run without the
+project's capture data, a model or a GPU.
+"""
 import tempfile
 import unittest
 from pathlib import Path

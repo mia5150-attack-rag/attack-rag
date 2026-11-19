@@ -1,4 +1,8 @@
-"""Split trial chunks to the actual MiniLM limit and record source spans."""
+"""Role in the study: the two-day trial. It splits the trial's log chunks to the embedding model's length
+limit.
+
+Split trial chunks to the actual MiniLM limit and record source spans.
+"""
 import json
 from pathlib import Path
 

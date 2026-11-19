@@ -1,4 +1,8 @@
-"""Measure the @timestamp offset per (capture, host) from Sysmon events and validate it on Security 4688 (option A).
+"""Role in the study: part of data cleaning. It measures, for each capture and host, how far the collector's
+timestamp is from true UTC, and writes the table of corrections that the cleaning step applies (D36;
+docs/TIMESTAMP_OFFSETS.md).
+
+Measure the @timestamp offset per (capture, host) from Sysmon events and validate it on Security 4688 (option A).
 
 For every Sysmon event with both UtcTime (true UTC) and @timestamp, gap = @timestamp - UtcTime. When a host's
 @timestamp is local time labelled Z, the gap is a whole number of hours. A (capture, host) offset is ACCEPTED only

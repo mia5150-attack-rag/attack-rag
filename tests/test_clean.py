@@ -1,3 +1,7 @@
+"""What these tests check: the data-cleaning step (ingest/clean.py): duplicates, collector fields, standard
+values, and the count check that no line is lost. They run without the project's capture data, a model or a
+GPU.
+"""
 import hashlib
 import json
 import tempfile

@@ -1,4 +1,8 @@
-"""Tests for the two-stage evaluation runner: eval/run.py (generation) and eval/score.py (scoring).
+"""What these tests check: the evaluation as a whole: saving answers and resuming, scoring with the study's
+metric, the label-shuffle control, the hand-review sample and the comparison between conditions (D37, D15,
+D16). They run without the project's capture data, a model or a GPU.
+
+Tests for the two-stage evaluation runner: eval/run.py (generation) and eval/score.py (scoring).
 
 Everything here is synthetic: invented captures, questions, gold rows and a small ATT&CK catalogue.
 """

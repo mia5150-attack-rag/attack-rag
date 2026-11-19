@@ -1,4 +1,7 @@
-"""Print raw events by the source references used in the exclusion files and spot-check sheet.
+"""Role in the study: a tool for the human spot check (D25, D32). It prints the raw events that the exclusion
+files and the spot-check sheet refer to.
+
+Print raw events by the source references used in the exclusion files and spot-check sheet.
 
 A reference looks like  <zip file name>#<json member>:<line>  (the brackets are optional).
 Pass one or more, separated by spaces. Add --context N to also print N events before and after.

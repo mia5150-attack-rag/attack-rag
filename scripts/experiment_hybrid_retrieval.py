@@ -1,4 +1,9 @@
-"""E4: fixed BM25/RRF replay on three reviewed dev captures. Private outputs only."""
+"""Role in the study: retrieval experiment E4. It tests keyword search (BM25) merged with vector search on
+development captures. Experimental: it produces no reported number, and no method tested here was adopted
+(docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+E4: fixed BM25/RRF replay on three reviewed dev captures. Private outputs only.
+"""
 import argparse
 from collections import defaultdict
 from datetime import datetime, timezone

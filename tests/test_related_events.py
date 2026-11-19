@@ -1,3 +1,7 @@
+"""What these tests check: the experimental step that adds events of the same process to the evidence, and the
+gained-and-lost comparison of evidence (experiment E2). They run without the project's capture data, a model
+or a GPU.
+"""
 import pytest
 from attack_rag.schemas import LogChunk
 from attack_rag.retrieval.related_events import build_process_links, related_candidates, normalize_guid

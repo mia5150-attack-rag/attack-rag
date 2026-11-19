@@ -1,3 +1,6 @@
+"""What these tests check: the experimental keyword search over log chunks and the merging of ranked lists
+(retrieval/lexical.py, experiment E4). They run without the project's capture data, a model or a GPU.
+"""
 import math
 import pytest
 from attack_rag.schemas import LogChunk

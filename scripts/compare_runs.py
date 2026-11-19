@@ -1,4 +1,7 @@
-"""Results table and paired comparison for scored runs.
+"""Role in the study: produces the main results table and the difference between conditions that the claim rests on
+(report Section 4.3; D16).
+
+Results table and paired comparison for scored runs.
 
 Each run must have been scored with scripts/score_run.py (scores.json and scored_rows.jsonl in its
 directory). Prints the headline F1 of every run, then, for each run in --runs, its difference from the
@@ -23,6 +26,7 @@ from attack_rag.eval.score import COLUMNS, fmt
 
 
 def load(run_dir: Path) -> tuple[dict, list[dict]]:
+    """Read a scored run: its pooled scores and its per-query rows. Stops if the run has not been scored."""
     scores, rows = run_dir / "scores.json", run_dir / "scored_rows.jsonl"
     if not scores.exists() or not rows.exists():
         sys.exit(f"{run_dir} is not scored; run: python scripts/score_run.py --run-dir {run_dir}")
@@ -36,6 +40,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="write the comparison as JSON to this file")
     a = ap.parse_args()
 
+    # Step 1. Load the runs and check that they are on the same split.
     base_scores, base_rows = load(a.baseline)
     loaded = [(d, *load(d)) for d in a.runs]
     for d, scores, _ in loaded:
@@ -47,6 +52,8 @@ def main() -> None:
     if any(c["coverage"]["missing"] for _, s, _ in everything for c in s["sets"].values()):
         print("A PARTIAL RUN is among the inputs.")
 
+    # Step 2. For each query set: print the headline of every run, then each run's difference from the
+    # baseline run.
     cols = [f"{g} {u}" for g, u in COLUMNS]
     report = {"split": base_scores["split"], "baseline": base_scores["run_id"], "sets": {}}
     for set_name in base_scores["sets"]:

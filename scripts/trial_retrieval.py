@@ -1,4 +1,8 @@
-"""Build a local trial vector index and retrieve evidence, without calling Qwen."""
+"""Role in the study: the two-day trial. It builds a small vector index for the trial capture and retrieves log
+chunks, without calling the model.
+
+Build a local trial vector index and retrieve evidence, without calling Qwen.
+"""
 import argparse
 import hashlib
 import json

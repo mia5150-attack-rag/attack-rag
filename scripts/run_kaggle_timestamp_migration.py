@@ -1,4 +1,7 @@
-"""Pinned Kaggle D36 runner: separate dev index, private backup, restore and checks.
+"""Role in the study: Kaggle operations for the development index (D19, D36). It runs the time-correction
+migration on Kaggle at a fixed commit, backs the index up, restores it and checks it.
+
+Pinned Kaggle D36 runner: separate dev index, private backup, restore and checks.
 
 Launch from a clean pinned checkout; pass MIGRATION_KAGGLE_TOKEN via the child
 environment, never CLI arguments. This script removes it before setup/model jobs.

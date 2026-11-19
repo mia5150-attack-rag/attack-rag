@@ -1,3 +1,7 @@
+"""What these tests check: the check of development searches whose results changed after the time correction
+(scripts/audit_timestamp_search_differences.py, D36). They run without the project's capture data, a model
+or a GPU.
+"""
 import importlib.util
 from pathlib import Path
 import sys

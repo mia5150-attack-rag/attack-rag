@@ -1,4 +1,8 @@
-"""Query a completed, restored index without rebuilding or reading cleaned source files."""
+"""Role in the study: runs one dense-retrieval search against a restored index of the development captures, to
+confirm that a saved index works. It refuses test captures (D5).
+
+Query a completed, restored index without rebuilding or reading cleaned source files.
+"""
 import argparse
 from datetime import datetime, timezone
 from importlib.metadata import version

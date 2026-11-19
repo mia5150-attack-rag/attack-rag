@@ -1,3 +1,6 @@
+"""What these tests check: the migration that applies the time correction to an existing index without changing
+chunk text or vectors (D36). They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 from pathlib import Path
 import sys

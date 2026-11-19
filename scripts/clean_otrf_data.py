@@ -1,4 +1,8 @@
-"""Clean raw OTRF captures and write envelope JSONL files and reconciliation report.
+"""Role in the study: the data-cleaning run (report Section 3.1). It turns the committed raw capture archives
+into cleaned events, one file per capture, and writes the report that shows every line is accounted for
+(docs/CLEANING_REPORT.md).
+
+Clean raw OTRF captures and write envelope JSONL files and reconciliation report.
 
 Follows docs/CLEANED_EVENT_SPEC.md and docs/CLEANING_WORKFLOW.md.
 Usage:
@@ -15,7 +19,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-# Add src to path for direct invocation
+# Let the script run without installing the package first.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from attack_rag.ingest.clean import CleaningReport, clean_capture_archive, load_offset_table
@@ -24,11 +28,12 @@ RAW_DIR = Path("data/raw/otrf")
 DEFAULT_OUTPUT_DIR = Path("data/processed/otrf")
 
 
+# The measured time corrections (D36), loaded once.
 OFFSETS = load_offset_table()  # configs/timestamp_offsets.json (D36)
 
 
 def load_manifest(manifest_path: Path) -> dict[str, list[dict[str, str]]]:
-    """Load MANIFEST.csv grouped by capture_id."""
+    """Read MANIFEST.csv and group its rows by capture. A capture can consist of several archive files (D28)."""
     with manifest_path.open(encoding="utf-8") as f:
         reader = csv.DictReader(f)
         captures: dict[str, list[dict[str, str]]] = defaultdict(list)
@@ -38,7 +43,7 @@ def load_manifest(manifest_path: Path) -> dict[str, list[dict[str, str]]]:
 
 
 def verify_archive(archive_path: Path, expected_bytes: int, expected_sha: str) -> None:
-    """Verify archive file size and SHA-256."""
+    """Stop if an archive is missing or does not match the size and checksum recorded in the manifest (D27)."""
     if not archive_path.is_file():
         raise FileNotFoundError(f"Missing archive: {archive_path}")
     data = archive_path.read_bytes()
@@ -55,7 +60,9 @@ def clean_capture_group(
     output_dir: Path,
     verify: bool = True,
 ) -> CleaningReport:
-    """Clean all archives for one capture and stream output to <capture_id>.jsonl."""
+    """Clean every archive of one capture and write the cleaned events to <capture_id>.jsonl. Returns the
+    capture's counts.
+    """
     report = CleaningReport(capture_id=capture_id)
     out_file = output_dir / f"{capture_id}.jsonl"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -63,6 +70,7 @@ def clean_capture_group(
     with out_file.open("w", encoding="utf-8") as out_stream:
         for row in manifest_rows:
             archive_path = RAW_DIR / row["file"]
+            # Check the archive against the manifest before reading it.
             if verify:
                 verify_archive(
                     archive_path,
@@ -99,6 +107,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    # Step 1. Read the manifest and decide which captures to clean.
     manifest_path = RAW_DIR / "MANIFEST.csv"
     if not manifest_path.is_file():
         print(f"Error: {manifest_path} not found.", file=sys.stderr)
@@ -118,6 +127,7 @@ def main() -> int:
     print(f"Starting cleaning for {len(capture_ids)} captures...")
     start_time = time.time()
 
+    # Step 2. Clean each capture and add its counts to the totals.
     pooled_report = {
         "captures_processed": 0,
         "total_lines_read": 0,
@@ -147,6 +157,8 @@ def main() -> int:
         pooled_report["total_collector_fields_stripped"] += rep_dict["collector_fields_stripped"]
         pooled_report["per_capture"][cid] = rep_dict
 
+        # A capture reconciles when lines read = events kept + duplicates dropped + lines set aside + blank
+        # lines.
         if not rep_dict["reconciled"]:
             print(f"WARNING: Count mismatch in {cid}!", file=sys.stderr)
 
@@ -159,7 +171,7 @@ def main() -> int:
     elapsed = time.time() - start_time
     pooled_report["elapsed_seconds"] = round(elapsed, 2)
 
-    # Save cleaning report
+    # Step 3. Write the report with the totals and the counts per capture.
     report_file = args.output_dir / "cleaning_report.json"
     with report_file.open("w", encoding="utf-8") as f:
         json.dump(pooled_report, f, indent=2)

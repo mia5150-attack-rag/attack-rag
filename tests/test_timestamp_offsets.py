@@ -1,4 +1,9 @@
-"""D36 option A: per-(capture, host) @timestamp correction in the cleaner."""
+"""What these tests check: the time correction in data cleaning (ingest/clean.py, D36): measured offsets are
+applied, and hosts without one get no canonical time. They run without the project's capture data, a model
+or a GPU.
+
+D36 option A: per-(capture, host) @timestamp correction in the cleaner.
+"""
 import json
 from pathlib import Path
 

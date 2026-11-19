@@ -1,4 +1,7 @@
-"""Apply the capture selection rule (docs/DATA_SELECTION.md, decision D26) to an OTRF checkout.
+"""Role in the study: data selection. It applies the selection rule to the public dataset and reproduces the 66
+captures of the study (proposal Section 5, "manageable subset of techniques and log sources"; D26).
+
+Apply the capture selection rule (docs/DATA_SELECTION.md, decision D26) to an OTRF checkout.
 
 One-off provenance tool. It reads only capture metadata YAML, never event files, so the rule
 can be checked by anyone without looking at the data. It writes:

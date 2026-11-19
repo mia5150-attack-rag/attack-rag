@@ -1,3 +1,6 @@
+"""What these tests check: reading a raw capture file into events, as used in the trial (ingest/parse.py). They
+run without the project's capture data, a model or a GPU.
+"""
 import json
 
 import pytest

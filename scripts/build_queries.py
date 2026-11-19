@@ -1,4 +1,8 @@
-"""Build the evaluation query sets: the main set from the frozen pool (D30) and the hand-written
+"""Role in the study: builds and freezes the evaluation queries (proposal Section 4, Table 1 "Queries"; report
+Section 3.3). It fills the frozen wordings for each capture and writes the queries and their answer keys to
+separate files.
+
+Build the evaluation query sets: the main set from the frozen pool (D30) and the hand-written
 check set on its capture sample (D33), with the event-word overlap filter (QUERY_METHOD.md section 8).
 
 Writes, per set, questions to data/eval/queries/ and answers to data/labels/otrf/:
@@ -33,6 +37,8 @@ from attack_rag.eval.queries import (
     event_words,
 )
 
+# Inputs: the raw capture archives (for each capture's host, time window and log sources) and the answer-key
+# folder.
 RAW = Path("data/raw/otrf")
 LAB = Path("data/labels/otrf")
 SOURCE_NAMES = [  # (channel, display name), in display order; shown when >= 0.5% of events
@@ -46,6 +52,7 @@ SOURCE_NAMES = [  # (channel, display name), in display order; shown when >= 0.5
 
 
 def parse_ts(v):
+    """Read a time written as text, or return None."""
     if not isinstance(v, str):
         return None
     s = v.strip().replace("T", " ").rstrip("Z")
@@ -120,6 +127,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
     a = ap.parse_args()
 
+    # Step 1. Load the frozen pool of wordings and the decoy pool.
     pool = json.load(open("data/eval/query_pool/v0002_pool.json", encoding="utf-8"))
     wordings = [Wording(q["id"], q["use"], q["qtype"], q["anchor"] or "", q["final"], q["final_length"])
                 for q in pool["queries"] if q["final"]]
@@ -134,11 +142,14 @@ def main():
             family_of.setdefault(pid, fams.pop())
     with open("data/eval/check_set/check_set_v1.json", encoding="utf-8") as fh:
         check = json.load(fh)
+    # Step 2. Load the hand-written wordings of the check set.
     check_wordings = [Wording(w["id"], w["use"], w["qtype"], w["anchor"] or "", w["template"], "hand-written")
                       for w in check["wordings"]]
     with open(LAB / "check_set_sample.csv", encoding="utf-8") as fh:
         sample = [r["capture_id"] for r in csv.DictReader(fh)]
     vocab = frozenset(set().union(*(content_words(w.text) for w in wordings + check_wordings)))
+    # Step 3. Load technique names, the decoy exclusions per capture, the incident anchors and the list of
+    # files.
     names = {r["technique_id"]: r["name"] for r in csv.DictReader(open(LAB / "attack_names.csv", encoding="utf-8"))}
     excl = {r["capture_id"]: r for r in csv.DictReader(open(LAB / "decoy_exclusions.csv", encoding="utf-8"))}
     anchors = {}
@@ -149,6 +160,8 @@ def main():
         files.setdefault(r["capture_id"], []).append(r["file"])
 
     caps, counts = [], {}
+    # Step 4. For each selected capture, gather what the builder needs (labels, scope, eligible decoys,
+    # anchors), then build the main set and the check set.
     for r in csv.DictReader(open(LAB / "SELECTION.csv", encoding="utf-8")):
         cid = r["capture_id"]
         scope, word_events, n_events = scope_of(files[cid], vocab)
@@ -161,10 +174,12 @@ def main():
 
     queries, gold = build(caps, wordings, pool_ids, family_of, names, a.seed)
     cq, cg = build_check_set(caps, sample, check_wordings, queries, names, a.seed)
+    # Step 5. Run the event-word overlap filter on both sets.
     by_id = {c.capture_id: c for c in caps}
     capture_df = Counter(w for we, _ in counts.values() for w, k in we.items() if k > 0)
     main_overlap = overlaps(queries, by_id, counts, names, capture_df)
     check_overlap = overlaps(cq, by_id, counts, names, capture_df)
+    # Step 6. Write the queries and the answer keys to their separate folders (skipped on a dry run).
     qdir = Path("data/eval/queries")
     meta = {"version": a.version, "seed": a.seed, "pool": "data/eval/query_pool/v0002_pool.json"}
     cmeta = {"version": a.check_version, "seed": a.seed, "wordings": "data/eval/check_set/check_set_v1.json",
@@ -177,7 +192,8 @@ def main():
             write_jsonl(LAB / f"{ver}_query_gold.jsonl", gs)
             write_jsonl(LAB / f"{ver}_event_overlap.jsonl", ov)
 
-    # Pooled checks only.
+    # Step 7. Print pooled checks only: counts per use case and wording, sizes of candidate lists, position
+    # of the true technique, and any technique ID found outside a candidate list.
     print("queries:", len(queries), dict(Counter(q["use"] for q in queries)))
     use_counts = Counter((q["use"], q["wording_id"]) for q in queries)
     for use in ("advisory", "proactive", "incident"):

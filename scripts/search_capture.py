@@ -1,4 +1,7 @@
-"""Search one capture's raw events for a pattern and print compact matches with source references.
+"""Role in the study: a tool for the decoy-exclusion review (D32). It searches one capture's raw events for a
+pattern.
+
+Search one capture's raw events for a pattern and print compact matches with source references.
 
 For the decoy-exclusion second pass: checks a specific technique against the full capture instead
 of the truncated evidence summary. Output shows capture content: the person who writes the evaluation

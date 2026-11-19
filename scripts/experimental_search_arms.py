@@ -1,4 +1,9 @@
-"""Fixed E7 parent lexical and E8 metadata diversification; no reference inputs."""
+"""Role in the study: retrieval experiments E7 and E8. E7 ranks whole events by keyword before choosing their
+parts; E8 spreads the retrieved chunks across hosts and log sources. Experimental: it produces no reported
+number, and no method tested here was adopted (docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Fixed E7 parent lexical and E8 metadata diversification; no reference inputs.
+"""
 from collections import Counter
 from attack_rag.schemas import LogChunk
 from attack_rag.ingest.chunk import chunk_cleaned_event

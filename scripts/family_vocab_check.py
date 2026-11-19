@@ -1,4 +1,8 @@
-"""Find query words concentrated in the captures of one technique family (batch-artifact check).
+"""Role in the study: a check on the evaluation queries. It looks for query words that occur mainly in the
+captures of one technique family, which would let a system tell families apart by background text. It names
+families, so the query writer does not run it (D6).
+
+Find query words concentrated in the captures of one technique family (batch-artifact check).
 
 Prints, for each content word of the query wordings (main pool and check set) that occurs in the
 selection's events, whether it is concentrated in one family: in at least 3 of that family's captures,

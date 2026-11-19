@@ -1,4 +1,8 @@
-"""Parse a raw query-pool table and run the automatic filters (QUERY_METHOD.md section 8).
+"""Role in the study: part of building the evaluation queries (proposal Section 4, Table 1: "Queries never name
+or describe techniques"). It applies the automatic filters that enforce this rule to the generated wordings
+(D14).
+
+Parse a raw query-pool table and run the automatic filters (QUERY_METHOD.md section 8).
 
 The pool is capture-independent (placeholders only), so the filters here are the pool-level ones:
   forbidden terms   ATT&CK technique and sub-technique names, technique IDs, tactic names,

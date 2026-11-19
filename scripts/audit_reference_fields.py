@@ -1,4 +1,8 @@
-"""Private post-selection field-span audit using an explicit diagnostic catalog.
+"""Role in the study: a diagnostic from the retrieval experiments on the development captures. It checks which
+reference event fields the retrieved log chunks contain. Experimental: it produces no reported number, and
+no method tested here was adopted (docs/RETRIEVAL_IMPROVEMENT_LOG.md).
+
+Private post-selection field-span audit using an explicit diagnostic catalog.
 
 Catalog is evaluator-only, never a retrieval input. References are non-exhaustive
 and not per-query answer keys; time-window applicability needs human review.

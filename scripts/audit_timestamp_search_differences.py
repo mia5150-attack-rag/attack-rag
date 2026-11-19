@@ -1,4 +1,8 @@
-"""Read-only qualification of D36's non-identical development search pairs.
+"""Role in the study: a check on the time correction (D36). It examines the development searches whose results
+changed after the index metadata was moved to the corrected times. It verifies the index and makes no claim
+about accuracy.
+
+Read-only qualification of D36's non-identical development search pairs.
 
 No ranking/policy changes. Reports ties, evidence/vector equivalence and repeated-query
 stability without printing question text or evidence. Private per-query IDs stay on disk.

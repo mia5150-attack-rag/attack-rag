@@ -1,4 +1,9 @@
-"""Unit tests for attack_rag.pipeline.unguided."""
+"""What these tests check: the no-retrieval condition (pipeline/unguided.py, D12): the seeded sample within the
+token budget, the prompt and the reading of the answer. They run without the project's capture data, a model
+or a GPU.
+
+Unit tests for attack_rag.pipeline.unguided.
+"""
 from __future__ import annotations
 
 from pathlib import Path

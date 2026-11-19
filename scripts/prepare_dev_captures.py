@@ -1,4 +1,8 @@
-"""Regenerate only the seven development captures; no test captures or labels are read."""
+"""Role in the study: produces the cleaned events of the seven development captures only, for retrieval work
+that must not touch the test captures (D5).
+
+Regenerate only the seven development captures; no test captures or labels are read.
+"""
 import argparse
 import json
 from pathlib import Path

@@ -1,3 +1,7 @@
+"""What these tests check: the agreements between modules: the configuration loads, the leakage guard refuses
+forbidden metadata (D4), and the model-client factory behaves as specified. They run without the project's
+capture data, a model or a GPU.
+"""
 import pytest
 
 from attack_rag.config import load_config

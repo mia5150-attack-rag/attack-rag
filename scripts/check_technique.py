@@ -1,4 +1,7 @@
-"""Run every search pattern for one technique against one capture (spot check of the decoy exclusions).
+"""Role in the study: a tool for the human spot check of the decoy exclusions (D32). The reviewer uses it to
+look for traces of one technique in one capture.
+
+Run every search pattern for one technique against one capture (spot check of the decoy exclusions).
 
 Patterns come from docs/technique_search_patterns.csv: generic ways each technique shows up in Windows
 host logs, written from ATT&CK, not from any capture. For each pattern this prints how many events

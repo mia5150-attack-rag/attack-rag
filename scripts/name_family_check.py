@@ -1,4 +1,7 @@
-"""List captures whose host and account names occur only within one technique family (D22 sensitivity).
+"""Role in the study: a contamination check (D22). It lists the captures whose host and account names occur in
+one technique family only, so results can be reported with and without them.
+
+List captures whose host and account names occur only within one technique family (D22 sensitivity).
 
 A name that appears in captures of several families identifies the OTRF lab, not a technique. A name
 confined to one family's captures is a family cue, and possibly a recall cue if public write-ups link

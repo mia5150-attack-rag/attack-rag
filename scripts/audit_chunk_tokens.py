@@ -1,4 +1,8 @@
-"""Measure actual embedding input lengths without truncation or creating vectors."""
+"""Role in the study: a check that log chunks fit the embedding model's length limit before they are embedded
+(chunking, D9). Tooling from the trial; it produces no reported number.
+
+Measure actual embedding input lengths without truncation or creating vectors.
+"""
 from __future__ import annotations
 
 import argparse

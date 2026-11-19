@@ -1,4 +1,7 @@
-"""Write a lock file from the environment that just passed the trial run.
+"""Role in the study: reproducibility (D20). It records the exact package versions of an environment in which a
+run succeeded.
+
+Write a lock file from the environment that just passed the trial run.
 
 Usage, on the Kaggle reference environment after a successful run:
     python scripts/pin_env.py > requirements-gpu.lock.txt

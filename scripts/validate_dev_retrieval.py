@@ -1,4 +1,7 @@
-"""Development checks only; never reads held-out events or gold labels.
+"""Role in the study: checks of the retrieval step on the development captures
+(docs/RAG_VALIDATION_CHECKLIST.md). It reads neither test captures nor labels.
+
+Development checks only; never reads held-out events or gold labels.
 
 Outputs contain evidence: keep them ignored/private and away from the blinded
 question author. Reference-event coverage is NOT exhaustive retrieval recall.

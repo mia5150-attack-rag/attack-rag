@@ -1,3 +1,7 @@
+"""What these tests check: turning trial events into log chunks (ingest/chunk.py). Evidence fields are kept,
+the chunk text never contains the capture ID, and fields or event types that have not been reviewed are
+refused. They run without the project's capture data, a model or a GPU.
+"""
 import pytest
 
 from attack_rag.ingest.chunk import chunk_events, format_event

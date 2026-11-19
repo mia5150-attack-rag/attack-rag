@@ -1,4 +1,9 @@
-"""Tests for the query builder on synthetic inputs (no capture files needed)."""
+"""What these tests check: the builder of the evaluation queries: dealing wordings, choosing decoys, filling
+placeholders and writing the answer keys (eval/queries.py, D30 to D33). They run without the project's
+capture data, a model or a GPU.
+
+Tests for the query builder on synthetic inputs (no capture files needed).
+"""
 import random
 from collections import Counter
 

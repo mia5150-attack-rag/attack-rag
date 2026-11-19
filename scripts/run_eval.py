@@ -1,4 +1,7 @@
-"""Generation stage of the evaluation: put the frozen questions of one split to one system.
+"""Role in the study: stage 1 of the evaluation. It puts the frozen queries of one split to one condition (no-retrieval
+or RAG) and saves the answers (report Section 4.3; D37).
+
+Generation stage of the evaluation: put the frozen questions of one split to one system.
 
 Writes <runs>/<run id>/outputs.jsonl (one line per answered question) and manifest.json. Reads questions
 and the split only, never labels. Score the run afterwards with scripts/score_run.py.
@@ -47,7 +50,9 @@ from attack_rag.runlog import (
 )
 from attack_rag.schemas import LLMResponse
 
+# Which query sets each split uses: the check set is scored on test captures only (D5, D33).
 SETS_FOR_SPLIT = {"dev": ("v0002",), "test": ("v0002", "check_v1")}
+# The fixed answer of a dry run, in the layout the prompt asks for.
 DRY_RUN_TEXT = "Summary: dry run, no model was called.\nTechniques:\nNONE\n"
 
 
@@ -61,10 +66,12 @@ class DryRunClient:
 
 
 def sha256(path: Path) -> str:
+    """The SHA-256 checksum of a file."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def load_split(path: Path) -> dict[str, str]:
+    """Read the split file: capture ID -> 'dev' or 'test'."""
     import csv
     with open(path, encoding="utf-8", newline="") as f:
         return {r["capture_id"]: r["split"] for r in csv.DictReader(f)}
@@ -143,6 +150,7 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
     """Returns (system, facts for the run manifest)."""
     if name == "keyword":
         sys.exit("the keyword baseline runs from scripts/run_keyword_baseline.py (method fixed in D18)")
+    # The token budget shared by both model conditions (D12).
     budget = evidence_budget(cfg)
     facts = {"evidence_token_budget": budget}
     if name == "rag":  # open the index before loading the model, so a bad path fails fast
@@ -151,6 +159,7 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
         embedder, store, index_facts = open_index(cfg, {q["capture_id"] for q in questions})
         check_query_lengths(embedder, questions)
         facts.update(index_facts, retrieval_method="dense", top_k=cfg.retrieval["top_k"])
+    # The model client: a stand-in for a dry run, otherwise the model named in the configuration.
     if dry_run:
         llm = DryRunClient()
     else:
@@ -190,6 +199,7 @@ def main() -> None:
     if args.split == "test" and not args.allow_test:
         sys.exit("test split refused without --allow-test (D5: test once per frozen configuration)")
 
+    # Step 1. Settings, seed, prompt, and the queries of this split.
     cfg = load_config(args.config, args.override)
     set_seed(cfg.seed)
     prompt_text, prompt_hash = load_prompt(cfg.path("prompts"), cfg.prompt["version"])
@@ -202,6 +212,8 @@ def main() -> None:
     questions = select_questions(questions, load_split(split_file), args.split, allow_test=args.allow_test)
     ident = identity(args, cfg, prompt_hash, sets, split_file, query_dir)
 
+    # Step 2. Resume an existing run only if nothing that defines it has changed; otherwise start a new run
+    # with its manifest.
     if args.run_dir:
         run_dir = args.run_dir
         manifest = json.loads((run_dir / "manifest.json").read_text())
@@ -214,12 +226,15 @@ def main() -> None:
         manifest = json.loads((run_dir / "manifest.json").read_text())
         manifest["evaluation"] = ident
         manifest["sessions"] = []
+    # Step 3. Record this session in the manifest. A run can span several Kaggle sessions.
     session = {"started_at": datetime.now(timezone.utc).isoformat(), "git_dirty": _git_dirty(), "status": "running"}
     manifest["sessions"].append(session)
     manifest["status"] = "running"
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))
 
     print(f"{args.system} on {args.split}: {len(questions)} questions, run directory {run_dir}")
+    # Step 4. Build the system and answer the queries. Whatever happens, the manifest is closed with the
+    # outcome.
     system, facts = build_system(args.system, cfg, prompt_text, args.dry_run, args.cache, questions)
     manifest["system_facts"] = facts
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))

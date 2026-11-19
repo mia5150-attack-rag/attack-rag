@@ -1,3 +1,7 @@
+"""What these tests check: loading a prompt file with its hash, and rendering log chunks as evidence without
+capture or chunk IDs (pipeline/prompt.py, D15). They run without the project's capture data, a model or a
+GPU.
+"""
 import hashlib
 import tempfile
 import unittest

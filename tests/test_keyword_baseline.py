@@ -1,3 +1,6 @@
+"""What these tests check: the keyword baseline (baseline/keyword.py, D18): technique profiles, scoring of a
+capture, and the top-k answer. They run without the project's capture data, a model or a GPU.
+"""
 import pytest
 
 from attack_rag.baseline.keyword import BEST, WHOLE, KeywordIndex, predict, tokens

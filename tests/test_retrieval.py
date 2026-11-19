@@ -1,3 +1,7 @@
+"""What these tests check: dense retrieval and the vector store (retrieval/retrieve.py, retrieval/store.py,
+retrieval/embed.py): the length check before embedding, search within a capture only, and cosine scores.
+They run without the project's capture data, a model or a GPU.
+"""
 import pytest
 
 from attack_rag.retrieval.embed import SentenceTransformerEmbedder, build_embedder

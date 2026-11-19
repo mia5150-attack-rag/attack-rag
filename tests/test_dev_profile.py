@@ -1,3 +1,6 @@
+"""What these tests check: the structural profile of the development captures
+(scripts/profile_dev_retrieval.py). They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 from pathlib import Path
 

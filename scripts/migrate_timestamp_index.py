@@ -1,4 +1,7 @@
-"""D36 dev-only metadata migration: preserve documents/vectors; fail if text changed.
+"""Role in the study: applies the time correction (D36) to the development index without embedding again. It
+changes time metadata only and stops if any chunk text differs.
+
+D36 dev-only metadata migration: preserve documents/vectors; fail if text changed.
 
 Requires a quiescent restored baseline containing exactly the seven dev captures and
 newly cleaned dev envelopes. Writes a separate identity-specific index. No document

@@ -1,4 +1,8 @@
-"""Rebuild and inspect the pinned trial log input; run from the repository root."""
+"""Role in the study: the two-day trial (proposal Section 4, trial run). It fetches and checks the single
+capture the trial used.
+
+Rebuild and inspect the pinned trial log input; run from the repository root.
+"""
 from __future__ import annotations
 
 import argparse

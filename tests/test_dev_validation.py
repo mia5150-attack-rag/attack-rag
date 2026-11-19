@@ -1,4 +1,8 @@
-"""Pure metric checks; no model/index or held-out events are loaded."""
+"""What these tests check: the measures used in the retrieval checks on the development captures
+(scripts/validate_dev_retrieval.py). They run without the project's capture data, a model or a GPU.
+
+Pure metric checks; no model/index or held-out events are loaded.
+"""
 import importlib.util
 from pathlib import Path
 import pytest

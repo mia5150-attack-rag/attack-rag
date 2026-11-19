@@ -1,4 +1,9 @@
-"""Tests for behaviour added after the Brief and handbook review."""
+"""What these tests check: project infrastructure: configuration changes from the command line, cache keys,
+evidence rendering, run manifests and the split field of a query. They run without the project's capture
+data, a model or a GPU.
+
+Tests for behaviour added after the Brief and handbook review.
+"""
 import json
 from pathlib import Path
 

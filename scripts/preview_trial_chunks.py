@@ -1,4 +1,7 @@
-"""Export trial chunks for inspection; does not create embeddings or a vector index."""
+"""Role in the study: the two-day trial. It writes the trial capture's log chunks to a file for inspection.
+
+Export trial chunks for inspection; does not create embeddings or a vector index.
+"""
 import json
 from pathlib import Path
 

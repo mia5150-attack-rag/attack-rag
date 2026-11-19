@@ -1,4 +1,7 @@
-"""Generate the tests/fixtures/cleaned_events_v1 fixture bundle.
+"""Role in the study: builds the small made-up data set that the tests of the cleaning step run on. Tooling; it
+touches no project data.
+
+Generate the tests/fixtures/cleaned_events_v1 fixture bundle.
 
 Follows docs/CLEANED_EVENT_SPEC.md requirements for team integration testing.
 Uses standard Windows event logs from the trial capture (SDWIN-201018195009) and

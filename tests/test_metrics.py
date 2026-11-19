@@ -1,4 +1,8 @@
-"""Hand-computed targets for eval.metrics.set_prf."""
+"""What these tests check: the study's metric, precision, recall and F1 over sets of technique IDs, against
+values worked out by hand (eval/metrics.py). They run without the project's capture data, a model or a GPU.
+
+Hand-computed targets for eval.metrics.set_prf.
+"""
 import pytest
 
 from attack_rag.eval.metrics import set_prf

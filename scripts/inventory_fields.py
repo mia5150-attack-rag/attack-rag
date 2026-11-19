@@ -1,4 +1,7 @@
-"""Workstream A: Data and labels - Field and Event Type Inventory for Selection.
+"""Role in the study: part of data cleaning. It lists every field and event type in the selected captures,
+which the field policy for the log chunks is based on (docs/FIELD_POLICY.md).
+
+Workstream A: Data and labels - Field and Event Type Inventory for Selection.
 
 Analyzes the full 66-capture selection (~800k cleaned events) and generates
 a structured field and event-type policy proposal for attack_rag.ingest.chunk.

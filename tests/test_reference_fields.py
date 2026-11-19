@@ -1,3 +1,6 @@
+"""What these tests check: the reference-field diagnostic of the retrieval experiments
+(scripts/audit_reference_fields.py). They run without the project's capture data, a model or a GPU.
+"""
 import importlib.util
 from pathlib import Path
 import sys

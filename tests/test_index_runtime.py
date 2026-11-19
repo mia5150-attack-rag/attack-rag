@@ -1,3 +1,6 @@
+"""What these tests check: the guards of the index build: only development captures unless allowed, and a
+recorded runtime (D5, D20). They run without the project's capture data, a model or a GPU.
+"""
 import csv
 from types import SimpleNamespace
 

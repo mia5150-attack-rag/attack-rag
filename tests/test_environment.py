@@ -1,3 +1,6 @@
+"""What these tests check: the reproducibility record: package versions, the lock file and the run manifest
+(envinfo.py, runlog.py; D20). They run without the project's capture data, a model or a GPU.
+"""
 import re
 import subprocess
 import sys

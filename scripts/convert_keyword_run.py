@@ -1,4 +1,7 @@
-"""Convert a keyword-baseline run (runs/keyword/<split>-<stamp>/) into the evaluation runner's layout.
+"""Role in the study: lets the keyword baseline be scored and checked with the same tools as the model conditions,
+without running it again (D18, D15).
+
+Convert a keyword-baseline run (runs/keyword/<split>-<stamp>/) into the evaluation runner's layout.
 
 The result can be scored with scripts/score_run.py, which also runs the label-shuffle control (D15).
 Nothing is rerun: the predictions are read as the baseline wrote them. One variant is converted, by
@@ -27,6 +30,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="default: <keyword run>_as_run")
     a = ap.parse_args()
 
+    # Read the baseline run and keep the predictions of one setting.
     source = json.loads((a.keyword_run / "manifest.json").read_text(encoding="utf-8"))
     rows = outputs_from_keyword_predictions(read_jsonl(a.keyword_run / "predictions.jsonl"), a.variant, a.k)
     sets = sorted({r["set"] for r in rows})
@@ -39,6 +43,8 @@ def main() -> None:
     out.mkdir(parents=True)
     with open(out / OUTPUTS, "w", encoding="utf-8") as f:
         f.writelines(json.dumps(r) + "\n" for r in rows)
+    # Write a manifest in the runner's layout, carrying over the commit and the file checksums of the
+    # original run.
     manifest = {
         "run_id": out.name, "status": "completed", "git_sha": source.get("commit"), "git_dirty": source.get("git_dirty"),
         "converted_from": {"keyword_run": a.keyword_run.name, "decision": "D18", "variant": a.variant, "k": a.k,

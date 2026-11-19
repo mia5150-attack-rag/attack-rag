@@ -1,4 +1,7 @@
-"""Print pooled results of the decoy-exclusion passes. Safe for the query writer: no per-capture output.
+"""Role in the study: part of building the evaluation queries. It prints the pooled outcome of the decoy-
+exclusion review (docs/DECOY_EXCLUSION.md).
+
+Print pooled results of the decoy-exclusion passes. Safe for the query writer: no per-capture output.
 
 Usage, from the repository root:  python scripts/summarize_exclusions.py
 """
