@@ -168,3 +168,18 @@ def run_generation(system: System, questions: Sequence[Mapping], run_dir: Path, 
                 progress(len(done) + answered, len(keys))
     return {"total": len(keys), "already_done": len(done), "answered": answered,
             "remaining": len(keys) - len(done) - answered}
+
+
+def outputs_from_keyword_predictions(predictions: Iterable[Mapping], variant: str, k: int) -> list[dict]:
+    """Rows in the outputs.jsonl layout from the keyword baseline's predictions.jsonl (D18), for one variant.
+
+    The baseline emits IDs only, so each answer item has no name. Lets eval/score.py and the controls
+    rescore a baseline run without running the baseline again.
+    """
+    rows = [{"set": p["set"], "query_id": p["query_id"], "capture_id": p["capture_id"], "system": "keyword",
+             "answer_items": [[tid, None] for tid in p["predicted"]], "summary": "", "raw_model_output": "",
+             "evidence_chunk_ids": [], "seconds": 0.0}
+            for p in predictions if p["variant"] == variant and p["k"] == k]
+    if not rows:
+        raise ValueError(f"no predictions for variant {variant!r} with k={k}")
+    return rows

@@ -237,3 +237,110 @@ def test_scoring_rejects_a_capture_mismatch(tmp_path):
     bad_gold = [dict(GOLD[0], capture_id="cap-b")]
     with pytest.raises(ValueError):
         score_outputs(outs, bad_gold, QUESTIONS, CAT)
+
+
+# --- controls ---------------------------------------------------------------
+
+from attack_rag.eval.controls import (  # noqa: E402
+    KEY_FIELDS,
+    label_shuffle_control,
+    render_shuffle,
+    review_sheet,
+    sample_for_review,
+    shuffle_gold,
+)
+
+TECHS = ["T1003.001", "T1047", "T1055", "T1218", "T1003"]
+
+
+def many(n_single=8, n_lsass=3, answer_right=True):
+    """n single-technique captures with distinct-ish labels, each with one advisory and one proactive query."""
+    questions, gold, outputs = [], [], []
+    for i in range(n_single + n_lsass):
+        campaign = i >= n_single
+        cap, tech = f"cap-{i}", TECHS[i % len(TECHS)]
+        uses = ["advisory", "proactive"] + (["incident"] if campaign else [])
+        for use in uses:
+            qid = f"{cap}:{use}"
+            cand = TECHS if use == "advisory" else None
+            questions.append(q(qid, cap, use, cand))
+            gold.append(g(qid, cap, use, [tech], campaign=campaign, candidates_true=[tech] if cand else None))
+            if use != "advisory":
+                del gold[-1]["candidates_true"]  # as in the real gold files: advisory rows only
+            said = tech if answer_right else TECHS[(i + 1) % len(TECHS)]
+            outputs.append({"set": "v0002", "query_id": qid, "capture_id": cap, "answer_items": [[said, None]],
+                            "raw_model_output": f"Techniques:\n{said}", "evidence_chunk_ids": ["event:x"]})
+    return questions, gold, outputs
+
+
+def test_shuffle_gold_moves_keys_between_captures_within_group_only():
+    _, gold, _ = many()
+    shuffled = shuffle_gold(gold, seed=1)
+    assert shuffled == shuffle_gold(gold, seed=1) and shuffled != shuffle_gold(gold, seed=2)
+    assert [(s["query_id"], s["capture_id"], s["use"], s["is_campaign"]) for s in shuffled] == \
+           [(x["query_id"], x["capture_id"], x["use"], x["is_campaign"]) for x in gold]
+    for group in (False, True):  # the multiset of keys in each group is unchanged
+        for field in KEY_FIELDS:
+            assert sorted(str(s.get(field)) for s in shuffled if s["is_campaign"] == group) == \
+                   sorted(str(x.get(field)) for x in gold if x["is_campaign"] == group)
+    assert any(s["labels"] != x["labels"] for s, x in zip(shuffled, gold))
+    by_cap = {}
+    for s in shuffled:  # one donor per capture: all its rows carry the same key here
+        by_cap.setdefault(s["capture_id"], set()).add(tuple(s["labels"]))
+    assert all(len(v) == 1 for v in by_cap.values())
+    assert gold[0]["labels"] == ["T1003.001"]  # input not modified
+
+
+def test_shuffle_gold_refuses_uneven_query_counts():
+    _, gold, _ = many(n_single=3, n_lsass=0)
+    with pytest.raises(ValueError):
+        shuffle_gold(gold[:-1], seed=1)
+
+
+def test_label_shuffle_collapses_a_correct_system():
+    questions, gold, outputs = many()
+    control = label_shuffle_control(outputs, gold, questions, CAT, n_shuffles=100, seed=7)
+    cell = control["columns"]["single proactive"]
+    assert cell["observed"] == 1.0 and cell["testable"]
+    assert cell["shuffled_mean"] < 0.5 and cell["p"] < 0.05
+    assert control == label_shuffle_control(outputs, gold, questions, CAT, n_shuffles=100, seed=7)
+    assert "single proactive" in render_shuffle(control, "t") and "cap-" not in json.dumps(control)
+
+
+def test_label_shuffle_does_not_flag_a_system_at_chance():
+    questions, gold, outputs = many(answer_right=False)
+    cell = label_shuffle_control(outputs, gold, questions, CAT, n_shuffles=100, seed=7)["columns"]["single proactive"]
+    # one capture has a parent-only label (T1003) that the wrong answer T1003.001 matches under D2
+    assert cell["observed"] == pytest.approx(1 / 8) and cell["p"] > 0.05
+
+
+def test_label_shuffle_marks_single_capture_groups_not_testable():
+    questions, gold, outputs = many(n_single=4, n_lsass=1)
+    cols = label_shuffle_control(outputs, gold, questions, CAT, n_shuffles=10)["columns"]
+    assert cols["LSASS incident"]["testable"] is False and "p" not in cols["LSASS incident"]
+    assert cols["single advisory"]["testable"] is True
+
+
+def test_sample_for_review_is_seeded_and_order_independent():
+    questions, _, outputs = many()
+    sample = sample_for_review(outputs, 5, seed=3)
+    assert len(sample) == 5 and sample == sample_for_review(list(reversed(outputs)), 5, seed=3)
+    assert sample != sample_for_review(outputs, 5, seed=4)
+    assert len(sample_for_review(outputs, 500, seed=3)) == len(outputs)
+    sheet = review_sheet(sample, questions, CAT)
+    assert sheet[0]["question"].startswith("question ") and sheet[0]["reviewer"] == ""
+    assert sheet[0]["resolved_ids"] in TECHS
+
+
+def test_keyword_predictions_convert_to_output_rows():
+    from attack_rag.eval.run import outputs_from_keyword_predictions
+    preds = [{"set": "v0002", "query_id": "a2", "capture_id": "cap-a", "variant": "whole capture", "k": 3,
+              "predicted": ["T1003.001", "T1047", "T1218"]},
+             {"set": "v0002", "query_id": "a2", "capture_id": "cap-a", "variant": "whole capture", "k": 1,
+              "predicted": ["T1047"]}]
+    rows = outputs_from_keyword_predictions(preds, "whole capture", 3)
+    assert len(rows) == 1 and rows[0]["answer_items"] == [["T1003.001", None], ["T1047", None], ["T1218", None]]
+    scored = score_outputs(rows, GOLD, QUESTIONS, CAT)
+    assert scored[0]["sub"] == pytest.approx((1 / 3, 1.0, 0.5))
+    with pytest.raises(ValueError):
+        outputs_from_keyword_predictions(preds, "whole capture", 7)
