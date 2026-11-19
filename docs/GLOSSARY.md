@@ -77,7 +77,8 @@ captures is built:
 | --- | --- |
 | `src/attack_rag/` (28 files with code) | Done, except the five source files in section 4. Full treatment: file opening, every function, a comment per step. |
 | Entry-point scripts (`run_eval.py`, `score_run.py`, `compare_runs.py`, `convert_keyword_run.py`, `run_keyword_baseline.py`, `clean_otrf_data.py`, `build_queries.py`) | Done. Opening "Role in the study", function notes and numbered steps in `main`. |
-| The other 39 scripts | Header only: a "Role in the study" paragraph in front of the existing opening text. The body comments are unchanged. `scripts/index_cleaned_otrf.py` is held back (section 4). |
+| Data and split scripts (`select_otrf_captures.py`, `verify_otrf_data.py`, `draw_split.py`, `draw_check_sample.py`, `check_query_pool.py`, `measure_timestamp_offsets.py`, `name_family_check.py`) | Done. Function notes and numbered steps, with decision numbers (D5, D22, D26, D27, D33, D36). |
+| The other 32 scripts | Header only: a "Role in the study" paragraph in front of the existing opening text. The body comments are unchanged. `scripts/index_cleaned_otrf.py` is held back (section 4). |
 | Tests (37 files) | Header only: "What these tests check". |
 | Notebooks | Not touched. |
 

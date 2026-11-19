@@ -27,6 +27,9 @@ from pathlib import Path
 
 RAW = Path("data/raw/otrf")
 LAB = Path("data/labels/otrf")
+# A name is a main name of a capture when it occurs in at least this share of the capture's events.
+# USER_FIELDS are the event fields that carry an account name. BUILTIN matches Windows system and machine
+# accounts, which are left out.
 MIN_SHARE = 0.01
 USER_FIELDS = ("User", "SubjectUserName", "TargetUserName", "AccountName", "SamAccountName", "UserName")
 BUILTIN = re.compile(r"^(system|local service|network service|anonymous logon|-|dwm-\d+|umfd-\d+|"
@@ -34,6 +37,11 @@ BUILTIN = re.compile(r"^(system|local service|network service|anonymous logon|-|
 
 
 def names(files: list[str]) -> tuple[set[str], set[str]]:
+    """The main host names and main account names of one capture.
+
+    Host names lose their domain suffix; account names lose their domain prefix. The share for accounts is
+    taken over the events that carry an account.
+    """
     hosts: Counter[str] = Counter()
     accounts: Counter[str] = Counter()
     with_account = 0
@@ -65,6 +73,11 @@ def names(files: list[str]) -> tuple[set[str], set[str]]:
 
 
 def specific(per_capture: dict[str, set[str]], family: dict[str, str]) -> tuple[set[str], dict[str, set[str]]]:
+    """The captures whose names all occur within one family.
+
+    per_capture maps each capture to its main names, and family maps each capture to its technique family.
+    Returns the listed captures and, for the report, the captures in which each name occurs.
+    """
     captures_of: dict[str, set[str]] = defaultdict(set)
     for cid, ns in per_capture.items():
         for n in ns:
@@ -75,6 +88,9 @@ def specific(per_capture: dict[str, set[str]], family: dict[str, str]) -> tuple[
 
 
 def report(kind: str, captures_of: dict[str, set[str]], family: dict[str, str], listed: set[str], n: int) -> None:
+    """Print pooled counts for hosts or accounts: how many names, how many captures and families each name
+    spans, and how many captures are listed. No capture ID is printed.
+    """
     print(f"{kind}: {len(captures_of)} distinct main names")
     print("  captures per name:", sorted((len(v) for v in captures_of.values()), reverse=True))
     print("  families per name:", sorted((len({family[c] for c in v}) for v in captures_of.values()), reverse=True))
@@ -82,22 +98,29 @@ def report(kind: str, captures_of: dict[str, set[str]], family: dict[str, str], 
 
 
 def main() -> None:
+    """Find the main names of every capture, write the list of name-specific captures, and print pooled counts."""
+    # Step 1. Read each capture's family and its archive files.
     with open(LAB / "SELECTION.csv", encoding="utf-8") as fh:
         family = {r["capture_id"]: r["family"] for r in csv.DictReader(fh)}
     files: dict[str, list[str]] = defaultdict(list)
     with open(RAW / "MANIFEST.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             files[r["capture_id"]].append(r["file"])
+    # Step 2. Find the main names, then list a capture when all its main hosts, or all its main accounts,
+    # stay within its family.
     found = {cid: names(fs) for cid, fs in files.items()}
     host_list, hosts_of = specific({c: v[0] for c, v in found.items()}, family)
     acct_list, accts_of = specific({c: v[1] for c, v in found.items()}, family)
     listed = sorted(host_list | acct_list)
+    # Step 3. Write the list. The scoring step uses it to report results with and without these captures.
     with open(LAB / "name_specific_captures.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["capture_id", "host_specific", "account_specific"])
         w.writerows([c, int(c in host_list), int(c in acct_list)] for c in listed)
     report("hosts", hosts_of, family, host_list, len(found))
     report("accounts", accts_of, family, acct_list, len(found))
+    # Step 4. Report how many LSASS campaigns are on the list, and whether the accounts used as incident
+    # anchors occur outside the campaigns.
     camp = {c for c, f in family.items() if f == "LSASS-compound"}
     print(f"listed (hosts or accounts): {len(listed)} of {len(found)}; "
           f"LSASS campaigns among them: {len(camp & set(listed))} of {len(camp)}")

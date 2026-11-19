@@ -29,6 +29,10 @@ from pathlib import Path
 
 RAW = Path("data/raw/otrf")
 OUT = Path("configs/timestamp_offsets.json")
+# The acceptance rules of D36, fixed before the run: how close a gap must be to a whole number of hours
+# (seconds), the share of a host's Sysmon events that must be that close, the share of those that must sit
+# at one hour, the largest hour accepted as a time zone, and the tolerance of the validation check
+# (seconds).
 GRID_TOL_S = 60
 MIN_ON_GRID = 0.95
 MIN_DOMINANT = 0.99
@@ -38,6 +42,9 @@ SYSMON = "microsoft-windows-sysmon/operational"
 
 
 def epoch(v) -> float | None:
+    """A timestamp as seconds since 1970, read as UTC whatever its suffix. None when the value is missing or
+    unreadable.
+    """
     if not isinstance(v, str) or not v.strip():
         return None
     s = v.strip().replace(" ", "T").rstrip("Z")
@@ -48,6 +55,7 @@ def epoch(v) -> float | None:
 
 
 def host_of(o) -> str | None:
+    """The lower-case name of the host that produced an event, or None."""
     for k in ("Hostname", "ComputerName"):
         v = o.get(k)
         if isinstance(v, str) and v.strip():
@@ -56,6 +64,7 @@ def host_of(o) -> str | None:
 
 
 def pid_of(v) -> int | None:
+    """A process ID as a number, read from hexadecimal (0x...) or decimal text. None when it cannot be read."""
     try:
         return int(v, 16) if isinstance(v, str) and v.lower().startswith("0x") else int(v)
     except (TypeError, ValueError):
@@ -63,6 +72,9 @@ def pid_of(v) -> int | None:
 
 
 def events(capture_rows):
+    """Every event of one capture, read from its archives one line at a time. Lines that are not valid events
+    are skipped.
+    """
     for r in capture_rows:
         with zipfile.ZipFile(RAW / r["file"]) as zf:
             for m in zf.infolist():
@@ -79,17 +91,25 @@ def events(capture_rows):
 
 
 def measure_capture(rows):
+    """Measure the offset of every host in one capture and check it.
+
+    Returns one record per host: the counts, the dominant offset in hours, whether it is accepted under the
+    rules above, the reason when it is rejected, and the result of the validation check.
+    """
     gaps = defaultdict(Counter)           # host -> Counter(rounded gap seconds)
     hours = defaultdict(Counter)          # host -> Counter(hour) for on-grid events
     n_sys, n_grid = Counter(), Counter()
     non_sys = Counter()                   # host -> events with @timestamp and no UtcTime
     sys1 = defaultdict(lambda: defaultdict(list))   # host -> (pid, image) -> [UtcTime epochs]
     sec = defaultdict(lambda: defaultdict(list))    # host -> (pid, image) -> [@timestamp epochs]
+    # Pass 1. Read every event once and collect what the rules need.
     for o in events(rows):
         h = host_of(o) or "?"
         at = epoch(o.get("@timestamp"))
         ut = epoch(o.get("UtcTime"))
         chan = str(o.get("Channel") or "").lower()
+        # An event with both times is counted as a Sysmon event (UtcTime is a Sysmon field). Its gap is the collector's time minus true UTC. Count
+        # it, and note whether the gap is a whole number of hours.
         if ut is not None and at is not None:
             gap = at - ut
             n_sys[h] += 1
@@ -100,11 +120,14 @@ def measure_capture(rows):
             gaps[h][round(gap)] += 1
         elif at is not None and ut is None:
             non_sys[h] += 1
+        # Keep the two records of each process start for the validation check: Sysmon event 1 (true UTC) and
+        # Security event 4688 (collector's time).
         if chan == SYSMON and o.get("EventID") in (1, "1") and ut is not None:
             sys1[h][(pid_of(o.get("ProcessId")), str(o.get("Image") or "").lower())].append(ut)
         if chan == "security" and o.get("EventID") in (4688, "4688") and at is not None:
             sec[h][(pid_of(o.get("NewProcessId")), str(o.get("NewProcessName") or "").lower())].append(at)
     out = {}
+    # Pass 2. Apply the acceptance rules host by host.
     for h in sorted(set(n_sys) | set(non_sys)):
         e = {"sysmon_events": n_sys[h], "non_sysmon_events_with_at": non_sys[h]}
         if n_sys[h]:
@@ -115,6 +138,8 @@ def measure_capture(rows):
                 e["dominant_hour"] = dh
                 e["dominant_share_on_grid"] = round(dc / n_grid[h], 5)
                 e["hour_counts"] = {str(k): v for k, v in sorted(hours[h].items())}
+            # Accepted when enough events sit on a whole hour, nearly all of them at the same hour, and that
+            # hour is a possible time zone.
             ok = (n_sys[h] and n_grid[h] / n_sys[h] >= MIN_ON_GRID and hours[h]
                   and e["dominant_share_on_grid"] >= MIN_DOMINANT and abs(e["dominant_hour"]) <= MAX_HOUR)
             e["accepted"] = bool(ok)
@@ -123,7 +148,9 @@ def measure_capture(rows):
         else:
             e["accepted"] = False
             e["reason"] = "no_sysmon_on_host"
-        # validation on 4688 vs Sysmon 1
+        # Validation on a channel that did not define the offset. Each Security 4688 event is matched to the
+        # Sysmon event 1 with the same process ID and program. The two times should agree within 2 seconds
+        # after the correction, and the count before the correction is kept for comparison.
         if e.get("accepted") and sec[h]:
             shift = -3600 * e["dominant_hour"]
             matched = before = after = 0
@@ -144,6 +171,9 @@ def measure_capture(rows):
 
 
 def main():
+    """Measure every capture in the manifest and write the table of offsets, with the rules used, to
+    configs/timestamp_offsets.json.
+    """
     rows = list(csv.DictReader(open(RAW / "MANIFEST.csv", encoding="utf-8")))
     caps = defaultdict(list)
     for r in rows:

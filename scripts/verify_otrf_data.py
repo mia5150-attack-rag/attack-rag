@@ -12,12 +12,17 @@ import hashlib
 import sys
 from pathlib import Path
 
+# The folder that holds the committed capture archives and their manifest.
 RAW = Path("data/raw/otrf")
 
 
 def main() -> int:
+    """Check every archive against the manifest and report problems. Returns 0 when everything matches, 1
+    otherwise.
+    """
     rows = list(csv.DictReader(open(RAW / "MANIFEST.csv", newline="", encoding="utf-8")))
     problems = []
+    # Every file listed in the manifest must exist with the recorded size and checksum.
     for r in rows:
         f = RAW / r["file"]
         if not f.is_file():
@@ -26,6 +31,7 @@ def main() -> int:
         data = f.read_bytes()
         if len(data) != int(r["bytes"]) or hashlib.sha256(data).hexdigest() != r["sha256"]:
             problems.append(f"mismatch: {r['file']}")
+    # No archive may be present that the manifest does not list.
     listed = {r["file"] for r in rows}
     for f in RAW.rglob("*.zip"):
         if f.relative_to(RAW).as_posix() not in listed:
