@@ -1,0 +1,239 @@
+"""Tests for the two-stage evaluation runner: eval/run.py (generation) and eval/score.py (scoring).
+
+Everything here is synthetic: invented captures, questions, gold rows and a small ATT&CK catalogue.
+"""
+import json
+
+import pytest
+
+from attack_rag.eval.resolve import Catalogue
+from attack_rag.eval.run import (
+    OUTPUTS,
+    load_questions,
+    read_outputs,
+    run_generation,
+    select_questions,
+)
+from attack_rag.eval.score import (
+    aggregate,
+    check_coverage,
+    render,
+    score_outputs,
+    summarise,
+)
+from attack_rag.pipeline.attribute import parse_answer_items
+from attack_rag.schemas import TriageResult
+
+CAT = Catalogue(
+    names={"T1003": "OS Credential Dumping", "T1003.001": "LSASS Memory", "T1047": "Windows Management Instrumentation",
+           "T1055": "Process Injection", "T1218": "System Binary Proxy Execution"},
+    full_names={"T1003": "OS Credential Dumping", "T1003.001": "OS Credential Dumping: LSASS Memory",
+                "T1047": "Windows Management Instrumentation", "T1055": "Process Injection",
+                "T1218": "System Binary Proxy Execution"},
+    revoked={})
+SPLIT = {"cap-a": "dev", "cap-b": "dev", "cap-l": "dev", "cap-t": "test"}
+
+
+def q(qid, cap, use, candidates=None, anchor=""):
+    row = {"query_id": qid, "capture_id": cap, "use": use, "anchor_type": anchor, "text": f"question {qid}",
+           "set": "v0002"}
+    if candidates:
+        row["candidates"] = candidates
+    return row
+
+
+QUESTIONS = [
+    q("a1", "cap-a", "advisory", ["T1003.001", "T1047", "T1055"]),
+    q("a2", "cap-a", "proactive"),
+    q("b1", "cap-b", "proactive"),
+    q("l1", "cap-l", "incident", anchor="user"),
+    q("l2", "cap-l", "incident", anchor="time"),
+    q("t1", "cap-t", "proactive"),
+]
+
+
+def g(qid, cap, use, labels, campaign=False, candidates_true=None, expanded=None):
+    return {"set": "v0002", "query_id": qid, "capture_id": cap, "use": use, "is_campaign": campaign,
+            "candidates_true": candidates_true or [], "labels": labels, "labels_expanded": expanded or labels}
+
+
+GOLD = [
+    g("a1", "cap-a", "advisory", ["T1003.001"], candidates_true=["T1003.001"]),
+    g("a2", "cap-a", "proactive", ["T1003.001"], expanded=["T1003.001", "T1047"]),
+    g("b1", "cap-b", "proactive", ["T1047"]),
+    g("l1", "cap-l", "incident", ["T1003.001", "T1055"], campaign=True),
+    g("l2", "cap-l", "incident", ["T1003.001", "T1055"], campaign=True),
+]
+ANSWERS = {
+    "question a1": "Techniques:\nT1003.001 | OS Credential Dumping: LSASS Memory\nT1218 | System Binary Proxy Execution",
+    "question a2": "Techniques:\nT1003.001 | OS Credential Dumping: LSASS Memory\nT1047 | Windows Management Instrumentation",
+    "question b1": "Techniques:\nT9999 | Windows Management Instrumentation",
+    "question l1": "Techniques:\nT1003.001 | OS Credential Dumping: LSASS Memory",
+    "question l2": "Techniques:\nNONE",
+}
+
+
+class FakeSystem:
+    def __init__(self, fail_on=None):
+        self.calls, self.fail_on = [], fail_on
+
+    def answer(self, query, capture_ids=None):
+        if query == self.fail_on:
+            raise RuntimeError("session lost")
+        self.calls.append((query, capture_ids))
+        text = ANSWERS[query]
+        return TriageResult(query=query, summary="", predicted_techniques=(), evidence_chunk_ids=("event:x",),
+                            raw_model_output=text, system="fake", answer_items=parse_answer_items(text))
+
+
+def dev_questions():
+    return select_questions(QUESTIONS, SPLIT, "dev")
+
+
+# --- generation -------------------------------------------------------------
+
+def test_select_questions_filters_by_split_and_guards_test():
+    assert [x["query_id"] for x in dev_questions()] == ["a1", "a2", "b1", "l1", "l2"]
+    with pytest.raises(PermissionError):
+        select_questions(QUESTIONS, SPLIT, "test")
+    assert [x["query_id"] for x in select_questions(QUESTIONS, SPLIT, "test", allow_test=True)] == ["t1"]
+    with pytest.raises(ValueError):
+        select_questions(QUESTIONS, SPLIT, "train", allow_test=True)
+    with pytest.raises(KeyError):
+        select_questions([q("z", "cap-unknown", "proactive")], SPLIT, "dev")
+
+
+def test_load_questions_tags_the_set(tmp_path):
+    p = tmp_path / "x_queries.jsonl"
+    p.write_text(json.dumps({"query_id": "a", "capture_id": "c", "text": "t"}) + "\n", encoding="utf-8")
+    assert load_questions(p, "x")[0]["set"] == "x"
+    p.write_text(json.dumps({"query_id": "a", "capture_id": "c"}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_questions(p, "x")
+
+
+def test_run_writes_one_line_per_question_and_passes_only_text_and_scope(tmp_path):
+    system = FakeSystem()
+    counts = run_generation(system, dev_questions(), tmp_path, system_name="fake")
+    assert counts == {"total": 5, "already_done": 0, "answered": 5, "remaining": 0}
+    assert system.calls[0] == ("question a1", ("cap-a",))
+    rows = read_outputs(tmp_path / OUTPUTS)
+    assert [r["query_id"] for r in rows] == ["a1", "a2", "b1", "l1", "l2"]
+    assert rows[0]["answer_items"][1] == ["T1218", "System Binary Proxy Execution"]
+    assert set(rows[0]) == {"set", "query_id", "capture_id", "system", "answer_items", "summary",
+                            "raw_model_output", "evidence_chunk_ids", "seconds"}
+
+
+def test_run_resumes_after_a_failure_and_skips_finished_questions(tmp_path):
+    with pytest.raises(RuntimeError):
+        run_generation(FakeSystem(fail_on="question b1"), dev_questions(), tmp_path, system_name="fake")
+    assert len(read_outputs(tmp_path / OUTPUTS)) == 2
+    system = FakeSystem()
+    counts = run_generation(system, dev_questions(), tmp_path, system_name="fake")
+    assert counts == {"total": 5, "already_done": 2, "answered": 3, "remaining": 0}
+    assert [c[0] for c in system.calls] == ["question b1", "question l1", "question l2"]
+    assert len(read_outputs(tmp_path / OUTPUTS)) == 5
+
+
+def test_run_repairs_a_partial_last_line(tmp_path):
+    run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", limit=2)
+    path = tmp_path / OUTPUTS
+    with open(path, "ab") as f:
+        f.write(b'{"set": "v0002", "query_id": "b1", "capt')
+    counts = run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake")
+    assert counts["already_done"] == 2 and counts["answered"] == 3
+    assert [r["query_id"] for r in read_outputs(path)] == ["a1", "a2", "b1", "l1", "l2"]
+
+
+def test_run_refuses_a_bad_middle_line_a_foreign_directory_and_no_resume(tmp_path):
+    run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", limit=2)
+    with pytest.raises(FileExistsError):
+        run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", resume=False)
+    with pytest.raises(ValueError):  # outputs from another question set
+        run_generation(FakeSystem(), dev_questions()[2:], tmp_path, system_name="fake")
+    path = tmp_path / OUTPUTS
+    path.write_bytes(b"not json\n" + path.read_bytes())
+    with pytest.raises(ValueError):
+        run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake")
+
+
+def test_limit_leaves_the_rest_for_the_next_session(tmp_path):
+    counts = run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", limit=1)
+    assert counts == {"total": 5, "already_done": 0, "answered": 1, "remaining": 4}
+
+
+# --- scoring ----------------------------------------------------------------
+
+@pytest.fixture()
+def rows(tmp_path):
+    run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake")
+    return score_outputs(read_outputs(tmp_path / OUTPUTS), GOLD, QUESTIONS, CAT)
+
+
+def by_id(rows):
+    return {r["query_id"]: r for r in rows}
+
+
+def test_advisory_is_scored_on_the_candidate_list(rows):
+    a1 = by_id(rows)["a1"]  # T1218 is off the candidate list: ignored and counted (D23)
+    assert a1["sub"] == (1.0, 1.0, 1.0)
+    assert a1["counts"]["off_list"] == 1 and a1["n_predicted"] == 1
+
+
+def test_published_and_expanded_keys_differ(rows):
+    a2 = by_id(rows)["a2"]  # one extra technique: wrong on the published key, right on the expanded key (D24)
+    assert a2["sub"] == pytest.approx((0.5, 1.0, 2 / 3))
+    assert a2["sub_expanded"] == (1.0, 1.0, 1.0)
+
+
+def test_name_fallback_and_ids_only_row(rows):
+    b1 = by_id(rows)["b1"]  # invalid ID, exact name: recovered in the headline, lost in the IDs-only row (D8)
+    assert b1["sub"] == (1.0, 1.0, 1.0)
+    assert b1["sub_ids_only"] == (0.0, 0.0, 0.0)
+    assert b1["counts"]["recovered_by_name"] == 1
+
+
+def test_empty_answer_scores_zero(rows):
+    l2 = by_id(rows)["l2"]
+    assert l2["sub"] == (0.0, 0.0, 0.0) and l2["n_predicted"] == 0
+
+
+def test_aggregate_is_macro_by_capture(rows):
+    # proactive, single: cap-a 2/3, cap-b 1.0 -> mean of the two captures
+    cell = aggregate(rows, "sub", 2, lambda r: r["group"] == "single" and r["use"] == "proactive")
+    assert cell["mean"] == pytest.approx((2 / 3 + 1.0) / 2)
+    assert (cell["captures"], cell["queries"]) == (2, 2)
+    # incident: one campaign with F1 2/3 and 0 -> its capture mean
+    cell = aggregate(rows, "sub", 2, lambda r: r["use"] == "incident")
+    assert cell["mean"] == pytest.approx(1 / 3) and cell["captures"] == 1
+    assert aggregate(rows, keep=lambda r: False)["captures"] == 0
+
+
+def test_summarise_has_no_capture_ids_and_splits_incident_by_anchor(rows):
+    summary = summarise(rows, named={"cap-b"})
+    text = json.dumps(summary) + render(summary, "title")
+    assert "cap-" not in text
+    assert set(summary["incident_by_anchor_type"]) == {"time", "user"}
+    assert summary["incident_by_anchor_type"]["user"]["mean"] == pytest.approx(2 / 3)
+    no_named = summary["views"]["F1 without name-specific captures (D22)"]["single proactive"]
+    assert no_named["captures"] == 1 and no_named["mean"] == pytest.approx(2 / 3)
+    counts = summary["item_counts"]["LSASS incident"]
+    assert counts["answers"] == 2 and counts["empty_answers"] == 1
+
+
+def test_coverage_reports_missing_and_unexpected(tmp_path):
+    run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", limit=3)
+    outs = read_outputs(tmp_path / OUTPUTS)
+    assert check_coverage(outs, GOLD) == {"gold": 5, "answered": 3, "missing": 2, "unexpected": 0}
+    assert check_coverage(outs, GOLD[:2])["unexpected"] == 1
+    assert len(score_outputs(outs, GOLD, QUESTIONS, CAT)) == 3
+    with pytest.raises(ValueError):
+        check_coverage(outs + outs[:1], GOLD)
+
+
+def test_scoring_rejects_a_capture_mismatch(tmp_path):
+    run_generation(FakeSystem(), dev_questions(), tmp_path, system_name="fake", limit=1)
+    outs = read_outputs(tmp_path / OUTPUTS)
+    bad_gold = [dict(GOLD[0], capture_id="cap-b")]
+    with pytest.raises(ValueError):
+        score_outputs(outs, bad_gold, QUESTIONS, CAT)

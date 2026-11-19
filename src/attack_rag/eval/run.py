@@ -1,28 +1,170 @@
-"""Workstream C: Baseline and evaluation."""
+"""Workstream C: evaluation runner, generation stage.
+
+The evaluation runs in two stages (handoff item 23, shape chosen by Michel 2026-11-19):
+
+1. Generation (this module): put each frozen question to one system and append the answer to
+   run_dir/outputs.jsonl. Reads questions and the split only. It never reads labels, so it can run on
+   Kaggle and be operated by anyone on the team (D6).
+2. Scoring (eval/score.py): a separate CPU step that resolves the answers (D8) and aggregates them
+   against the gold file (D2, D3, D23, D24). The label-shuffle control rescores the same outputs file.
+
+Standard library only.
+"""
 from __future__ import annotations
 
+import json
+import os
+import time
 from pathlib import Path
-from typing import Protocol, Sequence
+from typing import Callable, Iterable, Mapping, Protocol, Sequence
 
-from ..schemas import EvalQuery, TriageResult
+from ..schemas import TriageResult
+
+OUTPUTS = "outputs.jsonl"
+SPLITS = ("dev", "test")
 
 
 class System(Protocol):
     def answer(self, query: str, capture_ids: Sequence[str] | None = None) -> TriageResult: ...
 
 
-def run_evaluation(system: System, queries: Sequence[EvalQuery], run_dir: Path,
-                   split: str = "dev", resume: bool = True, allow_test: bool = False) -> dict:
-    """Run one system over one split and write results under run_dir.
+def read_jsonl(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
 
-    Resumable: append one JSON line per finished query to run_dir/outputs.jsonl, flush after each,
-    and on restart skip query_ids already present. Colab and Kaggle sessions disconnect, and a run
-    that cannot resume is a run lost. run_dir should sit on durable storage (config paths.storage_root).
 
-    Guard: refuse split='test' unless allow_test=True, so the test set is used once per frozen
-    configuration, after prompts and settings are fixed. Never pass the 'train' split to a system
-    under evaluation.
-    Also write: aggregate metrics with bootstrap intervals (eval.metrics), and a seeded sample of
-    outputs for hand review (eval.controls).
+def load_questions(path: Path, set_name: str) -> list[dict]:
+    """Read one frozen question file (data/eval/queries/<set>_queries.jsonl) and tag each row with its set."""
+    rows = read_jsonl(path)
+    for r in rows:
+        for key in ("query_id", "capture_id", "text"):
+            if not r.get(key):
+                raise ValueError(f"{path}: a question is missing {key!r}")
+        r["set"] = set_name
+    return rows
+
+
+def select_questions(questions: Iterable[Mapping], split_of: Mapping[str, str], split: str,
+                     allow_test: bool = False) -> list[dict]:
+    """Keep the questions whose capture is in `split`, in file order.
+
+    Guard (D5): split 'test' is refused unless allow_test is True, so the test set is used once per frozen
+    configuration. A 'train' split is never served to a system under evaluation.
     """
-    raise NotImplementedError
+    if split not in SPLITS:
+        raise ValueError(f"split must be one of {SPLITS}, got {split!r}")
+    if split == "test" and not allow_test:
+        raise PermissionError("test split refused without allow_test (D5: test once per frozen configuration)")
+    out = []
+    for q in questions:
+        cid = q["capture_id"]
+        if cid not in split_of:
+            raise KeyError("a question refers to a capture that is not in the split file")
+        if split_of[cid] == split:
+            out.append(dict(q))
+    return out
+
+
+def output_key(row: Mapping) -> tuple[str, str]:
+    return (row.get("set", ""), row["query_id"])
+
+
+def read_outputs(path: Path, repair: bool = False) -> list[dict]:
+    """Read outputs.jsonl. A session that died mid-write leaves a partial last line.
+
+    With repair=True that partial line is cut from the file, so the query is asked again. A bad line
+    anywhere else is an error, since it cannot come from an interrupted append.
+    """
+    if not path.exists():
+        return []
+    raw = path.read_bytes()
+    lines = raw.split(b"\n")
+    rows: list[dict] = []
+    good_bytes = 0
+    for i, line in enumerate(lines):
+        last = i == len(lines) - 1
+        if not line.strip():
+            good_bytes += len(line) + (0 if last else 1)
+            continue
+        try:
+            row = json.loads(line.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            if not last:
+                raise ValueError(f"{path}: line {i + 1} is not valid JSON") from error
+            if repair:
+                with open(path, "r+b") as f:
+                    f.truncate(good_bytes)
+            break
+        if last:  # complete JSON but no newline: finish the line so the next append starts cleanly
+            if repair:
+                with open(path, "ab") as f:
+                    f.write(b"\n")
+        rows.append(row)
+        good_bytes += len(line) + 1
+    return rows
+
+
+def result_row(question: Mapping, result: TriageResult, system_name: str, seconds: float) -> dict:
+    """One line of outputs.jsonl. Holds what the scorer and the hand review need, and no labels."""
+    return {
+        "set": question.get("set", ""),
+        "query_id": question["query_id"],
+        "capture_id": question["capture_id"],
+        "system": result.system or system_name,
+        "answer_items": [[item.technique_id, item.name] for item in result.answer_items],
+        "summary": result.summary,
+        "raw_model_output": result.raw_model_output,
+        "evidence_chunk_ids": list(result.evidence_chunk_ids),
+        "seconds": round(seconds, 3),
+    }
+
+
+def run_generation(system: System, questions: Sequence[Mapping], run_dir: Path, *, system_name: str,
+                   resume: bool = True, limit: int | None = None,
+                   progress: Callable[[int, int], None] | None = None) -> dict:
+    """Ask `system` every question not yet answered in run_dir/outputs.jsonl.
+
+    Resumable: one JSON line per finished question, flushed and synced after each, and on restart the
+    (set, query_id) pairs already present are skipped. Kaggle sessions end without warning; run_dir should
+    sit on storage that is copied out or persisted (config paths.storage_root).
+
+    A question is passed as its text plus its own capture as the retrieval scope. Nothing else from the
+    question row reaches the system.
+
+    An exception from the system is not caught: the run stops, the lines written so far stay, and the next
+    call resumes. Recording a failed call as an empty answer would score it as a wrong answer.
+
+    limit: answer at most this many new questions in this call (smoke tests, session budgeting).
+    Returns counts: total, already_done, answered, remaining.
+    """
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    path = run_dir / OUTPUTS
+    keys = [output_key(q) for q in questions]
+    if len(set(keys)) != len(keys):
+        raise ValueError("duplicate (set, query_id) in the questions")
+    if path.exists() and not resume:
+        raise FileExistsError(f"{path} exists and resume is False; use a new run directory")
+    existing = read_outputs(path, repair=True)
+    done = {output_key(r) for r in existing}
+    stray = done - set(keys)
+    if stray:
+        raise ValueError(f"{path} holds {len(stray)} answers to questions outside this run; "
+                         "wrong run directory, split or question set")
+    todo = [q for q in questions if output_key(q) not in done]
+    if limit is not None:
+        todo = todo[:limit]
+    answered = 0
+    with open(path, "a", encoding="utf-8") as f:
+        for q in todo:
+            t0 = time.perf_counter()
+            result = system.answer(q["text"], (q["capture_id"],))
+            row = result_row(q, result, system_name, time.perf_counter() - t0)
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+            answered += 1
+            if progress is not None:
+                progress(len(done) + answered, len(keys))
+    return {"total": len(keys), "already_done": len(done), "answered": answered,
+            "remaining": len(keys) - len(done) - answered}
