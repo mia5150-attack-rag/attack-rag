@@ -1,4 +1,8 @@
-"""Workstream A: Data and labels."""
+"""Reading a raw capture file into events. Used in the two-day trial (proposal Section 4, trial run).
+
+The full study reads cleaned events instead (ingest/clean.py, then ingest/chunk.py). This reader handles the
+trial's flat Windows records.
+"""
 from __future__ import annotations
 
 import json
@@ -9,16 +13,17 @@ from ..schemas import LogEvent
 
 
 def parse_capture(path: Path, capture_id: str) -> Iterator[LogEvent]:
-    """Yield LogEvents from one Mordor capture's log file (JSON lines).
+    """Yield one LogEvent per line of a Mordor capture's log file (one JSON record per line).
 
-    Reads ONLY the log file. Never read the sibling metadata YAML here: its title,
-    description, tags, and attack_mappings are label-adjacent (see schemas.py LEAKAGE RULE).
-    Preserve all fields and file order. Each yielded event corresponds to the same
-    1-based source line (blank lines are rejected, rather than silently skipped).
-    Common fields are copied as strings without timezone conversion. This pilot
-    supports the trial's flat Windows records; other schemas need an explicit policy.
+    It reads only the log file. The metadata file beside it holds the title, description, tags and ATT&CK
+    mappings, which are label material and must not be read here (leakage rule, D4).
+
+    All fields are kept, in file order. Event number n is line n of the file; a blank or malformed line
+    raises an error instead of being skipped. The time, log source and host are copied as text, without
+    time-zone conversion.
     """
     with path.open(encoding="utf-8-sig") as stream:
+        # Lines are numbered from 1, so an error message points at the exact line.
         for line_number, line in enumerate(stream, start=1):
             try:
                 raw = json.loads(line)
@@ -26,6 +31,7 @@ def parse_capture(path: Path, capture_id: str) -> Iterator[LogEvent]:
                 raise ValueError(
                     f"{path}: line {line_number}: invalid JSON: {error.msg}"
                 ) from error
+            # Each line must be one JSON object (a record with named fields).
             if not isinstance(raw, dict):
                 raise ValueError(f"{path}: line {line_number}: expected a JSON object")
             yield LogEvent(
@@ -38,5 +44,6 @@ def parse_capture(path: Path, capture_id: str) -> Iterator[LogEvent]:
 
 
 def _string_field(raw: dict, key: str) -> str | None:
+    """The value of one field if it is text, otherwise None."""
     value = raw.get(key)
     return value if isinstance(value, str) else None

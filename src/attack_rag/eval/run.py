@@ -1,9 +1,9 @@
-"""Workstream C: evaluation runner, generation stage.
+"""Evaluation runner, stage 1: put the frozen queries to one system and save its answers (D37).
 
 The evaluation runs in two stages (handoff item 23, shape chosen by Michel 2026-11-19):
 
-1. Generation (this module): put each frozen question to one system and append the answer to
-   run_dir/outputs.jsonl. Reads questions and the split only. It never reads labels, so it can run on
+1. Generation (this module): put each frozen query to one system and append the answer to
+   run_dir/outputs.jsonl. Reads queries and the split only. It never reads labels, so it can run on
    Kaggle and be operated by anyone on the team (D6).
 2. Scoring (eval/score.py): a separate CPU step that resolves the answers (D8) and aggregates them
    against the gold file (D2, D3, D23, D24). The label-shuffle control rescores the same outputs file.
@@ -20,15 +20,20 @@ from typing import Callable, Iterable, Mapping, Protocol, Sequence
 
 from ..schemas import TriageResult
 
+# The answers file of a run, and the two splits a run can use (D5).
 OUTPUTS = "outputs.jsonl"
 SPLITS = ("dev", "test")
 
 
 class System(Protocol):
+    """What the runner needs from a system: one answer() call. The no-retrieval and RAG pipelines both offer
+    it.
+    """
     def answer(self, query: str, capture_ids: Sequence[str] | None = None) -> TriageResult: ...
 
 
 def read_jsonl(path: Path) -> list[dict]:
+    """Read a file that holds one JSON record per line."""
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
@@ -58,6 +63,7 @@ def select_questions(questions: Iterable[Mapping], split_of: Mapping[str, str], 
     out = []
     for q in questions:
         cid = q["capture_id"]
+        # A query whose capture is missing from the split file points to mismatched input files.
         if cid not in split_of:
             raise KeyError("a question refers to a capture that is not in the split file")
         if split_of[cid] == split:
@@ -66,6 +72,7 @@ def select_questions(questions: Iterable[Mapping], split_of: Mapping[str, str], 
 
 
 def output_key(row: Mapping) -> tuple[str, str]:
+    """What identifies one answer in a run: the query set and the query ID."""
     return (row.get("set", ""), row["query_id"])
 
 
@@ -77,6 +84,7 @@ def read_outputs(path: Path, repair: bool = False) -> list[dict]:
     """
     if not path.exists():
         return []
+    # Walk the file line by line, keeping track of how many bytes are known to be good.
     raw = path.read_bytes()
     lines = raw.split(b"\n")
     rows: list[dict] = []
@@ -89,6 +97,7 @@ def read_outputs(path: Path, repair: bool = False) -> list[dict]:
         try:
             row = json.loads(line.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            # A bad line in the middle is an error. A bad last line is a write that was cut off: remove it.
             if not last:
                 raise ValueError(f"{path}: line {i + 1} is not valid JSON") from error
             if repair:
@@ -155,6 +164,7 @@ def run_generation(system: System, questions: Sequence[Mapping], run_dir: Path, 
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     path = run_dir / OUTPUTS
+    # Guard: query IDs must be unique, and the answers already in the folder must belong to these queries.
     keys = [output_key(q) for q in questions]
     if len(set(keys)) != len(keys):
         raise ValueError("duplicate (set, query_id) in the questions")
@@ -166,12 +176,15 @@ def run_generation(system: System, questions: Sequence[Mapping], run_dir: Path, 
     if stray:
         raise ValueError(f"{path} holds {len(stray)} answers to questions outside this run; "
                          "wrong run directory, split or question set")
+    # The queries still to answer, in file order.
     todo = [q for q in questions if output_key(q) not in done]
     if limit is not None:
         todo = todo[:limit]
     answered = 0
     with open(path, "a", encoding="utf-8") as f:
         for q in todo:
+            # Ask, time the call, and write the answer to disk at once, so it survives the loss of the
+            # session.
             t0 = time.perf_counter()
             result = system.answer(q["text"], (q["capture_id"],))
             row = result_row(q, result, system_name, time.perf_counter() - t0)

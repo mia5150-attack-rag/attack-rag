@@ -1,4 +1,7 @@
-"""Workstream C: sanity controls (D15). A pipeline that looks too good is usually wrong (handbook, 'How projects fail').
+"""Sanity controls on a scored run (proposal Section 4, Table 1 "Contamination"; D15).
+
+A pipeline that looks too good is usually wrong (handbook, 'How projects fail'). The proposal commits to "a
+label-shuffle control that should make scores collapse" and to reading outputs by hand.
 
 Both controls work on a finished run's outputs.jsonl (eval/run.py), so they need no GPU and no new model
 calls. Like eval/score.py, this module takes gold rows as dictionaries and reads no files.
@@ -32,6 +35,7 @@ from .metrics import prf_subtechnique
 from .resolve import Catalogue, resolve_answer
 from .score import COLUMNS, key_of
 
+# The answer-key fields that the shuffle moves, and the columns of the hand-review sheet.
 KEY_FIELDS = ("candidates_true", "labels", "labels_expanded")
 REVIEW_COLUMNS = ("set", "query_id", "capture_id", "use", "question", "raw_model_output", "resolved_ids",
                   "evidence_chunk_ids", "reviewer", "date", "answer_supported_by_evidence", "notes")
@@ -45,16 +49,20 @@ def shuffle_gold(gold: Sequence[Mapping], seed: int) -> list[dict]:
     advisory rows only). Every other field stays, so the
     rows still join to the same questions and outputs. A capture may draw itself.
     """
+    # Group the answer-key rows by capture and use case. A capture is identified with its group (campaign or
+    # not).
     rows_of: dict[tuple[bool, str], dict[str, list[Mapping]]] = defaultdict(lambda: defaultdict(list))
     for g in gold:
         rows_of[(bool(g["is_campaign"]), g["capture_id"])][g["use"]].append(g)
     rng = random.Random(seed)
     donor_of: dict[tuple[bool, str], tuple[bool, str]] = {}
+    # Shuffle the captures of each group separately and pair each capture with a donor.
     for campaign in (False, True):
         caps = sorted(k for k in rows_of if k[0] == campaign)
         donors = list(caps)
         rng.shuffle(donors)
         donor_of.update(zip(caps, donors))
+    # Give every row the key fields of the donor's row in the same position.
     out, position = [], defaultdict(int)
     for g in gold:
         cap = (bool(g["is_campaign"]), g["capture_id"])
@@ -109,10 +117,12 @@ def label_shuffle_control(outputs: Sequence[Mapping], gold: Sequence[Mapping], q
     """
     if n_shuffles < 1:
         raise ValueError("n_shuffles must be positive")
+    # Resolve every answer once. Only the answer keys change between shuffles.
     resolved = _resolved(outputs, questions, catalogue)
     observed = _column_means(resolved, gold)
     draws: dict[tuple[str, str], list[float]] = defaultdict(list)
     rng = random.Random(seed)
+    # Rescore against each shuffled key and collect the column means.
     for _ in range(n_shuffles):
         shuffled = _column_means(resolved, shuffle_gold(gold, rng.randrange(2**32)))
         for col, (mean, _n) in shuffled.items():
@@ -125,6 +135,7 @@ def label_shuffle_control(outputs: Sequence[Mapping], gold: Sequence[Mapping], q
         if obs is None:
             columns[name] = {"captures": 0, "testable": False}
             continue
+        # Summarise the shuffled scores for this column.
         vals = sorted(draws[col])
         cell = {"captures": n_caps, "testable": n_caps >= 2, "observed": obs}
         if n_caps >= 2:
@@ -157,6 +168,7 @@ def sample_for_review(outputs: Sequence[Mapping], n: int, seed: int) -> list[dic
     """
     if n < 0:
         raise ValueError("n must not be negative")
+    # Sort first, so the draw does not depend on the order of the answers file.
     ordered = sorted(outputs, key=key_of)
     if len(ordered) <= n:
         return [dict(o) for o in ordered]

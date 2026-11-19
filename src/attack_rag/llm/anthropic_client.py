@@ -1,11 +1,15 @@
-"""Reference-point client only. Not part of the controlled comparison (proposal Section 5) and the
-first item cut if scope or budget tightens. Requires the `reference` extra."""
+"""Placeholder for a commercial reference model. Not implemented and not used.
+
+It is outside the controlled comparison (proposal Section 3: one base model in every condition) and was the
+first item to cut if scope or budget tightened. It would require the `reference` extra.
+"""
 from __future__ import annotations
 
 from ..schemas import LLMResponse
 
 
 class AnthropicClient:
+    """Placeholder with the same interface as the other clients. Both methods raise NotImplementedError."""
     name = "anthropic"
 
     def __init__(self, model: str):

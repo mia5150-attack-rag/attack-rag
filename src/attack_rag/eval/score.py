@@ -1,7 +1,7 @@
-"""Workstream C: evaluation runner, scoring stage.
+"""Evaluation runner, stage 2: score the saved answers (proposal Section 4, Table 1 "Metric"; D37).
 
-Scores a run's outputs.jsonl (written by eval/run.py) against the gold rows. Same rules for every arm
-(D7, D12):
+Scores a run's outputs.jsonl (written by eval/run.py) against the gold rows (the answer keys). The same
+rules apply to every condition (D7, D12):
 
 - D8: answers are resolved by eval/resolve.py. Headline with the exact-name fallback, sensitivity with IDs only.
 - D23: advisory answers are scored on the candidate list; resolved items outside it are ignored and counted.
@@ -29,7 +29,10 @@ from typing import Callable, Collection, Iterable, Mapping, Sequence
 from .metrics import bootstrap_ci, chance_f1, prf_subtechnique, prf_technique
 from .resolve import Catalogue, related, resolve_answer
 
-RESAMPLES, BOOTSTRAP_SEED, ALPHA = 2000, 5150, 0.05  # D18 item 5, used for every arm
+# Bootstrap settings: 2,000 resamples, seed 5150, 95% interval.
+RESAMPLES, BOOTSTRAP_SEED, ALPHA = 2000, 5150, 0.05  # D18 item 5, used for every condition
+# The item counts reported under D8, the score views kept per query, and the five reporting columns (capture
+# group and use case).
 COUNT_KEYS = ("kept_by_id", "mapped_from_revoked", "recovered_by_name", "dropped", "dropped_ambiguous",
               "mismatched", "off_list", "duplicates")
 METRICS = ("sub", "tech", "sub_expanded", "sub_ids_only", "chance")
@@ -38,6 +41,7 @@ COLUMNS = (("single", "advisory"), ("single", "proactive"),
 
 
 def key_of(row: Mapping) -> tuple[str, str]:
+    """What identifies one query in a run: the query set and the query ID."""
     return (row.get("set", ""), row["query_id"])
 
 
@@ -62,6 +66,7 @@ def score_outputs(outputs: Iterable[Mapping], gold: Iterable[Mapping], questions
     in METRICS, and the D8 item counts of the headline resolution. Gold questions with no output are left
     out; call check_coverage first and decide whether a partial run may be scored.
     """
+    # Look-ups from query key to the query and to its answer-key row.
     q_by = {key_of(q): q for q in questions}
     g_by = {key_of(g): g for g in gold}
     rows = []
@@ -72,13 +77,17 @@ def score_outputs(outputs: Iterable[Mapping], gold: Iterable[Mapping], questions
         g, q = g_by[k], q_by[k]
         if o["capture_id"] != g["capture_id"] or q["capture_id"] != g["capture_id"]:
             raise ValueError("output, question and gold disagree on the capture of a query")
+        # Advisory answers are restricted to the query's candidate list (D23).
         advisory = g["use"] == "advisory"
         candidates = q.get("candidates") if advisory else None
         if advisory and not candidates:
             raise ValueError("an advisory question has no candidate list")
+        # Resolve the answer twice: with the name fallback (headline) and with IDs only (sensitivity row,
+        # D8).
         items = [tuple(pair) for pair in o["answer_items"]]
         head = resolve_answer(items, catalogue, candidates=candidates, name_fallback=True)
         ids_only = resolve_answer(items, catalogue, candidates=candidates, name_fallback=False)
+        # The two answer keys (D24). On advisory queries both are the true candidates.
         published = g["candidates_true"] if advisory else g["labels"]
         expanded = g["candidates_true"] if advisory else g["labels_expanded"]
         # Chance line: expected F1 of a random answer of the same size, from the candidate list (advisory) or
@@ -110,10 +119,12 @@ def aggregate(rows: Iterable[Mapping], metric: str = "sub", idx: int = 2,
 
     idx picks precision (0), recall (1) or F1 (2). Returns mean, lo, hi, captures, queries.
     """
+    # Collect the chosen score of every query, grouped by capture.
     by_cap: dict[str, list[float]] = defaultdict(list)
     for r in rows:
         if keep(r):
             by_cap[r["capture_id"]].append(r[metric][idx])
+    # One mean per capture, then the mean and the bootstrap interval over captures.
     vals = [sum(v) / len(v) for _, v in sorted(by_cap.items())]
     if not vals:
         return {"mean": None, "lo": None, "hi": None, "captures": 0, "queries": 0}
@@ -134,6 +145,8 @@ def sum_counts(rows: Iterable[Mapping]) -> dict[str, int]:
     return {"answers": answers, "empty_answers": empty, **total}
 
 
+# The score views shown for every reporting column: (title, score kept per query, 0 precision / 1 recall / 2
+# F1).
 VIEWS = (("F1 sub-technique (headline)", "sub", 2), ("precision", "sub", 0), ("recall", "sub", 1),
          ("F1 technique level (D2)", "tech", 2), ("F1 expanded key (D24)", "sub_expanded", 2),
          ("F1 IDs only (D8)", "sub_ids_only", 2), ("F1 random, same answer size", "chance", 2))
@@ -145,15 +158,20 @@ def summarise(rows: Sequence[Mapping], named: Collection[str] = frozenset()) -> 
     named: the name-specific captures (D22); adds the headline without them.
     """
     def cell(metric, idx, grp, use, extra=lambda r: True):
+        """One table cell: the aggregate of one score view for one capture group and use case, optionally
+        filtered further.
+        """
         return aggregate(rows, metric, idx, lambda r: r["group"] == grp and r["use"] == use and extra(r))
 
     views = {name: {f"{g} {u}": cell(metric, idx, g, u) for g, u in COLUMNS} for name, metric, idx in VIEWS}
     if named:
         views["F1 without name-specific captures (D22)"] = {
             f"{g} {u}": cell("sub", 2, g, u, lambda r: r["capture_id"] not in named) for g, u in COLUMNS}
+    # Incident results split by anchor type (D25).
     anchors = sorted({r["anchor_type"] for r in rows if r["use"] == "incident" and r["anchor_type"]})
     incident = {a: cell("sub", 2, "LSASS", "incident", lambda r, a=a: r["anchor_type"] == a) for a in anchors}
     counts = {f"{g} {u}": sum_counts(r for r in rows if r["group"] == g and r["use"] == u) for g, u in COLUMNS}
+    # Advisory results split by where the true technique sits in the candidate list (D30).
     position = {}
     for grp in ("single", "LSASS"):
         adv = [r for r in rows if r["group"] == grp and r["use"] == "advisory"]
@@ -171,6 +189,7 @@ def summarise(rows: Sequence[Mapping], named: Collection[str] = frozenset()) -> 
 
 
 def fmt(cell: Mapping) -> str:
+    """One table cell as text: mean [interval] c=captures q=queries, or a dash when empty."""
     if not cell["captures"]:
         return "-"
     return f"{cell['mean']:.2f} [{cell['lo']:.2f}, {cell['hi']:.2f}] c={cell['captures']} q={cell['queries']}"

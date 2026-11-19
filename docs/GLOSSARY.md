@@ -71,10 +71,16 @@ captures is built:
 `src/attack_rag/ingest/chunk.py`, `src/attack_rag/ingest/field_policy.py`, `src/attack_rag/ingest/token_split.py`,
 `src/attack_rag/retrieval/embed.py`, `src/attack_rag/ingest/index_runtime.py`, `scripts/index_cleaned_otrf.py`.
 
-## 5. Pilot files
+## 5. Progress
 
-| File | Main author | What the pilot shows |
-| --- | --- | --- |
-| `src/attack_rag/baseline/keyword.py` | Michel | A method file behind a reported number. |
-| `src/attack_rag/llm/cache.py` | Michael | An infrastructure file with step-by-step comments. |
-| `src/attack_rag/retrieval/lexical.py` | Xin | A compact experimental file that had almost no comments. |
+| Part of the repository | Status |
+| --- | --- |
+| `src/attack_rag/` (28 files with code) | Done on 2026-11-19, except the six files in section 4. |
+| Entry-point scripts (`run_eval.py`, `score_run.py`, `compare_runs.py`, `run_keyword_baseline.py`, `clean_otrf_data.py`, `build_queries.py`) | To do. |
+| Other scripts, tests, notebooks | To do. Experimental one-off scripts may get a short header only. |
+
+Places marked "Author to confirm:" in the code are questions for the file's author:
+`llm/cache.py` (storage choice), `eval/retrieval_regression.py` (meaning of hit, complete and probe),
+`retrieval/context_expansion.py` (evidence layout of the experiments).
+
+The first three files (`baseline/keyword.py`, `llm/cache.py`, `retrieval/lexical.py`) were the pilot that set the style.

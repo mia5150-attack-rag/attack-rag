@@ -1,11 +1,17 @@
-"""Primary client: a local open-weight model (proposal Section 5, Qwen2.5-7B-Instruct).
+"""The model client used in the study: a local open-weight model, Qwen2.5-7B-Instruct (proposal Section 3).
 
-Runs on a GPU host (Colab, Kaggle, or the course JupyterHub), with roughly 15 GB per job.
-The course handbook lists inference up to about 8B parameters in 4-bit as workable and 7B in
-16-bit as beyond that budget, so 4-bit loading is expected. Requires the `local` extra.
+Where it runs. On one GPU of the reference platform (Kaggle T4, about 15 GB of memory per job; D19). The
+model is loaded in 4-bit, which the trial showed fits with memory to spare (peak 6.5 of 15 GB). The same
+loading is used in every condition, because a different quantization would confound the comparison (D17).
+Requires the `local` extra.
 
-Kaggle can offer two GPUs. Use exactly one (set CUDA_VISIBLE_DEVICES=0 before loading). Letting a library
-split the model across devices changes speed and numerics, which would confound the comparison.
+One GPU only. Kaggle can offer two GPUs. Exactly one is used (CUDA_VISIBLE_DEVICES=0 is set before loading).
+Letting a library split the model across devices changes speed and numerics, which would also confound the
+comparison.
+
+A LoRA/PEFT adapter can be loaded on top of the base model through `adapter_path`. That is the fine-tuned
+condition of the proposal; with no adapter the model is frozen.
+Terms are defined in docs/GLOSSARY.md.
 """
 from __future__ import annotations
 
@@ -14,11 +20,16 @@ from typing import Any
 
 from ..schemas import LLMResponse
 
+# The loading modes accepted. None, 'none' and '16bit' all mean no quantization.
 _SUPPORTED_QUANTIZATIONS = frozenset({None, "none", "16bit", "4bit", "8bit"})
 
 
 def _build_quantization_config(quantization: str | None, transformers_mod: Any, torch_mod: Any) -> Any:
-    """Return a BitsAndBytesConfig for 4-bit/8-bit loading, or None for unquantized loading."""
+    """The quantization settings for loading the model, or None for unquantized loading.
+
+    4-bit uses the NF4 scheme with double quantization and 16-bit floating-point computation, the standard
+    QLoRA setting and the one used in the trial (D17). Quantized loading needs a GPU.
+    """
     if quantization in (None, "none", "16bit"):
         return None
     if not torch_mod.cuda.is_available():
@@ -35,7 +46,11 @@ def _build_quantization_config(quantization: str | None, transformers_mod: Any, 
 
 
 def _format_chat_prompt(tokenizer: Any, prompt: str, system: str | None) -> str:
-    """Apply the tokenizer's chat template when available, falling back to plain text."""
+    """Wrap the prompt in the chat format the model was trained on.
+
+    Instruct models expect their input marked up as a conversation (system and user turns). The tokenizer
+    supplies that template. Without a template, the plain text is used.
+    """
     messages = []
     if system is not None:
         messages.append({"role": "system", "content": system})
@@ -46,16 +61,23 @@ def _format_chat_prompt(tokenizer: Any, prompt: str, system: str | None) -> str:
 
 
 class LocalClient:
+    """Loads the model once and answers prompts with it. Follows the LLMClient interface (llm/base.py)."""
     name = "local"
 
     def __init__(self, model: str, quantization: str | None = "4bit", adapter_path: str | None = None):
-        """Load a local causal LM (optionally 4-bit/8-bit quantized and/or with a PEFT adapter)."""
+        """Load the tokenizer and the model.
+
+        model is the model's name on the Hugging Face hub. quantization is '4bit', '8bit' or none.
+        adapter_path, when given, is a LoRA/PEFT adapter loaded on top of the base model.
+        """
         if quantization not in _SUPPORTED_QUANTIZATIONS:
             raise ValueError(
                 f"Unsupported quantization {quantization!r}; expected one of {sorted(q for q in _SUPPORTED_QUANTIZATIONS if q is not None)} or None"
             )
 
+        # Use one GPU only (see the note at the top of this file). An existing setting is respected.
         os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+        # The GPU libraries are imported here, so the rest of the project works without them.
         try:
             import torch
             import transformers
@@ -70,18 +92,22 @@ class LocalClient:
         self.adapter_path = adapter_path
 
         self.tokenizer = transformers.AutoTokenizer.from_pretrained(model)
+        # The name of the data-type argument changed between major versions of the transformers library.
         major = int(str(transformers.__version__).split(".")[0])
         dtype_key = "dtype" if major >= 5 else "torch_dtype"
         kwargs: dict[str, Any] = {}
+        # On a GPU, place the whole model on the first device and compute in 16-bit floating point.
         if torch.cuda.is_available():
             kwargs["device_map"] = {"": 0}
             kwargs[dtype_key] = torch.float16
 
+        # Add the quantization settings, if any.
         qconfig = _build_quantization_config(quantization, transformers, torch)
         if qconfig is not None:
             kwargs["quantization_config"] = qconfig
 
         loaded_model = transformers.AutoModelForCausalLM.from_pretrained(model, **kwargs)
+        # The fine-tuned condition: load the LoRA/PEFT adapter on top of the base model.
         if adapter_path is not None:
             try:
                 from peft import PeftModel
@@ -91,33 +117,44 @@ class LocalClient:
                 ) from exc
             loaded_model = PeftModel.from_pretrained(loaded_model, adapter_path)
 
+        # Inference mode: the model is only used to generate, never trained here.
         loaded_model.eval()
         self.model = loaded_model
 
     def count_tokens(self, text: str) -> int:
-        """Count tokens using the loaded model's tokenizer without special tokens."""
+        """The number of model tokens in a text, without the special start and end tokens.
+
+        Both model conditions use this count to fill the same token budget (D12).
+        """
         encoded = self.tokenizer(text, add_special_tokens=False)
         return len(encoded["input_ids"])
 
     def generate(self, prompt: str, *, system: str | None = None, max_tokens: int = 1024,
                  temperature: float = 0.0, seed: int | None = None) -> LLMResponse:
-        """Generate a completion and return an LLMResponse with model metadata and token usage."""
+        """Generate one answer and return it with the model's name and the token counts.
+
+        With temperature 0 the model always picks the most likely next token, so the answer is
+        deterministic.
+        """
         if max_tokens <= 0:
             raise ValueError("max_tokens must be positive")
         if temperature < 0:
             raise ValueError("temperature must be non-negative")
 
+        # Fix the random seed. It matters only when temperature is above 0.
         if seed is not None:
             self._torch.manual_seed(seed)
             if self._torch.cuda.is_available():
                 self._torch.cuda.manual_seed_all(seed)
 
+        # Wrap the prompt in the model's chat format and convert it to tokens on the model's device.
         rendered = _format_chat_prompt(self.tokenizer, prompt, system)
         inputs = self.tokenizer(rendered, return_tensors="pt")
         device = getattr(self.model, "device", None)
         if device is not None and hasattr(inputs, "to"):
             inputs = inputs.to(device)
 
+        # Answer-length limit, and sampling only when temperature is above 0.
         gen_kwargs: dict[str, Any] = {
             "max_new_tokens": max_tokens,
             "do_sample": temperature > 0.0,
@@ -125,9 +162,12 @@ class LocalClient:
         if temperature > 0.0:
             gen_kwargs["temperature"] = temperature
 
+        # Run the model.
         with self._torch.inference_mode():
             output_ids = self.model.generate(**inputs, **gen_kwargs)
 
+        # The output holds the prompt followed by the answer. Keep the answer part only, and count both for
+        # the compute record.
         prompt_len = int(inputs["input_ids"].shape[1])
         new_tokens = output_ids[0, prompt_len:]
         completion_len = int(len(new_tokens))

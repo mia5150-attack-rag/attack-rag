@@ -1,8 +1,15 @@
-"""Reproducibility and compute accounting: seeding and a per-run manifest.
+"""Run manifests and seeding: the record that ties each run to its settings, code and compute.
 
-The manifest feeds the compute-budget arithmetic in the proposal and report (GPU time per
-configuration). Failed and aborted runs are kept and marked, never deleted: reporting only the
-runs that worked is an academic-integrity violation under Regulation A-4.
+A manifest is a small JSON file written at the start of every run and completed at its end. It records the
+settings and their hash, the prompt hash, the seed, the code commit, whether the code had uncommitted
+changes, the platform, the package versions, the time taken and the GPU. Reported results are valid only
+from runs whose manifest shows the reference platform and a clean code tree (D19, D20).
+
+The manifests also supply the measured compute for the report (proposal Section 5, compute budget).
+
+Failed and aborted runs are kept and marked, never deleted: reporting only the runs that worked is an
+academic-integrity violation under Regulation A-4.
+Terms are defined in docs/GLOSSARY.md.
 """
 from __future__ import annotations
 
@@ -19,10 +26,14 @@ from typing import Any
 from .config import Config
 from .envinfo import package_versions
 
+# The states a run can be in. A run starts as 'running' and ends in one of the other three.
 VALID_STATUS = ("running", "completed", "failed", "aborted")
 
 
 def set_seed(seed: int) -> None:
+    """Fix the random seed in Python and, when they are installed, in NumPy and PyTorch, so a run can be
+    repeated.
+    """
     random.seed(seed)
     try:
         import numpy as np
@@ -37,6 +48,7 @@ def set_seed(seed: int) -> None:
 
 
 def _git_sha() -> str | None:
+    """The short identifier of the current code commit, or None when git is not available."""
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, check=True)
@@ -70,7 +82,12 @@ def _gpu_info() -> dict[str, Any] | None:
 
 
 def write_manifest(cfg: Config, run_name: str, prompt_hash: str | None = None) -> Path:
-    """Create <runs>/<timestamp>_<run_name>/manifest.json with status 'running'; return the run dir."""
+    """Start a run: create its folder and write the first version of its manifest.
+
+    The folder is <runs>/<date-time>_<run_name>. The manifest starts with status 'running'. Returns the
+    folder.
+    """
+    # The run identifier combines the start time and the name given by the caller.
     run_id = f"{time.strftime('%Y%m%d-%H%M%S')}_{run_name}"
     run_dir = cfg.path("runs") / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -96,11 +113,16 @@ def write_manifest(cfg: Config, run_name: str, prompt_hash: str | None = None) -
 
 def finish_manifest(run_dir: Path, status: str, tokens_in: int | None = None,
                     tokens_out: int | None = None) -> dict[str, Any]:
-    """Close a run: record end time, wall-clock seconds, GPU info, token counts, and final status."""
+    """Close a run: record the end time, the seconds elapsed, the GPU, the token counts and the final status.
+
+    `status` is 'completed', 'failed' or 'aborted'. `tokens_in` and `tokens_out` are the totals over the run
+    when the caller has them.
+    """
     if status not in VALID_STATUS or status == "running":
         raise ValueError(f"status must be one of completed, failed, aborted, got {status!r}")
     path = Path(run_dir) / "manifest.json"
     manifest = json.loads(path.read_text())
+    # Seconds elapsed are counted from the start time stored in the manifest.
     now = time.time()
     manifest.update({
         "status": status,

@@ -1,4 +1,8 @@
-"""Config-driven client factory. Swapping models is a config change plus, at most, one new file here."""
+"""Builds the model client named in the configuration.
+
+Changing the model is then a change to configs/default.yaml and, at most, one new client file. Used by
+scripts/run_eval.py.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +12,15 @@ from .base import LLMClient
 
 
 def get_client(llm_cfg: dict[str, Any], cache_dir: Path | None = None) -> LLMClient:
-    """Build the client named in the config. When cache_dir is given, wrap it in CachedClient."""
+    """Return the model client for the `llm` section of the configuration.
+
+    provider 'local' gives the open-weight model run on the GPU (Qwen2.5-7B-Instruct, the base model of
+    every condition). provider 'anthropic' is a reference client that is not part of the comparison and is
+    not implemented. When cache_dir is given, the client is wrapped in the response cache.
+    """
     provider = llm_cfg.get("provider")
+    # The client libraries are imported only when needed, so a machine without a GPU stack can still run the
+    # tests.
     if provider == "local":
         from .local_client import LocalClient
         client = LocalClient(
@@ -23,6 +34,8 @@ def get_client(llm_cfg: dict[str, Any], cache_dir: Path | None = None) -> LLMCli
     else:
         raise ValueError(f"Unknown LLM provider: {provider!r}")
 
+    # The cache key must include how the model was loaded: model, adapter and quantization (see
+    # llm/cache.py).
     if cache_dir is not None:
         from .cache import CachedClient
         identity = {

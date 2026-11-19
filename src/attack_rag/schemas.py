@@ -1,19 +1,23 @@
-"""Shared data contracts. Every module talks to the others only through these types.
+"""Shared data types: the forms in which events, log chunks, model answers, labels and queries pass between
+modules.
 
-Changing anything in this file is an interface change: both team members review it.
+Every module talks to the others only through these types. Changing anything in this file is an interface
+change that the whole team reviews.
 
-LEAKAGE RULE
-Mordor's ATT&CK labels are the ground truth for evaluation. Nothing derived from them
-(technique, sub-technique, tactic, dataset title, description, tags, or a file path that
-contains a tactic folder name) may reach the vector index or any prompt. LogChunk.validate()
-enforces this for index metadata. Labels are read only by attack_rag.eval.
+LEAKAGE RULE (proposal Section 5, risks; decision D4)
+Mordor's ATT&CK labels are the ground truth for evaluation. Nothing derived from them (technique, sub-
+technique, tactic, dataset title, description, tags, or a file path that contains a tactic folder name) may
+reach the vector index or any prompt. LogChunk.validate() enforces this for index metadata. Labels are read
+only by the evaluation code (attack_rag.eval).
+Terms are defined in docs/GLOSSARY.md.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping
 
-# Only these keys may be stored as metadata alongside an embedded chunk.
+# The only metadata that may be stored beside an embedded log chunk. Anything else is refused by
+# LogChunk.validate(), which is how the leakage rule is enforced in code.
 ALLOWED_INDEX_METADATA = frozenset(
     {"capture_id", "log_source", "timestamp", "host", "event_id"}
 )
@@ -21,7 +25,7 @@ ALLOWED_INDEX_METADATA = frozenset(
 
 @dataclass(frozen=True)
 class LogEvent:
-    """One parsed log record from a capture."""
+    """One log record of a capture, as read from the dataset. `raw` holds all of its fields."""
     capture_id: str
     raw: Mapping[str, Any]
     timestamp: str | None = None
@@ -31,13 +35,18 @@ class LogEvent:
 
 @dataclass(frozen=True)
 class LogChunk:
-    """The unit that is embedded and retrieved. Chunking policy is an open decision."""
+    """A log chunk: the unit of text that is embedded and retrieved (proposal Section 3).
+
+    `text` is what the model may see. `metadata` is stored beside the text in the index and is limited to
+    the allowed keys. The chunking policy is recorded under decision D9.
+    """
     chunk_id: str
     capture_id: str
     text: str
     metadata: Mapping[str, str | int | float] = field(default_factory=dict)
 
     def validate(self) -> None:
+        """Raise an error if the metadata holds any key outside the allowed list (possible label leakage)."""
         bad = set(self.metadata) - ALLOWED_INDEX_METADATA
         if bad:
             raise ValueError(
@@ -53,24 +62,31 @@ def validate_chunks(chunks) -> None:
 
 @dataclass(frozen=True)
 class RetrievedChunk:
+    """A log chunk returned by retrieval, with its similarity score."""
     chunk: LogChunk
     score: float
 
 
 @dataclass(frozen=True)
 class LLMResponse:
+    """One answer from a model client: the text, the model that wrote it, and the token counts.
+
+    `adapter` and `quantization` record how the model was loaded, because both must be controlled across
+    conditions (D7, D17).
+    """
     text: str
     model: str
     usage: Mapping[str, int] = field(default_factory=dict)
-    adapter: str | None = None            # LoRA/PEFT path, None for the frozen arm
-    quantization: str | None = None       # must match across arms of a controlled comparison
+    adapter: str | None = None            # path of a LoRA/PEFT adapter; None for the frozen model
+    quantization: str | None = None       # must be identical in every condition of a controlled comparison
 
 
 @dataclass(frozen=True)
 class AnswerItem:
-    """One technique the model named, as parsed from its text and not yet validated (D8).
+    """One technique the model named, as read from its text and not yet checked (D8).
 
-    Either field may be None when the model left it out. eval/resolve.py turns these into the scored ID set.
+    Either field may be missing when the model left it out. The scoring code (eval/resolve.py) turns these
+    items into the final set of technique IDs.
     """
     technique_id: str | None = None            # as written by the model, e.g. "T1003.001"
     name: str | None = None                    # as written, e.g. "OS Credential Dumping: LSASS Memory"
@@ -81,10 +97,16 @@ class AnswerItem:
 
 @dataclass(frozen=True)
 class TriageResult:
+    """The answer of one system to one query.
+
+    It holds the model's text, the technique items read from it, and the IDs of the log chunks the model was
+    shown. Scoring uses `answer_items` only. `evidence_chunk_ids` never enter a prompt; they let a reviewer
+    trace a wrong answer to the evidence behind it.
+    """
     query: str
     summary: str
-    # D8: scoring does NOT read predicted_techniques. It reads answer_items and resolves them in eval/resolve.py.
-    # Fill this only with IDs exactly as the model emitted them (unvalidated), or leave it empty.
+    # D8: scoring does not read predicted_techniques. It reads answer_items and resolves them in
+    # eval/resolve.py. This field holds the IDs exactly as the model wrote them (unchecked), or stays empty.
     predicted_techniques: tuple[str, ...]
     evidence_chunk_ids: tuple[str, ...]
     raw_model_output: str
@@ -96,7 +118,7 @@ class TriageResult:
 
 @dataclass(frozen=True)
 class CaptureLabel:
-    """Ground truth for one Mordor capture. Read only by the eval package."""
+    """The ground truth of one capture: its ATT&CK technique IDs. Read only by the evaluation code."""
     capture_id: str
     techniques: frozenset[str]                 # normalised IDs
     tactics: frozenset[str] = frozenset()
@@ -104,11 +126,16 @@ class CaptureLabel:
 
 @dataclass(frozen=True)
 class EvalQuery:
+    """One evaluation query with its expected techniques and its split.
+
+    Kept from the first design. The evaluation runner (eval/run.py) reads the frozen query files directly
+    and does not use this type.
+    """
     query_id: str
     text: str
     capture_ids: tuple[str, ...]               # retrieval scope for this query
     expected_techniques: frozenset[str]
-    split: Literal["train", "dev", "test"]     # "train" is used only by the tuning arm, split by capture
+    split: Literal["train", "dev", "test"]     # "train" would be used only for fine-tuning; split by capture
 
     def __post_init__(self) -> None:
         if self.split not in ("train", "dev", "test"):

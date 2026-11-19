@@ -1,7 +1,7 @@
-"""Workstream C: paired comparison of scored runs.
+"""Comparing two scored runs: the difference between conditions (proposal abstract and Section 4; D16).
 
-The project's claim is a difference between arms (RAG against no-retrieval), so the quantity to report is
-the difference and its interval, not two separate intervals. Both arms answer the same questions on the
+The project's claim is a difference between conditions (RAG against no-retrieval), so the quantity to report is
+the difference with its own interval. Both conditions answer the same queries on the
 same captures, so the comparison is paired by capture (D3): for each capture, the mean score of run A
 minus the mean score of the baseline run, then the mean of those differences over captures, with a
 percentile bootstrap over captures (same settings as eval/score.py). An interval that excludes zero is
@@ -17,12 +17,14 @@ from typing import Callable, Mapping, Sequence
 from .metrics import bootstrap_ci
 from .score import ALPHA, BOOTSTRAP_SEED, COLUMNS, RESAMPLES, key_of
 
+# The score views that are compared: (title, score kept per query, 2 = F1).
 COMPARED = (("F1 sub-technique (headline)", "sub", 2), ("F1 technique level (D2)", "tech", 2),
             ("F1 expanded key (D24)", "sub_expanded", 2), ("F1 IDs only (D8)", "sub_ids_only", 2))
 
 
 def check_same_questions(rows_a: Sequence[Mapping], rows_b: Sequence[Mapping]) -> None:
     """A paired comparison needs the same scored questions in both runs."""
+    # Both runs must hold exactly the same queries, on the same captures.
     a, b = {key_of(r) for r in rows_a}, {key_of(r) for r in rows_b}
     if a != b:
         raise ValueError(f"the runs do not cover the same questions: {len(a - b)} only in the first, "
@@ -33,6 +35,7 @@ def check_same_questions(rows_a: Sequence[Mapping], rows_b: Sequence[Mapping]) -
 
 
 def _capture_means(rows, metric, idx, keep) -> dict[str, float]:
+    """The mean score of each capture, over its queries that pass the filter."""
     by_cap: dict[str, list[float]] = defaultdict(list)
     for r in rows:
         if keep(r):
@@ -52,6 +55,7 @@ def paired_difference(rows: Sequence[Mapping], baseline_rows: Sequence[Mapping],
     caps = sorted(a)
     if not caps:
         return {"captures": 0}
+    # One difference per capture, then the mean difference and its bootstrap interval over captures.
     diffs = [a[c] - b[c] for c in caps]
     lo, hi = bootstrap_ci(diffs, resamples=RESAMPLES, seed=BOOTSTRAP_SEED, alpha=ALPHA)
     n = len(caps)
@@ -73,6 +77,9 @@ def compare(rows: Sequence[Mapping], baseline_rows: Sequence[Mapping]) -> dict:
 
 
 def fmt_diff(cell: Mapping) -> str:
+    """One table cell as text: difference [interval] c=captures, then captures where the run is higher / equal
+    / lower.
+    """
     if not cell["captures"]:
         return "-"
     return (f"{cell['difference']:+.2f} [{cell['lo']:+.2f}, {cell['hi']:+.2f}] "
