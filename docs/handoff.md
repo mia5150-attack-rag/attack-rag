@@ -30,6 +30,30 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-19, later: code comments rewritten for review)
+
+Written by Michel with an AI assistant, from the same cloud workspace. Merged to `main` at `bda3d59` (fast-forward
+from the branch `comments-pilot`). Reason: the code is submitted with the report, and much of it was AI-assisted, so
+the comments were rewritten for a human reader in the words of the proposal and the report.
+
+- **Comments only.** No code line changed. `scripts/check_comments_only.py --base d70822f` compares every changed
+  Python file with docstrings and comments removed: 115 files changed, 0 with code differences. Tests: 253 passed.
+- **Rules and terms:** `docs/GLOSSARY.md` (24 terms mapped from the proposal's wording to the names in the code, the
+  comment rules, and a progress table). Proposed as D39.
+- **Full treatment** (file opening, every function, a comment per step): `src/attack_rag/` except five held files;
+  the 7 entry-point scripts; the 7 data, split and query-check scripts.
+- **Header only:** 32 other scripts ("Role in the study") and 37 test files ("What these tests check"). Notebooks
+  not touched.
+- **Held back, not edited:** the six files whose text is part of the index identity (`ingest/chunk.py`,
+  `ingest/field_policy.py`, `ingest/token_split.py`, `ingest/index_runtime.py`, `retrieval/embed.py`,
+  `scripts/index_cleaned_otrf.py`). A comment edit there would change the identity hash of an index, so they wait
+  until the index builds are finished (item 31).
+- **For the authors:** three places marked "Author to confirm:" (`llm/cache.py`, `eval/retrieval_regression.py`,
+  `retrieval/context_expansion.py`). The headers of the retrieval-experiment scripts were written without a full
+  reading of the code (list in `docs/GLOSSARY.md` section 5).
+- **Effect on teammates:** nearly every Python file changed. Pull before editing; a local edit made before the pull
+  will conflict in the comment lines only.
+
 ### Update (2026-11-19, evaluation runner and RAG arm)
 
 Written by Michel with an AI assistant, from a cloud workspace (no GPU, no model downloads). Commits `fa02afe`,
@@ -270,6 +294,8 @@ Points that need the team:
 | 27 | Check question length against the embedder's limit on the test and check-set questions (the RAG run reports the count and stops); choose a remedy if any exceed it (`docs/RAG_ARM.md` section 4) | Xin, Michael |
 | 28 | Label-shuffle check of the 3 Nov keyword test run, without rerunning it: `convert_keyword_run.py` on the local `runs/keyword/test-<stamp>`, then `score_run.py`. Record on D18 | Michel |
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38 | Michael, Xin |
+| 30 | Review the rewritten comments in your own modules (2026-11-19 later update): correct anything that misdescribes the code, resolve the three "Author to confirm:" notes, and check the retrieval-experiment script headers. Confirm or amend D39 and `docs/GLOSSARY.md` | Michael, Xin |
+| 31 | After the last index build: rewrite the comments in the six held index-identity files, and run `scripts/check_comments_only.py` before committing | Michel |
 
 ### Member status
 
@@ -322,6 +348,9 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   `docs/RAG_ARM.md`. Details in the team update of 2026-11-19.
 - First at the local machine: item 28 (two commands, pooled output only).
 - Next: D10 (item 22); results-table and figure code for the report once a development run exists.
+- Later the same day: comments rewritten across the repository and merged to `main` (`bda3d59`); see the team update.
+  Not yet done: the remaining script bodies and the six held files (item 31). The final-report structure
+  (Word, v1 of 19 Nov) and the updated project plan are outside the repository.
 
 ### Where we stopped (2026-10-12, evening)
 
