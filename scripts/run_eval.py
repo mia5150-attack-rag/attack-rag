@@ -4,10 +4,15 @@ Writes <runs>/<run id>/outputs.jsonl (one line per answered question) and manife
 and the split only, never labels. Score the run afterwards with scripts/score_run.py.
 
 Usage, from the repository root:
-  python scripts/run_eval.py --system unguided --split dev --override unguided.event_sample_token_budget=3000
-  python scripts/run_eval.py --system unguided --split dev --run-dir runs/<run id>      # resume after a lost session
-  python scripts/run_eval.py --system unguided --split dev --dry-run --limit 5          # plumbing check, no model
-  python scripts/run_eval.py --system rag --split test --allow-test                     # once per frozen configuration
+  python scripts/run_eval.py --system unguided --split dev --override retrieval.context_token_budget=3000
+  python scripts/run_eval.py --system rag --split dev --override retrieval.context_token_budget=3000 \
+      --override vector_store.index_dir=<index checkpoint> --override embedding.device=cuda:0
+  python scripts/run_eval.py --system rag --split dev --run-dir runs/<run id> ...       # resume: same overrides
+  python scripts/run_eval.py --system unguided --split dev --dry-run --limit 5 ...      # plumbing check, no model
+  python scripts/run_eval.py --system rag --split test --allow-test ...                 # once per frozen configuration
+
+Both arms take one evidence budget, retrieval.context_token_budget (D12). The RAG arm's method and
+options are in docs/RAG_ARM.md.
 
 Question sets: dev runs the main set (v0002); test runs the main set and the check set (D5, D33).
 A resumed run must match the first session's config hash, prompt hash, split, system and commit.
@@ -79,27 +84,87 @@ def cleaned_chunks(cfg: Config):
     return events_for_capture
 
 
-def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache: bool):
+def evidence_budget(cfg: Config) -> int:
+    """One evidence budget for both arms (D12)."""
+    shared, own = cfg.retrieval["context_token_budget"], cfg.unguided["event_sample_token_budget"]
+    if shared is None and own is None:
+        sys.exit("no evidence budget set; pass --override retrieval.context_token_budget=<model tokens> (D12)")
+    if shared is not None and own is not None and shared != own:
+        sys.exit("unguided.event_sample_token_budget differs from retrieval.context_token_budget; "
+                 "the arms must share one budget (D12)")
+    return shared if shared is not None else own
+
+
+def open_index(cfg: Config, captures: set[str]):
+    """Open a completed index checkpoint and build the query embedder its manifest names.
+
+    Returns (embedder, store, facts for the run manifest). Checks follow scripts/query_saved_index.py:
+    the checkpoint is complete, holds every capture the questions need, and the stored part count matches.
+    """
+    index_dir = cfg.vector_store["index_dir"]
+    if not index_dir:
+        sys.exit("vector_store.index_dir is not set; pass --override vector_store.index_dir=<index checkpoint>")
+    index_dir = Path(index_dir)
+    manifest = json.loads((index_dir / "manifest.json").read_text(encoding="utf-8"))
+    checkpoint = json.loads((index_dir / "checkpoint.json").read_text(encoding="utf-8"))
+    if checkpoint.get("status") != "complete":
+        sys.exit(f"the index at {index_dir} is not complete")
+    missing = captures - set(checkpoint["captures"])
+    if missing:
+        sys.exit(f"the index at {index_dir} lacks {len(missing)} of the {len(captures)} captures these questions need")
+    from attack_rag.retrieval.embed import build_embedder
+    from attack_rag.retrieval.store import ChromaStore
+    store = ChromaStore(str(index_dir / "chroma"), cfg.vector_store["collection"])
+    if store.collection.count() != checkpoint["committed_parts"]:
+        sys.exit("the stored part count differs from the index checkpoint")
+    embedder = build_embedder({"model": manifest["model"], "revision": manifest["revision"],
+                               "device": cfg.embedding["device"],
+                               "local_files_only": cfg.embedding["local_files_only"]})
+    facts = {"index_checkpoint_id": index_dir.name, "embedding_model": manifest["model"],
+             "embedding_revision": manifest["revision"], "embedding_device": cfg.embedding["device"],
+             "index_built_off_platform": manifest.get("runtime", {}).get("runtime_platform") != "kaggle",
+             "committed_parts": checkpoint["committed_parts"]}
+    return embedder, store, facts
+
+
+def check_query_lengths(embedder, questions) -> None:
+    """The embedder refuses a query longer than its token limit. Find that out before any model call."""
+    tokenizer = getattr(getattr(embedder, "model", None), "tokenizer", None)
+    if tokenizer is None:
+        return
+    over = sum(len(tokenizer(q["text"], add_special_tokens=True, truncation=False)["input_ids"]) > embedder.max_tokens
+               for q in questions)
+    if over:
+        sys.exit(f"{over} of {len(questions)} questions exceed the embedding model's {embedder.max_tokens}-token "
+                 "limit, so dense retrieval cannot embed them as written. See docs/RAG_ARM.md, 'Long questions'.")
+
+
+def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache: bool, questions):
+    """Returns (system, facts for the run manifest)."""
     if name == "keyword":
         sys.exit("the keyword baseline runs from scripts/run_keyword_baseline.py (method fixed in D18)")
+    budget = evidence_budget(cfg)
+    facts = {"evidence_token_budget": budget}
+    if name == "rag":  # open the index before loading the model, so a bad path fails fast
+        if cfg.retrieval["method"] != "dense":
+            sys.exit(f"retrieval.method {cfg.retrieval['method']!r} is not wired; only 'dense' is (docs/RAG_ARM.md)")
+        embedder, store, index_facts = open_index(cfg, {q["capture_id"] for q in questions})
+        check_query_lengths(embedder, questions)
+        facts.update(index_facts, retrieval_method="dense", top_k=cfg.retrieval["top_k"])
     if dry_run:
         llm = DryRunClient()
     else:
         from attack_rag.llm.registry import get_client
         llm = get_client(cfg.llm, cache_dir=cfg.path("runs") / "llm_cache" if cache else None)
+    facts["budget_counted_with"] = "model tokenizer" if hasattr(llm, "count_tokens") else "characters / 4"
+    common = {"seed": cfg.seed, "max_tokens": cfg.llm["max_tokens"], "temperature": cfg.llm["temperature"]}
     if name == "unguided":
         from attack_rag.pipeline.unguided import UnguidedPipeline
-        budget = cfg.unguided["event_sample_token_budget"]
-        if budget is None:
-            sys.exit("unguided.event_sample_token_budget is not set; it must equal the RAG arm's "
-                     "retrieved-context budget (D12). Pass --override unguided.event_sample_token_budget=<n>")
         return UnguidedPipeline(llm, prompt_text, cleaned_chunks(cfg), token_budget=budget,
-                                sample_seed=cfg.unguided["sample_seed"], seed=cfg.seed,
-                                max_tokens=cfg.llm["max_tokens"], temperature=cfg.llm["temperature"])
-    if name == "rag":
-        sys.exit("the RAG arm is not wired: pipeline/rag.py is not written and the embedder and store "
-                 "construction for the Kaggle index are not settled (handoff, 2026-11-17)")
-    raise ValueError(name)
+                                sample_seed=cfg.unguided["sample_seed"], **common), facts
+    from attack_rag.pipeline.rag import RagPipeline
+    return RagPipeline(embedder, store, llm, prompt_text, top_k=cfg.retrieval["top_k"], token_budget=budget,
+                       **common), facts
 
 
 def identity(args, cfg: Config, prompt_hash: str, sets, split_file: Path, query_dir: Path) -> dict:
@@ -155,7 +220,9 @@ def main() -> None:
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))
 
     print(f"{args.system} on {args.split}: {len(questions)} questions, run directory {run_dir}")
-    system = build_system(args.system, cfg, prompt_text, args.dry_run, args.cache)
+    system, facts = build_system(args.system, cfg, prompt_text, args.dry_run, args.cache, questions)
+    manifest["system_facts"] = facts
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))
     t0 = time.time()
     status, counts = "failed", {}
     try:

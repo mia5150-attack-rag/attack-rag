@@ -19,15 +19,19 @@ data:
 
 embedding:
   provider: sentence-transformers
-  model: null              # candidates in proposal: all-MiniLM-L6-v2, Qwen3-Embedding-0.6B
+  model: null              # for the RAG arm the model and revision are read from the index manifest (D0b)
+  device: cpu              # query embedding device: cpu or cuda:0. Recorded in the run manifest (D20).
+  local_files_only: false  # true when the embedding model is already cached and the session is offline
 
 vector_store:
   provider: chroma
-  path: data/processed/chroma
-  collection: mordor_logs
+  index_dir: null          # a completed index checkpoint (holds manifest.json, checkpoint.json, chroma/)
+  collection: cleaned_events
 
-retrieval:
-  top_k: 10
+retrieval:                 # options and their status: docs/RAG_ARM.md
+  method: dense            # the only method wired into the RAG arm
+  top_k: 50                # candidate depth: nearest parts fetched per question, before packing to the budget
+  context_token_budget: null   # evidence budget in model tokens, shared by the RAG and no-retrieval arms (D12)
 
 llm:
   provider: local          # local | anthropic (anthropic is a reference point only, cut first)
@@ -38,7 +42,7 @@ llm:
   max_tokens: 1024
 
 unguided:                  # the no-retrieval arm: query plus a sample of the capture's raw events
-  event_sample_token_budget: null   # set equal to the retrieved-context budget of the RAG arm
+  event_sample_token_budget: null   # null means retrieval.context_token_budget; a different value is refused (D12)
   sample_seed: 42
 
 prompt:

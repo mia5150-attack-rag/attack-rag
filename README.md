@@ -75,7 +75,7 @@ The evaluation runs in two stages. Generation, on Kaggle for model arms: `python
 (add `--allow-test` for test, `--run-dir runs/<run id>` to resume). Scoring, on CPU: `python scripts/score_run.py --run-dir runs/<run id>`,
 which also runs the label-shuffle control. Compare arms with `python scripts/compare_runs.py --baseline runs/<a> --runs runs/<b>`.
 The keyword baseline has its own script (`scripts/run_keyword_baseline.py`, D18); `scripts/convert_keyword_run.py` puts its output in the same layout.
-The RAG arm is not wired yet. Seeds come from the config, and every run writes a manifest in `runs/`. The numbers in the report must match the manifests.
+The RAG arm uses dense retrieval from a completed index checkpoint (`docs/RAG_ARM.md`). Seeds come from the config, and every run writes a manifest in `runs/`. The numbers in the report must match the manifests.
 The selected Mordor/OTRF captures are committed under `data/raw/otrf/` as published (pinned commit, SHA-256 per file in `MANIFEST.csv`). Check them with `python scripts/verify_otrf_data.py`; rebuild the selection from an OTRF checkout with `scripts/select_otrf_captures.py`. See `docs/DATA_SELECTION.md`.
 
 ## Working agreements

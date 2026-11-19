@@ -9,7 +9,7 @@ from ..ingest.chunk import chunk_events
 from ..llm.base import LLMClient
 from ..schemas import LogChunk, LogEvent, RetrievedChunk, TriageResult
 from .attribute import parse_answer_items
-from .prompt import format_context
+from .prompt import format_context, pack_to_budget
 
 _SUMMARY_RE = re.compile(
     r"^\s*summary\s*:\s*(.+?)(?=\n\s*techniques\s*:|\Z)",
@@ -54,7 +54,8 @@ class UnguidedPipeline:
     quantization, same prompt template, same decoding settings.
 
     Sampling policy: uniform random shuffle with `sample_seed`, followed by greedy whole-chunk
-    packing under `format_context` up to `token_budget` (D12).
+    packing under `format_context` up to `token_budget` (D12), by `prompt.pack_to_budget`, the same
+    packer the RAG arm uses. The sample is the same for every question on a capture.
     """
 
     def __init__(self, llm: LLMClient, prompt_text: str,
@@ -72,26 +73,26 @@ class UnguidedPipeline:
         self._count_tokens = count_tokens or getattr(llm, "count_tokens", None) or _approx_tokens
         self.max_tokens = max_tokens
         self.temperature = temperature
+        self._samples: dict[tuple[str, ...], list[LogChunk]] = {}  # holds the last scope only
 
     def _sample_chunks(self, chunks: list[LogChunk]) -> list[LogChunk]:
         if not chunks:
             return []
         candidates = list(chunks)
         random.Random(self.sample_seed).shuffle(candidates)
-        selected: list[LogChunk] = []
-        for chunk in candidates:
-            chunk.validate()
-            if not chunk.text.strip():
-                continue
-            rendered = format_context([RetrievedChunk(c, 0.0) for c in (*selected, chunk)])
-            if self._count_tokens(rendered) <= self.token_budget:
-                selected.append(chunk)
-        return selected
+        return pack_to_budget(candidates, self._count_tokens, self.token_budget)
+
+    def _sample_for(self, capture_ids: Sequence[str] | None) -> list[LogChunk]:
+        """The sample depends on the capture scope and the seed only, never on the query, so it is
+        computed once per scope and reused for that capture's other questions."""
+        key = tuple(capture_ids or ())
+        if key not in self._samples:
+            self._samples = {key: self._sample_chunks(_to_chunks(self.events_for_capture, capture_ids))}
+        return self._samples[key]
 
     def answer(self, query: str, capture_ids: Sequence[str] | None = None) -> TriageResult:
         """Sample raw events up to token_budget, format with prompt_text, call llm, and parse."""
-        chunks = _to_chunks(self.events_for_capture, capture_ids)
-        selected = self._sample_chunks(chunks)
+        selected = self._sample_for(capture_ids)
         evidence = format_context([RetrievedChunk(c, 0.0) for c in selected])
         rendered_prompt = self.prompt_text.format(query=query, evidence=evidence)
 
