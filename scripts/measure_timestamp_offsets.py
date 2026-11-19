@@ -108,8 +108,8 @@ def measure_capture(rows):
         at = epoch(o.get("@timestamp"))
         ut = epoch(o.get("UtcTime"))
         chan = str(o.get("Channel") or "").lower()
-        # An event with both times is counted as a Sysmon event (UtcTime is a Sysmon field). Its gap is the collector's time minus true UTC. Count
-        # it, and note whether the gap is a whole number of hours.
+        # An event with both times is counted as a Sysmon event (UtcTime is a Sysmon field). Its gap is the
+        # collector's time minus true UTC. Count it, and note whether the gap is a whole number of hours.
         if ut is not None and at is not None:
             gap = at - ut
             n_sys[h] += 1
