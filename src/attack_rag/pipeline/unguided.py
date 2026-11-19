@@ -112,4 +112,5 @@ class UnguidedPipeline:
             raw_model_output=resp.text,
             system="unguided",
             answer_items=answer_items,
+            usage=dict(resp.usage),
         )

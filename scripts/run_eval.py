@@ -24,7 +24,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from attack_rag.config import Config, load_config
-from attack_rag.eval.run import load_questions, run_generation, select_questions
+from attack_rag.eval.run import (
+    OUTPUTS,
+    load_questions,
+    read_outputs,
+    run_generation,
+    select_questions,
+    usage_totals,
+)
 from attack_rag.pipeline.prompt import load_prompt
 from attack_rag.runlog import (
     _git_dirty,
@@ -159,7 +166,9 @@ def main() -> None:
         status = "aborted"
         raise
     finally:
-        manifest = finish_manifest(run_dir, status)
+        totals = usage_totals(read_outputs(run_dir / OUTPUTS))  # whole run, all sessions
+        manifest = finish_manifest(run_dir, status, tokens_in=totals["tokens_in"], tokens_out=totals["tokens_out"])
+        manifest["generation"] = totals
         manifest["sessions"][-1].update({"ended_at": datetime.now(timezone.utc).isoformat(), "status": status,
                                          "seconds": round(time.time() - t0, 1), **counts})
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str))

@@ -91,6 +91,7 @@ class TriageResult:
     run_id: str | None = None
     system: str = ""                       # "keyword", "unguided", "rag", "rag+tuned", ...
     answer_items: tuple[AnswerItem, ...] = ()  # (ID, name) pairs from pipeline.attribute.parse_answer_items
+    usage: Mapping[str, int] = field(default_factory=dict)  # LLMResponse.usage of the call, for compute accounting
 
 
 @dataclass(frozen=True)

@@ -121,7 +121,7 @@ def test_run_writes_one_line_per_question_and_passes_only_text_and_scope(tmp_pat
     assert [r["query_id"] for r in rows] == ["a1", "a2", "b1", "l1", "l2"]
     assert rows[0]["answer_items"][1] == ["T1218", "System Binary Proxy Execution"]
     assert set(rows[0]) == {"set", "query_id", "capture_id", "system", "answer_items", "summary",
-                            "raw_model_output", "evidence_chunk_ids", "seconds"}
+                            "raw_model_output", "evidence_chunk_ids", "seconds", "usage"}
 
 
 def test_run_resumes_after_a_failure_and_skips_finished_questions(tmp_path):
@@ -344,3 +344,63 @@ def test_keyword_predictions_convert_to_output_rows():
     assert scored[0]["sub"] == pytest.approx((1 / 3, 1.0, 0.5))
     with pytest.raises(ValueError):
         outputs_from_keyword_predictions(preds, "whole capture", 7)
+
+
+# --- chance line, answer position, usage, paired comparison ----------------
+
+def test_chance_line_and_answer_position(rows):
+    a1 = by_id(rows)["a1"]  # 3 candidates, 1 true, 1 item kept: random F1 = 2 * (1/3) / 2
+    assert a1["chance"][2] == pytest.approx(1 / 3)
+    assert a1["first_is_true"] is True and a1["first_named"] is True
+    assert by_id(rows)["l2"]["chance"][2] == 0.0 and by_id(rows)["a2"]["first_is_true"] is None
+    position = summarise(rows)["advisory_answer_position"]["single"]
+    assert position["true_listed_first"]["queries"] == 1 and position["decoy_first_queries"] == 0
+    assert "Advisory answer position (D30)" in render(summarise(rows), "t")
+
+
+def test_decoy_listed_first_and_named_is_counted():
+    questions = [q("x1", "cap-a", "advisory", ["T1047", "T1003.001"])]
+    gold = [g("x1", "cap-a", "advisory", ["T1003.001"], candidates_true=["T1003.001"])]
+    outs = [{"set": "v0002", "query_id": "x1", "capture_id": "cap-a", "answer_items": [["T1047", None]]}]
+    position = summarise(score_outputs(outs, gold, questions, CAT))["advisory_answer_position"]["single"]
+    assert (position["decoy_first_queries"], position["decoy_first_and_named"]) == (1, 1)
+
+
+def test_usage_is_recorded_and_totalled(tmp_path):
+    from attack_rag.eval.run import usage_totals
+
+    class WithUsage(FakeSystem):
+        def answer(self, query, capture_ids=None):
+            r = super().answer(query, capture_ids)
+            return TriageResult(**{**r.__dict__, "usage": {"prompt_tokens": 100, "completion_tokens": 7}})
+
+    run_generation(WithUsage(), dev_questions(), tmp_path, system_name="fake")
+    totals = usage_totals(read_outputs(tmp_path / OUTPUTS))
+    assert (totals["answers"], totals["tokens_in"], totals["tokens_out"]) == (5, 500, 35)
+    assert usage_totals([{"seconds": 1.0}])["tokens_in"] is None
+
+
+def test_paired_difference_is_by_capture():
+    from attack_rag.eval.compare import (
+        check_same_questions,
+        compare,
+        paired_difference,
+        render_comparison,
+    )
+    questions, gold, right = many(n_single=6, n_lsass=2)
+    _, _, wrong = many(n_single=6, n_lsass=2, answer_right=False)
+    mixed = right[:6] + wrong[6:]  # right on the first three single captures, wrong elsewhere
+    rows_right = score_outputs(right, gold, questions, CAT)
+    rows_mixed = score_outputs(mixed, gold, questions, CAT)
+    keep = lambda r: r["group"] == "single" and r["use"] == "proactive"  # noqa: E731
+    d = paired_difference(rows_right, rows_mixed, keep=keep)
+    assert d["captures"] == 6 and d["run"] == 1.0
+    assert d["difference"] == pytest.approx(d["run"] - d["baseline"]) and d["lo"] <= d["difference"] <= d["hi"]
+    # captures 3 to 5 get the wrong answer; on capture 4 it still matches the parent-only label (D2)
+    assert (d["higher"], d["equal"], d["lower"]) == (2, 4, 0) and d["lo"] >= 0
+    same = paired_difference(rows_right, rows_right, keep=keep)
+    assert (same["difference"], same["lo"], same["hi"], same["equal"]) == (0.0, 0.0, 0.0, 6)
+    text = render_comparison(compare(rows_right, rows_mixed), "t")
+    assert "cap-" not in text and "+2/=4/-0" in text
+    with pytest.raises(ValueError):
+        check_same_questions(rows_right, rows_mixed[1:])

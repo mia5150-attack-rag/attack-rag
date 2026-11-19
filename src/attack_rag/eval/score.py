@@ -11,6 +11,8 @@ Scores a run's outputs.jsonl (written by eval/run.py) against the gold rows. Sam
   captures; LSASS campaigns separate from single-technique captures.
 - D25: incident results are also split by anchor type.
 - D22: single-technique results can be shown without the name-specific captures.
+- D30: advisory results are also split by whether the true technique is listed first among the candidates.
+- Chance line: expected F1 of a random answer of the same size as the system's answer.
 
 This module takes gold rows as dictionaries and does not read files. The caller (scripts/score_run.py)
 loads the gold file. Gold row fields used, as written by scripts/build_queries.py and read by
@@ -24,13 +26,13 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Callable, Collection, Iterable, Mapping, Sequence
 
-from .metrics import bootstrap_ci, prf_subtechnique, prf_technique
-from .resolve import Catalogue, resolve_answer
+from .metrics import bootstrap_ci, chance_f1, prf_subtechnique, prf_technique
+from .resolve import Catalogue, related, resolve_answer
 
 RESAMPLES, BOOTSTRAP_SEED, ALPHA = 2000, 5150, 0.05  # D18 item 5, used for every arm
 COUNT_KEYS = ("kept_by_id", "mapped_from_revoked", "recovered_by_name", "dropped", "dropped_ambiguous",
               "mismatched", "off_list", "duplicates")
-METRICS = ("sub", "tech", "sub_expanded", "sub_ids_only")
+METRICS = ("sub", "tech", "sub_expanded", "sub_ids_only", "chance")
 COLUMNS = (("single", "advisory"), ("single", "proactive"),
            ("LSASS", "advisory"), ("LSASS", "proactive"), ("LSASS", "incident"))
 
@@ -79,6 +81,11 @@ def score_outputs(outputs: Iterable[Mapping], gold: Iterable[Mapping], questions
         ids_only = resolve_answer(items, catalogue, candidates=candidates, name_fallback=False)
         published = g["candidates_true"] if advisory else g["labels"]
         expanded = g["candidates_true"] if advisory else g["labels_expanded"]
+        # Chance line: expected F1 of a random answer of the same size, from the candidate list (advisory) or
+        # from the whole catalogue (proactive, incident). Uses the answer size only, never the answer itself.
+        pool = len(candidates) if advisory else len(catalogue.names)
+        chance = chance_f1(pool, len(published), len(head.ids)) if head.ids else 0.0
+        first = candidates[0] if advisory else None
         rows.append({
             "set": k[0], "query_id": k[1], "capture_id": g["capture_id"], "use": g["use"],
             "group": "LSASS" if g["is_campaign"] else "single",
@@ -87,6 +94,10 @@ def score_outputs(outputs: Iterable[Mapping], gold: Iterable[Mapping], questions
             "tech": prf_technique(head.ids, published),
             "sub_expanded": prf_subtechnique(head.ids, expanded),
             "sub_ids_only": prf_subtechnique(ids_only.ids, published),
+            "chance": (chance, chance, chance),
+            # D30 answer-position check, advisory only: is the first-listed candidate true, and was it named?
+            "first_is_true": (first in g["candidates_true"]) if advisory else None,
+            "first_named": any(related(first, t) for t in head.ids) if advisory else None,
             "n_predicted": len(head.ids),
             "counts": head.counts(),
         })
@@ -125,7 +136,7 @@ def sum_counts(rows: Iterable[Mapping]) -> dict[str, int]:
 
 VIEWS = (("F1 sub-technique (headline)", "sub", 2), ("precision", "sub", 0), ("recall", "sub", 1),
          ("F1 technique level (D2)", "tech", 2), ("F1 expanded key (D24)", "sub_expanded", 2),
-         ("F1 IDs only (D8)", "sub_ids_only", 2))
+         ("F1 IDs only (D8)", "sub_ids_only", 2), ("F1 random, same answer size", "chance", 2))
 
 
 def summarise(rows: Sequence[Mapping], named: Collection[str] = frozenset()) -> dict:
@@ -143,7 +154,19 @@ def summarise(rows: Sequence[Mapping], named: Collection[str] = frozenset()) -> 
     anchors = sorted({r["anchor_type"] for r in rows if r["use"] == "incident" and r["anchor_type"]})
     incident = {a: cell("sub", 2, "LSASS", "incident", lambda r, a=a: r["anchor_type"] == a) for a in anchors}
     counts = {f"{g} {u}": sum_counts(r for r in rows if r["group"] == g and r["use"] == u) for g, u in COLUMNS}
+    position = {}
+    for grp in ("single", "LSASS"):
+        adv = [r for r in rows if r["group"] == grp and r["use"] == "advisory"]
+        if not adv:
+            continue
+        decoy_first = [r for r in adv if not r["first_is_true"]]
+        position[grp] = {
+            "true_listed_first": cell("sub", 2, grp, "advisory", lambda r: r["first_is_true"]),
+            "true_listed_later": cell("sub", 2, grp, "advisory", lambda r: not r["first_is_true"]),
+            "decoy_first_queries": len(decoy_first),
+            "decoy_first_and_named": sum(r["first_named"] for r in decoy_first)}
     return {"views": views, "incident_by_anchor_type": incident, "item_counts": counts,
+            "advisory_answer_position": position,
             "bootstrap": {"resamples": RESAMPLES, "seed": BOOTSTRAP_SEED, "alpha": ALPHA}}
 
 
@@ -162,6 +185,10 @@ def render(summary: Mapping, title: str) -> str:
     if summary["incident_by_anchor_type"]:
         lines.append("Incident F1 by anchor type (D25): " + "; ".join(
             f"{a} {fmt(c)}" for a, c in summary["incident_by_anchor_type"].items()))
+    for grp, p in summary["advisory_answer_position"].items():
+        lines.append(f"Advisory answer position (D30), {grp}: F1 with the true technique listed first "
+                     f"{fmt(p['true_listed_first'])}; listed later {fmt(p['true_listed_later'])}; a decoy listed "
+                     f"first was named in {p['decoy_first_and_named']} of {p['decoy_first_queries']} answers")
     lines.append("Answer items (D8), per column: answers / empty; kept by ID (of which mapped from revoked), "
                  "recovered by name, dropped (of which ambiguous), mismatched, off-list, duplicates")
     for c in cols:

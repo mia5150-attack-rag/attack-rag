@@ -33,7 +33,7 @@ notebooks/rag_pipeline/   RAG walkthrough, development steps and progress log
 requirements-*.lock.txt   pinned versions (dev now, GPU after the trial)
 prompts/            append-only prompt versions
 runs/               per-run manifests and outputs (not committed)
-scripts/            entry points (run_eval, download_captures) and environment tools (setup_gpu_host.sh, pin_env.py)
+scripts/            entry points (run_eval, score_run, compare_runs) and environment tools (setup_gpu_host.sh, pin_env.py)
 src/attack_rag/
   schemas.py        shared data contracts, including the label-leakage guard
   config.py         config loading, dotted overrides, path resolution
@@ -71,8 +71,11 @@ Optional local extras (`pip install -e ".[dev,rag]"`) are unpinned and are not a
 
 ## Reproduce the main table
 
-To be completed once the systems exist. Target: `python scripts/run_eval.py --config configs/default.yaml --system <name> --split test`,
-with seeds taken from the config, and a manifest in `runs/` for every run. The numbers in the report must match the manifests.
+The evaluation runs in two stages. Generation, on Kaggle for model arms: `python scripts/run_eval.py --system <unguided|rag> --split <dev|test>`
+(add `--allow-test` for test, `--run-dir runs/<run id>` to resume). Scoring, on CPU: `python scripts/score_run.py --run-dir runs/<run id>`,
+which also runs the label-shuffle control. Compare arms with `python scripts/compare_runs.py --baseline runs/<a> --runs runs/<b>`.
+The keyword baseline has its own script (`scripts/run_keyword_baseline.py`, D18); `scripts/convert_keyword_run.py` puts its output in the same layout.
+The RAG arm is not wired yet. Seeds come from the config, and every run writes a manifest in `runs/`. The numbers in the report must match the manifests.
 The selected Mordor/OTRF captures are committed under `data/raw/otrf/` as published (pinned commit, SHA-256 per file in `MANIFEST.csv`). Check them with `python scripts/verify_otrf_data.py`; rebuild the selection from an OTRF checkout with `scripts/select_otrf_captures.py`. See `docs/DATA_SELECTION.md`.
 
 ## Working agreements

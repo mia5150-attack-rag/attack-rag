@@ -45,7 +45,7 @@ prompt:
   version: v0001           # file name under prompts/, edited never, only added
 
 evaluation:
-  bootstrap_resamples: 1000
+  # Bootstrap settings are fixed in eval/score.py (2,000 resamples, seed 5150; D18 item 5), not here.
   seeds: [42]
   hand_review_sample: 10   # outputs read by hand per system, chosen with a fixed seed
 
