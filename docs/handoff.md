@@ -286,7 +286,7 @@ Points that need the team:
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
 | 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded | Michel |
 | 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
-| 22 | Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU | Michel |
+| 22 | ~~Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU~~ Done 2026-11-21: source found (Jia et al., not [2]), comparison dropped; see D10 | Michel |
 | 23 | ~~Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael ~~ Done 2026-11-19 as a two-stage runner (`fa02afe` to `eded977`, D37). Michael still to review the gold-file read in `scripts/score_run.py`. |
 | 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
 | 25 | Set the evidence budget (`retrieval.context_token_budget`, Qwen tokens, one value for both arms, D12) before the development run | Xin, Michael |
@@ -299,7 +299,7 @@ Points that need the team:
 
 ### Member status
 
-- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13). 2026-11-17: instructor email sent 16 Nov; evaluation runner (item 23) not started in the repo; D10 (item 22) open. 2026-11-19: evaluation runner, controls, run comparison, RAG arm and sampling rewrite pushed (`eded977`). Open: item 28, D10 (item 22), session docs. 2026-11-21: item 28 done (D18). Open: D10 (item 22), item 31.
+- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13). 2026-11-17: instructor email sent 16 Nov; evaluation runner (item 23) not started in the repo; D10 (item 22) open. 2026-11-19: evaluation runner, controls, run comparison, RAG arm and sampling rewrite pushed (`eded977`). Open: item 28, D10 (item 22), session docs. 2026-11-21: item 28 done (D18); D10 settled, comparison dropped (item 22). Open: item 31.
 - **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. The keyword baseline was run by Michel (D18, `a1bed42`). Next, proposed and to confirm: no-retrieval arm, response cache and local client, label-shuffle and hand-review controls, per-technique count for D13. 2026-11-17: prompt v0001, prompt loader, context formatter and response cache committed 16 Nov (`21b27f6`). Open: `unguided.py`, `local_client.py`, labels loader, restore check on the D36 development index. 2026-11-19: `local_client.py` and `unguided.py` committed 18 Nov (`a6c1b2a`); the sampling loop in `unguided.py` was rewritten on 19 Nov (same selection, see the update). Open: items 25 to 27 and 29, restore check on the D36 development index.
 - **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, prompt, output parsing and RAG generation (Qwen integration; some of it proposed to move to Michael). 2026-11-17: D36 development index migrated and verified on Kaggle (9 Nov, `9242c72`). Open: human relevance review, the remaining indexing (expected by 21 to 22 Nov), `rag.py` owner to confirm. 2026-11-19: `rag.py` is written with dense retrieval (D38); the method, budget and prompt choices stay with Xin and Michael (`docs/RAG_ARM.md`). Open: items 25 to 27 and 29, the remaining indexing.
 
@@ -347,7 +347,9 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   local only, under `runs/keyword/` (ignored by git).
 - `eval/labels.py` no longer raises `NotImplementedError` (Michael, 19 Nov, `06a272c`); the 2026-11-19 update above
   predates that commit.
-- Open: D10 (item 22), item 31, results-table and figure code for the report.
+- D10 settled (item 22): the 82% and 19% figures come from Jia et al., not from [2], and are not comparable; the
+  comparison is dropped from the report. `docs/PRIMER.md` and the Word master still list D10 as open.
+- Open: item 31, results-table and figure code for the report.
 
 ### Where we stopped (2026-11-19)
 

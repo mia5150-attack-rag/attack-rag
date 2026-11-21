@@ -194,7 +194,7 @@ papers before citing. Nothing is quoted verbatim.
 
 **Reviewed, not used for the method.** Panickssery et al., NeurIPS 2024 (LLM evaluators favouring their own outputs;
 about judging, not question writing). Oniagbi et al., LogTinyLLM and Habibzadeh et al. (no query-construction method).
-Chen et al. (not accessible; the 82% and 19% figures remain unverified, D10).
+Chen et al. (not accessible; the 82% and 19% figures come from another paper and are not used, D10).
 
 **Links.** [Cadet et al.](https://arxiv.org/abs/2603.18196) · [CyberSOCEval](https://arxiv.org/abs/2509.20166) ·
 [Rahmani et al., SIGIR 2024](https://arxiv.org/abs/2405.07767) ·
