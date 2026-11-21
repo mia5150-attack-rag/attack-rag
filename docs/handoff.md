@@ -30,6 +30,18 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-21, item 33 inspection of 3,000–4,000 Qwen-token pieces — Michael)
+
+- **Where they occur:** Across the 7 development captures, index parts `> 3,000` Qwen tokens occur in only **3 captures** (the three 2019 Empire captures; 3 other development captures have 0 events `> 3,000` tokens, and the 51 `~4,050`-token PowerShell `4104`/`4103` script-block events in the development LSASS campaign are normal spaced code that `split_chunk` divides into `~30` parts of `≤ 256` Qwen tokens each, leaving 0 oversized parts).
+- **What causes them:** In the 3 Empire captures (`442`, `286`, and `323` events `> 3,000` Qwen tokens; `1,051` total), every oversized part is caused by a single **~5,150-character unbroken Base64 `-enc` Empire stager**: MiniLM's WordPiece tokenizer collapses the unbroken Base64 string into 1 `[UNK]` token (`~160–250` MiniLM tokens for the whole part), whereas Qwen's BPE tokenizer expands that Base64 blob into `~3,300` tokens (`~3,400–3,540` Qwen tokens per part).
+- **Composition (beacon noise vs. launch events):**
+  - **1,038 of 1,051 events (98.8%)** are repetitive `PowerShell:4103` module-logging events from the Empire agent's beacon loop (`Start-Sleep`, `Get-Random`, `New-Object`) that repeat `Host Application = powershell.exe ... -enc <Base64>` inside `ContextInfo`/`Message`. In 2 of the 3 captures, `split_chunk` already puts the readable `Payload` (`CommandInvocation` / `ParameterBinding`) into Part 0 (`~250` Qwen tokens) and isolates the Base64 `Host Application` line in Part 1 (`~3,430` Qwen tokens).
+  - **13 of 1,051 events (1.2%)** are the initial stager launch events (`Sysmon:1`, `Sysmon:13`, `Security:4688`, `PowerShell:4104`) carrying that same `-enc <Base64>` string in `CommandLine`, `ParentCommandLine`, `Details`, or `ScriptBlockText` (for 6 of the 13, Part 0 at `~205–262` Qwen tokens still retains the `Image`/`ParentImage` header).
+- **Verdict — is there a concern?** **No concern for a `3,000` budget, and no index or code change is needed:**
+  1. **Attack evidence is not lost at `3,000`:** In all 3 affected captures, the primary, human-readable evidence identifying the technique (service creation and `svcctl` pipe access, parent-child process execution, and remote-thread/process-access events) sits in compact **`120–700` Qwen-token** events/parts that are packed normally under a `3,000` budget.
+  2. **Skipping the `~3,450`-token parts at `3,000` is protective:** Qwen cannot decode a 5,150-character UTF-16LE RC4 Base64 stager in-context; skipping those parts prevents an opaque Base64 blob from entering the prompt.
+  3. **Risk at `6,000`:** Under a `6,000` budget, packing even one of the 1,038 repetitive `PowerShell:4103` Base64 parts consumes **~3,500 tokens (~58% of the evidence budget)** on an unreadable Base64 string, crowding out `~10–15` readable events.
+
 ### Update (2026-11-19, later: code comments rewritten for review)
 
 Written by Michel with an AI assistant, from the same cloud workspace. Merged to `main` at `bda3d59` (fast-forward
@@ -297,7 +309,7 @@ Points that need the team:
 | 30 | Review the rewritten comments in your own modules (2026-11-19 later update): correct anything that misdescribes the code, resolve the three "Author to confirm:" notes, and check the retrieval-experiment script headers. Confirm or amend D39 and `docs/GLOSSARY.md` | Michael, Xin |
 | 31 | After the last index build: rewrite the comments in the six held index-identity files, and run `scripts/check_comments_only.py` before committing | Michel |
 | 32 | After the development run: build the report tables and figure with `scripts/make_report_assets.py` on the three scored runs and check the LaTeX in the NeurIPS template | Michel |
-| 33 | Look at the events and index parts of 3,000 to 4,000 Qwen tokens on the development captures (`docs/RAG_ARM.md` section 4, "Pieces larger than the budget"): what they are, whether attack evidence sits in them, and whether the search can retrieve them. The query writer does not read events (D6) | Xin, Michael |
+| 33 | ~~Look at the events and index parts of 3,000 to 4,000 Qwen tokens on the development captures (`docs/RAG_ARM.md` section 4, "Pieces larger than the budget"): what they are, whether attack evidence sits in them, and whether the search can retrieve them. The query writer does not read events (D6)~~ Done 2026-11-21 by Michael: all oversized index parts come from a ~5,150-char unbroken Base64 `-enc` stager in 3 Empire development captures (98.8% repetitive `PowerShell:4103` beacon ticks); readable technique evidence sits in 120–700 token events, so skipping `> 3,000`-token parts at a 3,000 budget loses no attack evidence and filters out opaque Base64 blobs (see 2026-11-21 update above) | Xin, Michael |
 
 ### Member status
 

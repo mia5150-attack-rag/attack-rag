@@ -115,6 +115,16 @@ the MiniLM tokenizer turns an unbroken string of more than 100 characters into o
 encoded string counts as one token for the embedder and as thousands for Qwen. If so, the search does not see
 the content of these strings. For Xin or Michael: find which events these are, whether attack evidence sits in
 them, and whether they are spread over the captures or concentrated in a few (the measurement pools captures).
+Checked on 2026-11-21 (Michael, item 33): index parts `> 3,000` Qwen tokens occur in only 3 of the 7
+development captures (the three 2019 Empire captures; 3 other captures have 0 events `> 3,000` tokens, and the
+51 `~4,050`-token PowerShell `4104`/`4103` script-block events in the development LSASS campaign split cleanly
+into `~30` parts of `≤ 256` Qwen tokens each). Every oversized part in the 3 Empire captures (`1,051` events:
+`442`, `286`, and `323`) is caused by a single `~5,150`-character unbroken Base64 `-enc` Empire stager (1
+`[UNK]` token to MiniLM, `~3,300` tokens to Qwen); **1,038 of 1,051 (98.8%)** are repetitive `PowerShell:4103`
+beacon-loop ticks repeating `Host Application = ... -enc <Base64>`, and the other **13** are the initial stager
+launch events. In all 3 captures, the readable evidence for the labelled technique sits in `120–700` Qwen-token
+events/parts that fit a `3,000` budget, so skipping `> 3,000`-token parts at `3,000` loses no technique evidence
+and avoids spending `~3,500` tokens (`~58%` of a `6,000` budget) on an opaque Base64 blob.
 
 **Candidate names in the search query.** Advisory questions name their candidates, true and decoy, and the
 whole question is the search query. The decoy names may pull evidence toward decoys. This is a hypothesis;
