@@ -129,18 +129,27 @@ def result_row(question: Mapping, result: TriageResult, system_name: str, second
     }
 
 
-def usage_totals(rows: Iterable[Mapping]) -> dict:
+def usage_totals(rows: Iterable[Mapping], output_cap: int | None = None) -> dict:
     """Compute accounting over a run's output rows: answers, seconds in the system, and tokens.
 
     Token totals are None when no row reports usage. Seconds include retrieval or sampling, not model load.
     A response served from the cache reports the tokens of the original call and takes almost no time.
+
+    output_cap is the answer-length cap of the run (llm.max_tokens, D40). When it is given, the result also
+    holds the cap, the length of the longest answer and the number of answers that reached the cap. An answer
+    that reached the cap was cut off by it, or ended exactly there. These are pooled counts, with no query IDs.
     """
     rows = list(rows)
     with_usage = [r["usage"] for r in rows if r.get("usage")]
-    return {"answers": len(rows), "answers_with_usage": len(with_usage),
-            "seconds": round(sum(r.get("seconds", 0.0) for r in rows), 1),
-            "tokens_in": sum(u.get("prompt_tokens", 0) for u in with_usage) if with_usage else None,
-            "tokens_out": sum(u.get("completion_tokens", 0) for u in with_usage) if with_usage else None}
+    totals = {"answers": len(rows), "answers_with_usage": len(with_usage),
+              "seconds": round(sum(r.get("seconds", 0.0) for r in rows), 1),
+              "tokens_in": sum(u.get("prompt_tokens", 0) for u in with_usage) if with_usage else None,
+              "tokens_out": sum(u.get("completion_tokens", 0) for u in with_usage) if with_usage else None}
+    if output_cap is not None:
+        lengths = [u.get("completion_tokens", 0) for u in with_usage]
+        totals.update({"output_cap": output_cap, "tokens_out_longest": max(lengths) if lengths else None,
+                       "answers_at_output_cap": sum(n >= output_cap for n in lengths) if lengths else None})
+    return totals
 
 
 def run_generation(system: System, questions: Sequence[Mapping], run_dir: Path, *, system_name: str,

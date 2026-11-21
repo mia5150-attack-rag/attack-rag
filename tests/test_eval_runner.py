@@ -382,6 +382,17 @@ def test_usage_is_recorded_and_totalled(tmp_path):
     totals = usage_totals(read_outputs(tmp_path / OUTPUTS))
     assert (totals["answers"], totals["tokens_in"], totals["tokens_out"]) == (5, 500, 35)
     assert usage_totals([{"seconds": 1.0}])["tokens_in"] is None
+    assert "output_cap" not in totals
+
+
+def test_answers_that_reach_the_answer_length_cap_are_counted():
+    from attack_rag.eval.run import usage_totals
+    rows = [{"usage": {"prompt_tokens": 10, "completion_tokens": n}} for n in (86, 512, 300, 512)]
+    totals = usage_totals(rows, output_cap=512)
+    assert (totals["output_cap"], totals["tokens_out_longest"], totals["answers_at_output_cap"]) == (512, 512, 2)
+    assert usage_totals(rows, output_cap=1024)["answers_at_output_cap"] == 0
+    dry = usage_totals([{"seconds": 1.0}], output_cap=512)  # a dry run reports no usage
+    assert dry["tokens_out_longest"] is None and dry["answers_at_output_cap"] is None
 
 
 def test_paired_difference_is_by_capture():

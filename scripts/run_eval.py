@@ -248,7 +248,7 @@ def main() -> None:
         status = "aborted"
         raise
     finally:
-        totals = usage_totals(read_outputs(run_dir / OUTPUTS))  # whole run, all sessions
+        totals = usage_totals(read_outputs(run_dir / OUTPUTS), cfg.llm["max_tokens"])  # whole run, all sessions
         manifest = finish_manifest(run_dir, status, tokens_in=totals["tokens_in"], tokens_out=totals["tokens_out"])
         manifest["generation"] = totals
         manifest["sessions"][-1].update({"ended_at": datetime.now(timezone.utc).isoformat(), "status": status,

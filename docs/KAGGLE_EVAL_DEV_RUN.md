@@ -33,8 +33,8 @@ Xin or Michael. The outputs hold model answers and evidence IDs, so the query wr
 - Pick the commit to run and write its full SHA down. Reported runs need a clean tree at a named commit (D20).
   Do not run from a branch name.
 - Two settings are still open and change the run. Agree on them first, or run with the defaults and say so:
-  the token budget values (D12 proposes 3,000 and 6,000) and the answer-length cap (`llm.max_tokens`, 1,024 in
-  the configuration; the proposal planned 256).
+  the token budget values (D12 proposes 3,000 and 6,000) and the answer-length cap (`llm.max_tokens`; D40 proposes
+  512, which is now the value in the configuration).
 
 ## 1. Clone, install, test
 
@@ -157,6 +157,8 @@ runs, so the run manifests record the locked environment.
 - GPU allocation time for the whole session in the team sheet, including setup, downloads and idle time.
 - Per run, from `manifest.json`: seconds per session, and tokens in and out (`generation`). These replace the
   estimates in the proposal and in D12.
+- Per run, from the same place: the longest answer and the number of answers that reached the answer-length cap
+  (`tokens_out_longest`, `answers_at_output_cap`). An answer at the cap was probably cut off (D40).
 - Peak GPU memory during the 6,000-token runs (`nvidia-smi`). Untested at that prompt size.
 - How many answers had little or no evidence (`evidence_chunk_ids` in `outputs.jsonl`; `RAG_ARM.md` section 4,
   "Underfilled searches").
@@ -167,7 +169,7 @@ Save the whole `runs/` folder as a private Dataset before the session ends. Note
 ## 10. Choosing the budget
 
 Xin and Michael read the two comparisons, the timing and the memory, and freeze one value (D5, D12). Record it on
-D12 with the reason. The pieces of 3,000 to 4,000 tokens described in `RAG_ARM.md` section 4 bear on the choice:
+D12 with the reason. Freeze the answer-length cap at the same time, from the counts in the manifests (D40). The pieces of 3,000 to 4,000 tokens described in `RAG_ARM.md` section 4 bear on the choice:
 at 3,000 neither condition is shown them, at 6,000 they fit and take more than half of the budget (item 33).
 
 After the freeze, any setting shared by the conditions stays fixed for the test run (D5).

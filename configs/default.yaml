@@ -39,7 +39,7 @@ llm:
   quantization: 4bit       # must be identical in every arm of a controlled comparison
   adapter_path: null       # null gives the frozen arm, a LoRA/PEFT path gives the tuned arm
   temperature: 0.0
-  max_tokens: 1024
+  max_tokens: 512          # answer-length cap in model tokens, identical in every arm (D40, proposed)
 
 unguided:                  # the no-retrieval arm: query plus a sample of the capture's raw events
   event_sample_token_budget: null   # null means retrieval.context_token_budget; a different value is refused (D12)

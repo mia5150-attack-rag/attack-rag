@@ -54,7 +54,7 @@ Settings to fix before the first development run:
 | Candidate depth | `retrieval.top_k` | 50. Must be deep enough that the budget, not the depth, limits the evidence; otherwise the arms see different amounts. |
 | Index | `vector_store.index_dir` | Development index exists on Kaggle. No index for the 59 test captures yet. |
 | Prompt | `prompt.version` | `v0001`. Append-only; a change is a new file. |
-| Model settings | `llm.*` | Qwen2.5-7B-Instruct, 4-bit, temperature 0, 1,024 output tokens. Identical in every arm (D7, D17). |
+| Model settings | `llm.*` | Qwen2.5-7B-Instruct, 4-bit, temperature 0, 512 output tokens (proposed, D40). Identical in every arm (D7, D17). |
 
 Not yet verified: the path from `run_eval.py` to the real embedder and the Kaggle index, and budget counting
 with the Qwen tokenizer. Both were exercised only with stand-ins (a hashing embedder on a real Chroma store,
