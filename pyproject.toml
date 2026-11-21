@@ -17,6 +17,7 @@ rag = ["chromadb", "sentence-transformers"]
 local = ["transformers", "accelerate", "bitsandbytes"]
 tune = ["peft", "datasets", "trl"]
 reference = ["anthropic"]
+report = ["matplotlib"]
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]

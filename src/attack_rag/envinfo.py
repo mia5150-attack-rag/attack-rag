@@ -14,7 +14,7 @@ from importlib import metadata
 # The packages whose versions are recorded.
 KEY_PACKAGES = (
     "pyyaml", "chromadb", "sentence-transformers", "transformers", "accelerate", "bitsandbytes",
-    "peft", "datasets", "trl", "anthropic", "pytest", "ruff", "torch",
+    "peft", "datasets", "trl", "anthropic", "matplotlib", "pytest", "ruff", "torch",
 )
 
 # torch comes with the GPU host image (Kaggle). Its version is recorded in the manifest and is never written

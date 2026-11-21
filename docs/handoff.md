@@ -296,10 +296,11 @@ Points that need the team:
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38 | Michael, Xin |
 | 30 | Review the rewritten comments in your own modules (2026-11-19 later update): correct anything that misdescribes the code, resolve the three "Author to confirm:" notes, and check the retrieval-experiment script headers. Confirm or amend D39 and `docs/GLOSSARY.md` | Michael, Xin |
 | 31 | After the last index build: rewrite the comments in the six held index-identity files, and run `scripts/check_comments_only.py` before committing | Michel |
+| 32 | After the development run: build the report tables and figure with `scripts/make_report_assets.py` on the three scored runs and check the LaTeX in the NeurIPS template | Michel |
 
 ### Member status
 
-- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13). 2026-11-17: instructor email sent 16 Nov; evaluation runner (item 23) not started in the repo; D10 (item 22) open. 2026-11-19: evaluation runner, controls, run comparison, RAG arm and sampling rewrite pushed (`eded977`). Open: item 28, D10 (item 22), session docs. 2026-11-21: item 28 done (D18); D10 settled, comparison dropped (item 22). Open: item 31.
+- **Michel:** Froze both query sets (`89f1e9b`), drew the dev/test split (D5), ran the keyword baseline on test (D18), 2026-11-03. Next: check-in preparation, instructor email (item 20), D10 (item 22), shared evaluation runner (item 23), D20 proposal, fine-tuning decision (D13). 2026-11-17: instructor email sent 16 Nov; evaluation runner (item 23) not started in the repo; D10 (item 22) open. 2026-11-19: evaluation runner, controls, run comparison, RAG arm and sampling rewrite pushed (`eded977`). Open: item 28, D10 (item 22), session docs. 2026-11-21: item 28 done (D18); D10 settled, comparison dropped (item 22); report table and figure code written. Open: items 31, 32.
 - **Michael:** Leads data cleaning (proposal Table 2). Spot check done 2026-10-27 (no corrections); cleaner, report and field policy done 2026-10-31. The keyword baseline was run by Michel (D18, `a1bed42`). Next, proposed and to confirm: no-retrieval arm, response cache and local client, label-shuffle and hand-review controls, per-technique count for D13. 2026-11-17: prompt v0001, prompt loader, context formatter and response cache committed 16 Nov (`21b27f6`). Open: `unguided.py`, `local_client.py`, labels loader, restore check on the D36 development index. 2026-11-19: `local_client.py` and `unguided.py` committed 18 Nov (`a6c1b2a`); the sampling loop in `unguided.py` was rewritten on 19 Nov (same selection, see the update). Open: items 25 to 27 and 29, restore check on the D36 development index.
 - **Xin:** Built the pilot and, on 2026-11-01, the cleaned-envelope ingestion and full local index. Next: retrieval validation, Kaggle path for the index, prompt, output parsing and RAG generation (Qwen integration; some of it proposed to move to Michael). 2026-11-17: D36 development index migrated and verified on Kaggle (9 Nov, `9242c72`). Open: human relevance review, the remaining indexing (expected by 21 to 22 Nov), `rag.py` owner to confirm. 2026-11-19: `rag.py` is written with dense retrieval (D38); the method, budget and prompt choices stay with Xin and Michael (`docs/RAG_ARM.md`). Open: items 25 to 27 and 29, the remaining indexing.
 
@@ -349,7 +350,19 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   predates that commit.
 - D10 settled (item 22): the 82% and 19% figures come from Jia et al., not from [2], and are not comparable; the
   comparison is dropped from the report. `docs/PRIMER.md` and the Word master still list D10 as open.
-- Open: item 31, results-table and figure code for the report.
+- Report tables and figure: `scripts/make_report_assets.py` (`eval/report.py`, `eval/figure.py`), written with an AI
+  assistant. From the scores.json of one scored run per condition, and the file `compare_runs.py --out` writes, it
+  produces five LaTeX tables per query set (main with the difference rows, secondary views, controls, answer items,
+  splits by anchor type and answer position) and one figure of the main comparison with intervals, the chance line
+  and the shuffled-label line. It reads pooled files only (D6). New optional dependency: matplotlib (extra `report`,
+  added to `KEY_PACKAGES`, so new run manifests record its version).
+- Checked: 264 tests pass without chromadb (2 skipped). The tables built from the scores.json of the 3 Nov keyword
+  test run reproduce the D18 cells. The figure was drawn for the keyword run and, for layout only, with two made-up
+  conditions. Not checked: any model run, the comparison file of a real pair of runs, the LaTeX in the NeurIPS
+  template.
+- Report: the final-report structure is at v2 (21 Nov), outside the repository: D10 comparison withdrawn,
+  reference [2] dropped, label-shuffle result added.
+- Open: item 31; item 32.
 
 ### Where we stopped (2026-11-19)
 
