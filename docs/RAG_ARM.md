@@ -93,11 +93,14 @@ Rules that bound the tuning:
 ## 4. Open points
 
 **Long questions.** The embedder refuses any text over its limit (256 tokens for MiniLM, special tokens
-included). The 48 development questions passed in Xin's searches. The test questions and the check set have
-not been checked, and advisory questions carry up to ten candidate IDs and names. `run_eval.py` counts every
-question before the first model call and stops if any is too long. If that happens the choices are: cut the
-search query at the limit, search with the question minus its candidate list, or use an embedding model with
-a longer limit (new index). The choice applies to every question, including those that fit.
+included). The 48 development questions passed in Xin's searches. Checked on 2026-11-21 (Michel) with the
+tokenizer of the pinned snapshot (`1110a24`, `scripts/check_question_length.py`): 0 of the 519 frozen
+questions exceed the limit. The longest are 178 tokens (main set, test), 171 (main set, development), 196
+(check set, test) and 179 (check set, development); these are advisory questions, which carry up to twelve
+candidate IDs and names. `run_eval.py` counts every question before the first model call and stops if any is
+too long. If that happens the choices are: cut the search query at the limit, search with the question minus
+its candidate list, or use an embedding model with a longer limit (new index). The choice applies to every
+question, including those that fit.
 
 **Candidate names in the search query.** Advisory questions name their candidates, true and decoy, and the
 whole question is the search query. The decoy names may pull evidence toward decoys. This is a hypothesis;

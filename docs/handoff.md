@@ -291,7 +291,7 @@ Points that need the team:
 | 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
 | 25 | Set the evidence budget (`retrieval.context_token_budget`, Qwen tokens, one value for both arms, D12) before the development run | Xin, Michael |
 | 26 | Development run on Kaggle: `run_eval.py` for the no-retrieval arm and the RAG arm, `score_run.py` on each, then `compare_runs.py`. First real test of `LocalClient`, the embedder and the index through the runner. Commands in `docs/RAG_ARM.md` section 2 | Xin, Michael |
-| 27 | Check question length against the embedder's limit on the test and check-set questions (the RAG run reports the count and stops); choose a remedy if any exceed it (`docs/RAG_ARM.md` section 4) | Xin, Michael |
+| 27 | ~~Check question length against the embedder's limit on the test and check-set questions (the RAG run reports the count and stops); choose a remedy if any exceed it (`docs/RAG_ARM.md` section 4)~~ Done 2026-11-21 by Michel: 0 of 519 questions over the 256-token limit, longest 196 (check set, test). Counted with the tokenizer of the pinned MiniLM snapshot `1110a24` (`scripts/check_question_length.py`: tokenizer file only, truncation off). No remedy needed. `run_eval.py` repeats the count before any model call | Xin, Michael |
 | 28 | ~~Label-shuffle check of the 3 Nov keyword test run, without rerunning it: `convert_keyword_run.py` on the local `runs/keyword/test-<stamp>`, then `score_run.py`. Record on D18~~ Done 2026-11-21; result on D18 | Michel |
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38 | Michael, Xin |
 | 30 | Review the rewritten comments in your own modules (2026-11-19 later update): correct anything that misdescribes the code, resolve the three "Author to confirm:" notes, and check the retrieval-experiment script headers. Confirm or amend D39 and `docs/GLOSSARY.md` | Michael, Xin |
@@ -362,6 +362,7 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   template.
 - Report: the final-report structure is at v2 (21 Nov), outside the repository: D10 comparison withdrawn,
   reference [2] dropped, label-shuffle result added.
+- Item 27 done: no frozen question exceeds the embedding model's limit (see the item and `docs/RAG_ARM.md` section 4).
 - Open: item 31; item 32.
 
 ### Where we stopped (2026-11-19)
