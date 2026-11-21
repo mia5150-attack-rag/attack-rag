@@ -414,6 +414,8 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   from this commit on have a different configuration hash. Run manifests now record the longest answer and the
   number of answers at the cap. Interface change for review: `usage_totals` takes an optional `output_cap`.
 - D13 settled later on 21 Nov: the tuned arm is cut (team update of 2026-11-21 above).
+- D10 amended later on 21 Nov: the report does not mention the withdrawn comparison; it states only that the
+  results have no external benchmark.
 - Open: item 31; item 32.
 
 ### Where we stopped (2026-11-19)
