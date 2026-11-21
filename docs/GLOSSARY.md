@@ -24,13 +24,13 @@ in the code.
 | Candidate list | `candidates` | The techniques an advisory query names: the true ones plus decoys (D32). |
 | Decoy | decoy | A technique in a candidate list that did not occur in the capture. |
 | Incident anchor | `anchor_type` | The starting point an incident query gives: a user, a process or a time (D25, D31). |
-| Condition | system, arm | One of the things compared: keyword baseline, no-retrieval, RAG, and the LoRA/PEFT-adapted model if it is run. |
+| Condition | system, arm | One of the things compared: keyword baseline, no-retrieval and RAG. The LoRA/PEFT-adapted model is not run (D13, cut 2026-11-21). |
 | Keyword baseline | `baseline/keyword.py`, system `keyword` | Word matching of capture text against ATT&CK technique descriptions. No model (D18). |
 | No-retrieval (unguided prompting) | `UnguidedPipeline`, system `unguided` | The model sees the query plus a random sample of the capture's events, with the same token budget as RAG (D12). |
 | RAG (retrieval-augmented generation) | `RagPipeline`, system `rag` | The model sees the query plus the log chunks that a search retrieved for it. |
 | Retrieval, top-k | `retrieve`, `top_k` | Finding the k chunks most similar to the query. Dense retrieval compares embedding vectors (D38). |
 | Token budget | `retrieval.context_token_budget`, evidence budget | The amount of log text shown to the model per query, in model tokens. One value for both model conditions (D12). |
-| Frozen and LoRA/PEFT-adapted | `adapter_path` null or set | The base model as released, and the same model after fine-tuning (D7, D13). |
+| Frozen and LoRA/PEFT-adapted | `adapter_path` null or set | The base model as released, and the same model after fine-tuning (D7). Only the frozen model is run: the tuned arm was cut on 2026-11-21 (D13). |
 | Development and test captures | split `dev`, `test` | The 7 captures used while building and tuning, and the 59 captures run once per frozen configuration (D5). |
 | Check set | `check_v1` | The hand-written queries used to confirm results on the generated set (D33). |
 | Precision, recall, set F1 | `set_prf`, `prf_subtechnique`, `prf_technique` | The metric: computed over sets of technique IDs for each query-capture pair (D1, D2). |

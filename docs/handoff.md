@@ -30,6 +30,22 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 | Progress check-in, no marks | Fri 6 Nov | Working number in hand (keyword baseline). Still to prepare: blockers and the plan; fine-tuning decision (D13). |
 | Workstream owners | | Proposal Table 2 assigns owners by phase; WORKPLAN still written for two people. `docs/CLEANING_REPORT.md` names Michael as lead of Workstream A. |
 
+### Update (2026-11-21, tuned arm cut)
+
+Recorded by Michel with an AI assistant. Documentation only; no code, configuration or data changed.
+
+- **D13 settled: the fine-tuning (tuned) arm is cut.** The study reports three conditions: keyword baseline,
+  no-retrieval and RAG. Decision reported by Michel on 21 Nov; confirmation by Michael and Xin is not recorded here.
+- Nothing is left to do for a tuned arm: no training split, no LoRA timing, no per-technique count, no instructor
+  clearance. `llm.adapter_path` stays null. The `tune` extra and the `peft` pin are left in place, unused.
+- Updated to match: `docs/DECISIONS.md` (D13, with notes on D5, D7 and D17), `docs/WORKPLAN.md`, `README.md`,
+  `docs/GLOSSARY.md`.
+- Not updated: `docs/PRIMER.md` and its Word master still describe the tuned system as conditional (rows on LoRA,
+  the fourth system and the timeline), and still list D10 as open. The Word file is the master, so the change is
+  Michel's to make there.
+- Report: fine-tuning leaves the abstract, the introduction and related work (the LogTinyLLM paragraph); Michel is
+  updating the draft. The project plan workbook (kept outside the repository) is updated in a new version.
+
 ### Update (2026-11-21, item 33 inspection of 3,000–4,000 Qwen-token pieces — Michael)
 
 - **Where they occur:** Across the 7 development captures, index parts `> 3,000` Qwen tokens occur in only **3 captures** (the three 2019 Empire captures; 3 other development captures have 0 events `> 3,000` tokens, and the 51 `~4,050`-token PowerShell `4104`/`4103` script-block events in the development LSASS campaign are normal spaced code that `split_chunk` divides into `~30` parts of `≤ 256` Qwen tokens each, leaving 0 oversized parts).
@@ -388,6 +404,7 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 - Answer-length cap proposed at 512 tokens (D40); `configs/default.yaml` changed from 1,024, so run manifests made
   from this commit on have a different configuration hash. Run manifests now record the longest answer and the
   number of answers at the cap. Interface change for review: `usage_totals` takes an optional `output_cap`.
+- D13 settled later on 21 Nov: the tuned arm is cut (team update of 2026-11-21 above).
 - Open: item 31; item 32.
 
 ### Where we stopped (2026-11-19)

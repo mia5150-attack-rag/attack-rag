@@ -11,7 +11,7 @@ The Brief and Handbook are the assignment instructions, so they take precedence.
 | Tier | Contents |
 | --- | --- |
 | Must | Keyword baseline, same-model no-retrieval, same-model RAG, set-valued evaluation against Mordor labels |
-| Conditional | Frozen vs tuned attribution, same base model and quantization. Needs instructor clearance and enough labelled captures per technique |
+| Conditional | Frozen vs tuned attribution, same base model and quantization. Needs instructor clearance and enough labelled captures per technique. **Cut on 2026-11-21 (D13): not run** |
 | Cut first | Claude reference point (API cost, extra scope). Published-figure comparison stays, with the metric-comparability caveat |
 
 The Handbook warns against several ideas stapled together and rewards depth over breadth.
@@ -40,7 +40,7 @@ tuning prompts against them (proposal Section 9). Both review each other's pull 
 | Weeks 5 to 7 | Baseline working end to end | Handbook: no baseline number by Week 7 means the project is too big |
 | Fri 30 Oct (Week 8) | Reading week | Good time for related work and drafting the method section |
 | Fri 6 Nov (Week 9) | Progress check-in, no marks | Working number, blockers, changes, original plan or backup |
-| Early to mid Nov | Fine-tuning decision | Needs per-technique coverage from the audit and instructor clearance |
+| Early to mid Nov | Fine-tuning decision | Needs per-technique coverage from the audit and instructor clearance. Decided 2026-11-21: tuned arm cut (D13) |
 | Weeks 9 to 11 | Main experiments, then stop | Anything still running in Week 12 will not make the report |
 | Fri 27 Nov or Fri 4 Dec | Presentation, 20% | 10 minutes plus 5 for questions. Everyone speaks. |
 | Fri 4 Dec (Week 13) | Final report, 25% | 6 pages, code link, README, seeds, contributions appendix, AI-use paragraph |
@@ -68,7 +68,7 @@ Late penalty: 5% immediately, then 5% per day, zero after three days. The presen
 | Label leakage into index or prompt | Inflates results, invalidates the benchmark | `validate_chunks`, `format_context`, separate label loader, tests |
 | Contamination of the base model | Qwen may have seen public Mordor or ATT&CK material. Cannot be ruled out. | State as a limitation, strip identifiers from prompts, label-shuffle control, read the no-retrieval arm as the model's own contribution |
 | Labels are per capture, not per event | Evaluation is set-valued per (query, capture) | Decision D1 |
-| Too few captures per technique for tuning | A capture-level split may leave thin coverage | Audit item 2 before the fine-tuning decision |
+| Too few captures per technique for tuning | A capture-level split may leave thin coverage | Audit item 2 before the fine-tuning decision. No longer applies: tuned arm cut 2026-11-21 (D13) |
 | GPU-hour overrun | Ceiling is about 20 GPU-hours in total | Timings from the trial, times three, response cache, subsample while building |
 | Lost sessions | Kaggle sessions end and the filesystem is wiped | Resumable eval runs, `paths.storage_root`, copy outputs out before the session ends |
 | Environment drift between two people | Different package versions or GPU models change numbers | Kaggle as the only source of reported results, lock file after the trial, manifest records packages, commit, GPU and `git_dirty` |

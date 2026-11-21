@@ -20,7 +20,7 @@ and research evaluation remain unfinished. See [scope and limitations](docs/PIPE
 | Keyword baseline | Query and logs, no model | Runs without a GPU. First to run in the trial. |
 | Unguided (no retrieval) | Query plus a seeded sample of raw events | Same model, prompt, and budget as RAG |
 | RAG | Query plus retrieved chunks | Same model as above |
-| RAG + tuned (conditional) | As RAG, with a LoRA adapter | Same base model and quantization, requires instructor clearance |
+| RAG + tuned (cut, not run) | As RAG, with a LoRA adapter | Cut on 2026-11-21 (D13). `llm.adapter_path` stays null |
 
 ## Layout
 
