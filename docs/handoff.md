@@ -35,7 +35,9 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 Recorded by Michel with an AI assistant. Documentation only; no code, configuration or data changed.
 
 - **D13 settled: the fine-tuning (tuned) arm is cut.** The study reports three conditions: keyword baseline,
-  no-retrieval and RAG. Decision reported by Michel on 21 Nov; confirmation by Michael and Xin is not recorded here.
+  no-retrieval and RAG. Settled in discussion between Michel and Michael on 21 Nov (reported by Michel); Xin's
+  confirmation is not recorded here.
+- **D33 settled** (hand-written check set), in the same discussion with Michael; Xin's confirmation is not recorded.
 - Nothing is left to do for a tuned arm: no training split, no LoRA timing, no per-technique count, no instructor
   clearance. `llm.adapter_path` stays null. The `tune` extra and the `peft` pin are left in place, unused.
 - Updated to match: `docs/DECISIONS.md` (D13, with notes on D5, D7 and D17), `docs/WORKPLAN.md`, `README.md`,
