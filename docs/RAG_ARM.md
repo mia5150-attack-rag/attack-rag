@@ -47,7 +47,7 @@ Settings to fix before the first development run:
 
 | Setting | Where | Notes |
 | --- | --- | --- |
-| Evidence budget | `retrieval.context_token_budget` | One value for both arms; a different value for the no-retrieval arm is refused (D12). Unset today. The trial prompt was 2,106 tokens at about 8.5 s per answer on a T4; E6 used caps of 1,024, 2,048 and 4,096 MiniLM proxy tokens, which are not Qwen tokens. |
+| Evidence budget | `retrieval.context_token_budget` | One value for both arms; a different value for the no-retrieval arm is refused (D12). Unset today. Proposed 2026-11-21: run the development split at 3,000 and at 6,000, then freeze one (D12, measurement there). The trial prompt was 2,106 tokens at about 8.5 s per answer on a T4; E6 used caps of 1,024, 2,048 and 4,096 MiniLM proxy tokens, which are not Qwen tokens. |
 | Candidate depth | `retrieval.top_k` | 50. Must be deep enough that the budget, not the depth, limits the evidence; otherwise the arms see different amounts. |
 | Index | `vector_store.index_dir` | Development index exists on Kaggle. No index for the 59 test captures yet. |
 | Prompt | `prompt.version` | `v0001`. Append-only; a change is a new file. |
@@ -101,6 +101,17 @@ candidate IDs and names. `run_eval.py` counts every question before the first mo
 too long. If that happens the choices are: cut the search query at the limit, search with the question minus
 its candidate list, or use an embedding model with a longer limit (new index). The choice applies to every
 question, including those that fit.
+
+**Pieces larger than the budget.** Measured on the development captures on 2026-11-21 (D12,
+`scripts/measure_evidence_budget.py`): about 2.3% of cleaned events and 1.1% of index parts are between 3,000
+and 4,000 Qwen tokens, and they hold about 19% of event text and 15% of part text. The packer keeps whole
+pieces, so with a budget of 3,000 or less neither condition is ever shown them, and RAG skips such a part even
+when the search ranks it first. With a budget of 6,000 they fit, and one of them takes more than half of it.
+These parts are at most 256 tokens for the embedding model. A likely cause, not checked against the events:
+the MiniLM tokenizer turns an unbroken string of more than 100 characters into one unknown token, so a long
+encoded string counts as one token for the embedder and as thousands for Qwen. If so, the search does not see
+the content of these strings. For Xin or Michael: find which events these are, whether attack evidence sits in
+them, and whether they are spread over the captures or concentrated in a few (the measurement pools captures).
 
 **Candidate names in the search query.** Advisory questions name their candidates, true and decoy, and the
 whole question is the search query. The decoy names may pull evidence toward decoys. This is a hypothesis;
