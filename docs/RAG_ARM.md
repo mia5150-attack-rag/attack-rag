@@ -38,6 +38,9 @@ python scripts/score_run.py --run-dir runs/<run id>
 python scripts/compare_runs.py --baseline runs/<no-retrieval run> --runs runs/<rag run>
 ```
 
+Step-by-step cells for the development run on Kaggle, at both proposed budgets, are in
+`docs/KAGGLE_EVAL_DEV_RUN.md` (not yet executed).
+
 The index directory is a completed checkpoint (`manifest.json`, `checkpoint.json`, `chroma/`), restored as in
 `docs/KAGGLE_D36_RESTORE.md`. The run stops before any model call if the checkpoint is incomplete, lacks a
 capture the questions need, or holds a different number of parts than recorded. The run manifest records the

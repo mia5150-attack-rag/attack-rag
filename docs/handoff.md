@@ -290,7 +290,7 @@ Points that need the team:
 | 23 | ~~Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael ~~ Done 2026-11-19 as a two-stage runner (`fa02afe` to `eded977`, D37). Michael still to review the gold-file read in `scripts/score_run.py`. |
 | 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
 | 25 | Set the evidence budget (`retrieval.context_token_budget`, Qwen tokens, one value for both arms, D12) before the development run 2026-11-21: measured on the development captures and two candidate values proposed, 3,000 and 6,000, to be compared in the development run (D12). Freezing one value stays with Xin and Michael | Xin, Michael |
-| 26 | Development run on Kaggle: `run_eval.py` for the no-retrieval arm and the RAG arm, `score_run.py` on each, then `compare_runs.py`. First real test of `LocalClient`, the embedder and the index through the runner. Commands in `docs/RAG_ARM.md` section 2 | Xin, Michael |
+| 26 | Development run on Kaggle: `run_eval.py` for the no-retrieval arm and the RAG arm, `score_run.py` on each, then `compare_runs.py`. First real test of `LocalClient`, the embedder and the index through the runner. Commands in `docs/RAG_ARM.md` section 2 2026-11-21: runbook written, `docs/KAGGLE_EVAL_DEV_RUN.md` (restore, cleaned events, dry run, four runs at 3,000 and 6,000, scoring, comparison, what to record). Not executed | Xin, Michael |
 | 27 | ~~Check question length against the embedder's limit on the test and check-set questions (the RAG run reports the count and stops); choose a remedy if any exceed it (`docs/RAG_ARM.md` section 4)~~ Done 2026-11-21 by Michel: 0 of 519 questions over the 256-token limit, longest 196 (check set, test). Counted with the tokenizer of the pinned MiniLM snapshot `1110a24` (`scripts/check_question_length.py`: tokenizer file only, truncation off). No remedy needed. `run_eval.py` repeats the count before any model call | Xin, Michael |
 | 28 | ~~Label-shuffle check of the 3 Nov keyword test run, without rerunning it: `convert_keyword_run.py` on the local `runs/keyword/test-<stamp>`, then `score_run.py`. Record on D18~~ Done 2026-11-21; result on D18 | Michel |
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38 | Michael, Xin |
@@ -367,6 +367,8 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
 - Evidence budget (item 25): `scripts/measure_evidence_budget.py` written with an AI assistant and run on this
   machine. Result and proposal on D12: development run at 3,000 and at 6,000 tokens, one value frozen by Xin and
   Michael. Finding for them: a cluster of events and parts of 3,000 to 4,000 tokens (item 33).
+- Runbook for the development run written for Xin and Michael: `docs/KAGGLE_EVAL_DEV_RUN.md`. Read against the
+  scripts, not executed. Teams message with the status and the asks sent to both on 21 Nov.
 - Open: item 31; item 32.
 
 ### Where we stopped (2026-11-19)
