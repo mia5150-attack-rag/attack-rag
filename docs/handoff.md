@@ -284,7 +284,7 @@ Points that need the team:
 | 17 | ~~Prepare the 6 Nov check-in: working number, blockers, plan.~~ Update emailed 2026-11-08 19:38 (see update above; blockers not listed in it). Fine-tuning decision (D13 conditional) still open, left open in the email | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
-| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded | Michel |
+| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded 2026-11-21: reply received (reported by Michel): the instructor is satisfied with the progress and raised no objections. No update on the presentation and report dates, which may be delayed (a class was lost to a strike). The reply itself is not in the repository | Michel |
 | 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
 | 22 | ~~Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU~~ Done 2026-11-21: source found (Jia et al., not [2]), comparison dropped; see D10 | Michel |
 | 23 | ~~Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael ~~ Done 2026-11-19 as a two-stage runner (`fa02afe` to `eded977`, D37). Michael still to review the gold-file read in `scripts/score_run.py`. |
@@ -369,6 +369,10 @@ in 4-bit on one T4 works; `requirements-gpu.lock.txt` written from that environm
   Michael. Finding for them: a cluster of events and parts of 3,000 to 4,000 tokens (item 33).
 - Runbook for the development run written for Xin and Michael: `docs/KAGGLE_EVAL_DEV_RUN.md`. Read against the
   scripts, not executed. Teams message with the status and the asks sent to both on 21 Nov.
+- A follow-up Teams message went to Michael and Xin on 21 Nov with the later work: the runbook, the answer-length
+  cap (D40), the instructor's reply and the updated project plan (21 Nov, kept outside the repository).
+- Instructor reply recorded on item 20: satisfied with the progress, no objections, no dates confirmed. Planning
+  stays on the D35 dates until new ones are given.
 - Answer-length cap proposed at 512 tokens (D40); `configs/default.yaml` changed from 1,024, so run manifests made
   from this commit on have a different configuration hash. Run manifests now record the longest answer and the
   number of answers at the cap. Interface change for review: `usage_totals` takes an optional `output_cap`.
