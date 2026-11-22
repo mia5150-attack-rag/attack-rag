@@ -52,10 +52,21 @@ def check_freeze(repo):
     return receipt
 
 
+def check_capacity(working_free, scratch_free, same_filesystem):
+    gib = 1024**3
+    if same_filesystem:
+        if working_free < 35 * gib:
+            raise ValueError('Need 35 GiB for live build plus backup/restore on one filesystem')
+    elif working_free < 18 * gib or scratch_free < 35 * gib:
+        raise ValueError('Need 18 GiB live-index space and 35 GiB separate scratch space')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--expected-commit', required=True)
+    parser.add_argument('--scratch-dir', type=Path,
+                        help='New directory under /tmp for cleaned inputs and backup staging')
     args = parser.parse_args()
     root = args.run_dir.resolve()
     if not Path('/kaggle/working').is_dir() or not root.is_relative_to('/kaggle/working'):
@@ -70,15 +81,22 @@ def main():
         parser.error('Set EXPECTED_COMMIT and CUDA_VISIBLE_DEVICES=0')
     receipt = check_freeze(REPO)
     selected = test_ids(REPO / 'data/eval/splits/split_v1.csv')
-    # Conservative gate; includes room for backups/restored copies, not only live DB.
-    if shutil.disk_usage('/kaggle/working').free < 35 * 1024**3:
-        parser.error('Need at least 35 GiB free before preparing this build')
+    scratch = args.scratch_dir.resolve() if args.scratch_dir else root
+    if args.scratch_dir and (not scratch.is_relative_to('/tmp') or scratch.exists()):
+        parser.error('Scratch must be a new directory below /tmp')
+    scratch_parent = Path('/tmp') if args.scratch_dir else Path('/kaggle/working')
+    check_capacity(shutil.disk_usage('/kaggle/working').free,
+                   shutil.disk_usage(scratch_parent).free,
+                   Path('/kaggle/working').stat().st_dev == scratch_parent.stat().st_dev)
     root.mkdir()
+    if scratch != root:
+        scratch.mkdir()
     start = time.monotonic()
     state = {'status': 'running', 'stage': 'preflight', 'commit': sha,
              'started_utc': datetime.now(timezone.utc).isoformat(),
              'selection': '59 test captures; engineering only', 'qwen_calls': 0,
-             'evaluation_authorized': False, 'authorized_by': ['Xin']}
+             'evaluation_authorized': False, 'authorized_by': ['Xin'],
+             'scratch_dir': str(scratch), 'processed_dir': str(scratch / 'processed/otrf')}
 
     def record(stage, **fields):
         state.update(stage=stage, elapsed_seconds=round(time.monotonic()-start, 2), **fields)
@@ -105,7 +123,7 @@ def main():
             packages={n: version(n) for n in ('torch', 'transformers', 'sentence-transformers', 'chromadb')})
         (root / 'build-receipt.json').write_text(json.dumps(build_receipt, indent=2))
         # Existing cleaner verifies every raw archive against the committed manifest.
-        cleaned = root / 'processed/otrf'
+        cleaned = scratch / 'processed/otrf'
         cleaned.mkdir(parents=True)
         reports = {}
         for number, capture in enumerate(selected, 1):

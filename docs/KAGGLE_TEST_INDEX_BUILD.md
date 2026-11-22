@@ -8,13 +8,14 @@ teammate approval is claimed. The D19 execution amendment and
 settings are not frozen; no test questions, Qwen generation or scoring are allowed.
 
 Use a clean, named commit containing the receipt, locked dependencies and the
-tested launcher. Confirm remaining GPU hours and at least 35 GiB free before launch:
+tested launcher. Confirm remaining GPU hours and disk capacity before launch:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 EXPECTED_COMMIT=<full-build-commit> \
 python scripts/run_kaggle_test_index.py \
   --expected-commit <full-build-commit> \
-  --run-dir /kaggle/working/test-index-build-20261122-01
+  --run-dir /kaggle/working/test-index-build-20261122-01 \
+  --scratch-dir /tmp/attack-rag-test-index-20261122-01
 ```
 
 The launcher verifies frozen file hashes, exact 59-test scope, cleaning reports
@@ -25,6 +26,15 @@ Exit status `built_not_accepted` means the build finished, **not** that validati
 and backup passed. Follow engineering acceptance and private backup below before
 using the artifact. Resume interrupted indexing only with the original paths,
 sources, code and environment; do not rerun the launcher over an existing run.
+
+CPU preflight on Nov 22 found 19.50 GiB free in `/kaggle/working` but over 2,500
+GiB on a different `/tmp` filesystem. Keep only the live index and small receipts
+in working; stage cleaned inputs, backup containers and restored verification
+copies in the named `/tmp` scratch folder. The launcher requires 18 GiB working
+plus 35 GiB scratch on distinct filesystems (35 GiB if sharing a filesystem).
+These are preflight estimates, not guarantees; the indexer also stops below 3 GiB
+free while writing. Neither filesystem is durable storage: verified private
+Dataset backup is still required. Preserve scratch paths for checkpoint resume.
 
 The following original overall-freeze instructions are retained for history.
 Their full-evaluation approval template and launch cells are **superseded for

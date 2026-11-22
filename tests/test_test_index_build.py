@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.run_kaggle_test_index import check_freeze, test_ids as selected_test_ids
+from scripts.run_kaggle_test_index import check_capacity, check_freeze, test_ids as selected_test_ids
 
 
 def test_index_recipe_matches_sources():
@@ -63,3 +63,14 @@ def test_engineering_build_skips_retrieval(tmp_path, monkeypatch):
     args = SimpleNamespace(device='cpu', offline=True, skip_smoke_query=True)
     indexer.run_index(args, [], tmp_path, 'unused', 'unused')
     assert not (tmp_path / 'retrieval_smoke.json').exists()
+
+
+def test_capacity_requires_distinct_scratch_for_small_working_disk():
+    gib = 1024**3
+    check_capacity(19 * gib, 100 * gib, False)
+    with pytest.raises(ValueError, match='35 GiB'):
+        check_capacity(19 * gib, 100 * gib, True)
+    with pytest.raises(ValueError, match='18 GiB'):
+        check_capacity(17 * gib, 100 * gib, False)
+    with pytest.raises(ValueError, match='scratch'):
+        check_capacity(19 * gib, 20 * gib, False)
