@@ -2,10 +2,15 @@
 
 For Xin and Michael (handoff item 26). Written 2026-11-21 by Michel with an AI assistant, from the code on `main`.
 
-**Status: not executed on Kaggle.** The original guide was reviewed against `5d965e6`;
-the revisions below add locally checked preflight steps. No Qwen call has been made
-through this guide. Expect to fix issues on the first Kaggle pass and record them in
-the modification history, including the actual execution commit and validation result.
+**Status on 2026-11-22: Kaggle preflight passed; real-model pilot incomplete.**
+At the execution pin below, setup passed 276 tests with one warning, index/input
+preflight completed seven capture audits and 192 retrieval checks, and Qwen generated
+two answers per condition at 3,000 evidence tokens. The no-retrieval pilot at 6,000
+failed with CUDA out of memory in attention; the RAG pilot at 6,000 was not reached.
+The private backup was restored and all 21 checksums verified; the GPU session was
+stopped. Do not launch the full sweep until the memory issue is resolved and all
+pilot conditions are reviewed. See [the freeze review](CONFIGURATION_FREEZE_REVIEW.md)
+for pooled observations and [the Qwen guide](QWEN_KAGGLE_GUIDE.md) for an explanation.
 
 **2026-11-22 local preflight correction:** checkout paths and source compatibility below
 were corrected locally. The new guard has local tests; this is not Kaggle acceptance.
@@ -34,6 +39,7 @@ tuning options are in `RAG_ARM.md`.
 | 2026-11-21, Michel with an AI assistant | `b7b8349` | Initial development runbook: restore, prepare events, dry run, four budget/condition runs, scoring and comparison. | Read against code at `5d965e6`; not executed on Kaggle. |
 | 2026-11-22, Xin with an AI assistant | `7e35b62` | Corrected the checkout path and removed duplicate setup. Added a narrow source-compatibility check so the cleaner's comment rewrite does not falsely reject the saved index, while executable changes still fail. Added regenerated-input validation and a small real-model pilot with resume instructions. | 275 local tests passed, 1 skipped; Python-cell syntax checked. The guard was checked against original Git source, not a newly downloaded Kaggle artifact. No GPU/model run. |
 | 2026-11-22, Xin with an AI assistant | `28d7fe2` | Recorded the exact development code pin and restore-cell assignments so teammates use a reproducible version rather than moving `main`. | Documentation change; development pin remains `7e35b6222e51bb829a7edfe879f4c86ff7702b92`. Not a test-configuration freeze. |
+| 2026-11-22, Xin with an AI assistant | Execution `7e35b62`; diagnostic additions not yet committed | Recorded actual Kaggle preflight, four generated pilot answers and the 6,000-token attention-memory failure. Added a synthetic attention probe to investigate kernel feasibility before changing generation. | Private backup restored with 21 checksums verified. Full local suite: 285 passed, 1 skipped; probe guards and existing client unit tests: 13 passed. Probe not yet run on Kaggle; no model execution fix adopted. |
 
 For later changes, record the date, contributor, commit, what changed, why, and whether
 the check was local or executed on Kaggle. Record failed attempts and fixes as well as
@@ -148,6 +154,35 @@ Dry runs are named `..._dryrun-<system>-dev` and are never results. In a dry run
 characters divided by four, since no model tokenizer is loaded.
 
 ## 5. Small real-model pilot, then the four generation runs
+
+### Memory investigation before retrying
+
+The Nov 22 failure is a model-execution issue, not a reason to rebuild the index
+or silently lower D12. A candidate diagnostic is `scripts/probe_qwen_attention.py`.
+Use a new clean commit containing that script; do not paste a replacement attention
+implementation into the notebook. The probe reads no project data and downloads no
+model. It compares synthetic Qwen-shaped grouped-query attention with an explicit
+KV-head repetition plus memory-efficient SDPA candidate. The latter disallows math
+fallback and first checks its output against a small math reference.
+
+In the locked Kaggle environment with one visible GPU, first run a small probe,
+then the larger probe, retaining receipts outside the checkout:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python scripts/probe_qwen_attention.py --sequence-length 64 --output /kaggle/working/attention-probe-small.json
+CUDA_VISIBLE_DEVICES=0 python scripts/probe_qwen_attention.py --sequence-length 6500 --output /kaggle/working/attention-probe-large.json
+```
+
+Inspect the JSON even if the command exits nonzero: failure of the automatic path
+is a useful diagnostic. The 6,500 value is a synthetic sequence length, not a new
+evidence budget or a guarantee that all real prompts fit. A successful single-layer
+probe does not prove full-Qwen memory safety, answer equivalence or the actual
+backend selected in the failed run. Implement a candidate client change only after
+reviewing the diagnostic, record it, then repeat both conditions and budgets with
+the same execution path. Keep original failed artifacts and use new run folders
+after any code/settings change.
+
+### Pilot and full run commands
 
 After the dry runs pass, run two questions per arm at each budget first. These are actual
 model calls, not dry runs, and use Qwen's tokenizer. Reuse explicit run folders for the full

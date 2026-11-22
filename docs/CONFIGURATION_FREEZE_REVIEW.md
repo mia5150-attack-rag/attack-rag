@@ -1,0 +1,241 @@
+# Configuration freeze agreements for team review
+
+Draft for Xin, Michael and Michel, prepared 2026-11-22. This checklist brings together
+the agreements needed before the 59-capture Kaggle index build and final evaluation.
+**It does not freeze settings or record approval on anyone's behalf.** Xin can add
+assumptions below; the team records accept, revise or defer against each open item.
+
+[DECISIONS.md](DECISIONS.md) remains the authoritative decision log. This document
+is the review checklist, not a replacement or a new interpretation of settled rules.
+After review, update the relevant decisions and create the completed freeze record
+described in [KAGGLE_TEST_INDEX_BUILD.md](KAGGLE_TEST_INDEX_BUILD.md).
+
+In plain language, a **configuration freeze** means agreeing on the exact recipe
+before running the held-out test: which evidence is available, how it is retrieved,
+what Qwen sees, and how its answers are scored. We can compare alternatives on the
+seven development captures; we must not choose a recipe because it scores better
+on the 59 test captures. A capture is one recorded attack exercise containing many
+events, not one individual log event. Decision IDs below are references, not a
+substitute for the explanation. **Suggested settings are not final decisions.**
+
+## Existing agreements
+
+These are already recorded decisions, not new requests to choose different values.
+Raise an explicit amendment if the team wants to change them.
+
+| Topic | Recorded agreement | Reference |
+| --- | --- | --- |
+| Study conditions | Keyword baseline, no-retrieval Qwen and RAG Qwen. SFT/LoRA excluded; Xin also confirmed this in the Nov 22 discussion. | D13; handoff |
+| Split | Seven development captures and 59 test captures; split by capture. No training split. Use development data for choices, then the held-out test under the frozen configuration. | D5 |
+| Build order | Development first; build the 59-capture Kaggle index after the configuration freeze. | D19 |
+| Reference platform | Kaggle T4; one visible GPU per job. Named clean commits, package records and run manifests. The earlier separate 20-hour project cap was removed; account quota still applies. | D19, D20; handoff Nov 8 |
+| Label separation | No label-derived answers in indexed evidence or prompts; scoring reads the ground truth separately. | D4, D37 |
+| Blinding | Xin and Michael inspect evidence and make prompt/retrieval choices. Michel reviews pooled results and methodology, not raw outputs or prompt tuning. | D6 |
+| Canonical timestamps | Use Sysmon's `UtcTime` as UTC. For other events with `@timestamp`, apply the already measured offset for that capture and host from `configs/timestamp_offsets.json`. If no accepted offset exists, leave canonical time unknown rather than guessing. Retain original timestamp fields. Do not remeasure offsets to tune from held-out evidence. | D36; details below |
+
+## Index settings to confirm
+
+These settings determine the data representation or vectors. They are implemented
+in the development index, but implementation alone is not team acceptance of every
+choice. The proposal is to retain them unless development evidence warrants a change.
+
+| Item | Suggested agreement | Reason and remaining check |
+| --- | --- | --- |
+| I1 Cleaning and fields | Retain cleaned-event-v1 and the current expanded field allowlist in FIELD_POLICY.md. | Keep the two conditions on the same cleaned evidence basis; validate newly prepared development inputs against the saved index. |
+| I2 Chunk unit | Retain cleaned-expanded-v1: one event, split into parts when oversized, preserving references and repeated context. | Reuses the tested index. D9 remains open; confirm this explicitly rather than treating it as already adopted. |
+| I3 Embedding token limits | Keep MiniLM's 256-token total input limit and the current 128-token repeated-context allowance. | Avoid silent embedding truncation. These are not Qwen evidence-budget values. |
+| I4 Embedding model | Keep all-MiniLM-L6-v2, snapshot `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, 384 dimensions. | Actual development embedder; D0b still allows model-choice review. A different embedder requires a new index. |
+| I5 Vector store | Retain Chroma, normalized vectors, cosine metric and capture-scoped retrieval. | Match the development configuration; no cross-capture evidence in a question's context. |
+| I6 Time handling | Apply the agreed timestamp conversion described above to test cleaning and index metadata; retain events whose canonical time is unknown and preserve original fields. Suggested first evaluation: do not exclude evidence solely because its timestamp falls outside a query window. | Frozen question windows and corrected clocks are not fully reconciled. The no-time-filter choice needs explicit approval; agreeing on timestamp conversion did not approve filtering. |
+| I7 Test index separation | Build a separate 59-capture index and private versioned Dataset; preserve the seven-capture artifact. | Keeps development and test scope distinguishable and avoids overwriting the accepted artifact. |
+
+Changing cleaning, field selection, chunking or the embedding model normally requires
+regenerating affected index content. A metadata-only timestamp migration can reuse
+vectors only under the existing strict unchanged-text/vector checks. Do not assume
+every timestamp change requires re-embedding or that every change can reuse vectors.
+
+### What the timestamp agreement means
+
+The saved offset is `UtcTime - @timestamp` for a particular capture and host, not
+a universal adjustment for the whole dataset. For example (invented, not a capture
+finding), an accepted offset of +2 hours converts `08:00` to canonical `10:00`.
+An event with only `TimeCreated` or `EventTime` remains unresolved under this rule.
+Offsets were accepted only when at least 95% of the host's Sysmon events were within
+60 seconds of a whole-hour difference, at least 99% of those agreed on the same
+hour, and that hour was within ±14. Do not invent a replacement offset for rejected
+hosts. Original timestamps remain in evidence text; corrected time is index metadata.
+
+### Three different token limits—not one setting
+
+- **Embedding input: 256 MiniLM tokens per part**, with up to 128 tokens allowed
+  for repeated context. This controls what the search model can encode; the context
+  allowance is within the total limit, not 128 extra tokens on top.
+- **Qwen evidence budget: proposed comparison of 3,000 versus 6,000 Qwen tokens.**
+  This controls how much retrieved or sampled log evidence goes into an answer.
+  Instructions and the question add tokens beyond this evidence budget.
+- **Qwen answer cap: proposed starting value of 512 generated tokens.** This
+  limits the answer Qwen writes, not the evidence it reads.
+
+MiniLM and Qwen use different tokenizers, so their token counts are not interchangeable.
+
+## Evaluation settings to choose
+
+The shared settings apply equally to no-retrieval and RAG. They do not automatically
+change the saved vectors, but they must be fixed before interpreting held-out scores.
+
+| Item | Suggested agreement | Evidence or decision still needed |
+| --- | --- | --- |
+| E1 Evidence budget | Compare 3,000 and 6,000 Qwen tokens on development, then select one. | The Nov 22 pilot produced four answers at 3,000; no-retrieval at 6,000 ran out of GPU memory. See the observed evidence below. Resolve feasibility and repeat the pilot before comparing quality. D12 value remains open. |
+| E2 Answer cap | Start development at 512 generated tokens; freeze after inspecting cap hits and incomplete answers. | Config uses 512, but D40 is proposed. Do not silently change the cap for one condition. |
+| E3 Retrieval method | Start with dense similarity retrieval, 50 candidates, packed in rank order. | D38 is proposed. Hybrid, sibling and related-event methods are experiments, not adopted defaults. Record any change before test. |
+| E4 Packing and evidence unit | Retain whole-piece packing: skip pieces that do not fit; do not truncate. Explicitly accept or revise the whole-event versus split-part difference between the arms. | No-retrieval uses seeded whole events; RAG uses indexed parts. Matching budgets does not remove this difference. D12 leaves this open. |
+| E5 Prompt | Use v0001 for the first development comparison; freeze the selected version and hash after review. | Xin/Michael own revisions. A prompt change creates a new version, not an edit to an already used prompt. |
+| E6 Model and generation | Qwen2.5-7B-Instruct, 4-bit, temperature 0, seed 42; adapter_path null. Record the actual model snapshot/environment used. | Current configuration; keep the same settings across model conditions. The embedding snapshot is a different model pin. |
+| E7 No-retrieval sampling | Retain sample_seed 42 and one fixed sample per capture at each budget. | Confirm that this is the intended comparison. Variation across other seeds is not measured and must not be inferred. |
+| E8 Search-query text | Retain the full frozen question as the search query for the first comparison. | Candidate-list effects are an open methodological issue; do not add query rewriting for selected questions only. |
+| E9 Scoring and final run | Compare predicted ATT&CK technique sets with the answer keys; report precision, recall and F1, exact/sub-technique and parent-level results, and capture-level averages. Use the answer-resolution and scoring rules explained below. Do not select a better test rerun. | Existing scoring agreements and proposed additional checks have different statuses; see below. Michael's scorer review and remaining issues need a recorded disposition. |
+
+Changing the Qwen evidence budget, answer cap or prompt does not itself require
+re-indexing. Changing retrieval ranking generally changes query-time behavior rather
+than stored vectors, although methods needing extra data structures require their own
+build work. The current D19 order still waits for the overall freeze before test indexing.
+
+### Observed evidence for the budget and answer cap review
+
+On 2026-11-22, the Kaggle pilot used clean execution commit
+`7e35b6222e51bb829a7edfe879f4c86ff7702b92`, Qwen2.5-7B-Instruct in 4-bit,
+one visible T4 GPU, temperature 0, seed 42 and a 512-token answer cap. These are
+pilot settings, not a freeze approval.
+
+| Setting tested | Observation | What it supports |
+| --- | --- | --- |
+| 3,000 evidence tokens, no retrieval | Two answers generated; longest answer 53 tokens; zero answers hit the 512-token cap. | This small pilot ran. It does not establish quality or memory safety across all 48 development questions. |
+| 3,000 evidence tokens, RAG | Two answers generated; longest answer 64 tokens; zero answers hit the cap. | This small pilot ran. It does not establish RAG superiority or settle the answer cap. |
+| 6,000 evidence tokens, no retrieval | CUDA out of memory in `transformers/integrations/sdpa_attention.py`, in `sdpa_attention_forward`. The operation requested another 4.29 GiB with approximately 3.88 GiB free. | The current execution path failed on the T4. This is a feasibility constraint, not an accuracy comparison or proof that 6,000 tokens can never fit. |
+| 6,000 evidence tokens, RAG | Not reached after the failure. | No feasibility or quality conclusion for this condition yet. |
+
+The planned eight-answer pilot produced four answers. Both 3,000-token limited
+runs show `aborted` in their manifests; neither is a full development run. The
+failure and outputs were preserved in a private backup, downloaded again and
+verified against all 21 file checksums. The idle GPU session was stopped.
+
+Before choosing E1, investigate the memory issue, record any execution change and
+rerun both conditions at both budgets under consistent settings. Do not combine
+old and changed execution paths into a single controlled comparison. If 6,000
+remains infeasible under the agreed platform, record that constraint explicitly
+and agree on an alternative; do not silently mark 3,000 approved. E2 likewise
+remains open: four short answers cannot establish that 512 is adequate generally.
+No Chroma rebuild is indicated by this model-execution failure.
+
+Detailed answers and evidence IDs remain private under D6. The pooled observations
+above can be shared with Michel. See [the Qwen guide](QWEN_KAGGLE_GUIDE.md) for how
+loading, evidence tokens and answer tokens differ.
+
+### How answers will be scored
+
+These explanations unpack the decision references; they do not approve the checks
+that are still proposed.
+
+| Rule | Meaning in this project | Status / reference |
+| --- | --- | --- |
+| Compare sets of techniques | Precision asks how many predicted techniques were correct; recall asks how many expected techniques were found; F1 balances the two. Repeating an ID does not earn extra credit. | Existing metric rule, D1 |
+| Exact versus parent-level matches | The main result checks the specific sub-technique when the label provides one. A second result collapses IDs to their parent technique. For example, `T1003.001` and `T1003.003` share parent `T1003` but are not the same sub-technique. Where the published label is parent-only, a more specific answer in that family counts as a match. | Adopted, D2 |
+| Resolve IDs and names consistently | Ask for an ATT&CK ID and technique name. The scorer checks the pinned ATT&CK list and revoked-ID mapping. A valid ID wins; if it is missing or invalid, an exact normalized name match may recover the ID. No fuzzy name guessing. A valid ID/name disagreement keeps the ID and is counted. Duplicates collapse; no valid item means an empty prediction set. Report both the headline with name fallback and an IDs-only sensitivity result, plus resolution-error counts. | Settled, D8 |
+| Average by capture, not by log count | Score each question, average questions within each capture, then average captures within each use case. A capture with many events or questions must not dominate the result. Keep LSASS campaigns as a separate case study rather than pool them with single-technique captures. | Adopted, D3 |
+| Advisory candidate lists | Advisory questions ask which of the supplied candidates happened. Ignore predicted techniques outside that list for precision/recall/F1, but report how often the model goes off-list separately. Proactive and incident questions test open attribution. | Adopted, D23 |
+| Two ground-truth views | For proactive and incident questions, the main result uses the original published labels. A second result adds the 133 present-but-unlabelled technique findings from the decoy-exclusion workflow; the 26 unresolved cases enter neither key. Never edit the published labels. The expanded key is AI-derived, only sample-checked by a human, and limited to the 29 pool techniques—not exhaustive ground truth. | Adopted, D24 |
+| Uncertainty and paired comparison | Resample captures, keeping a capture's questions together, to show uncertainty rather than just one score. The implementation uses 2,000 bootstrap resamples, seed 5150. Compare RAG and no-retrieval on the same captures and report an interval for their score difference. A retrieval ablation means changing one retrieval component to test its contribution. | Capture-level uncertainty follows D3; paired-comparison/ablation plan remains proposed under D16 |
+| Contamination checks | Keep capture identifiers and answer-revealing metadata out of prompts. The proposed checks shuffle answer keys between captures within the single-technique and LSASS groups (200 seeded permutations), and have Xin or Michael review 10 sampled model outputs. These can flag concerns; they cannot prove Qwen never saw the public data in pretraining. Shuffled scores need not be zero because captures share labels. | Controls implemented but D15 remains proposed; explicit review still needed |
+
+For a simple invented scoring example, if the expected set is `{A, B}` and a model
+returns `{A, C}`, precision and recall are both 1/2, so F1 is 0.5. Here A/B/C stand
+for technique IDs, not real findings. An empty valid answer set is different from
+a failed model call: generation failures must be preserved and investigated, not
+silently converted into an ordinary wrong answer (generation/scoring separation, D37).
+
+### What is still not final
+
+The study arms and split are agreed, but this checklist does **not** yet choose the
+3,000- or 6,000-token evidence budget, approve the 512-token answer cap, adopt dense
+retrieval with 50 candidates as the final method, settle the evidence-unit difference,
+or approve a final prompt. The table's “retain” wording is a recommendation to review,
+not evidence of approval. Xin and Michael should record the chosen value and reason
+after development checks; the review-response fields below stay pending until then.
+
+## Assumptions for Xin to provide
+
+These are blank inputs, not assumptions attributed to Xin. Add rows as needed.
+Keep raw logs, answer examples and query-specific findings in private artifacts so
+Michel can review this checklist without breaking D6.
+
+| Assumption | Why we would use it | How to check it on development data | Consequence if false | Team response |
+| --- | --- | --- | --- | --- |
+| To be provided by Xin | Pending | Pending | Pending | Not reviewed |
+| To be provided by Xin | Pending | Pending | Pending | Not reviewed |
+| To be provided by Xin | Pending | Pending | Pending | Not reviewed |
+
+Distinguish a working assumption from an observed result. For example, a successful
+restore verifies storage integrity; it does not establish that every retrieved piece
+is relevant. The research tests whether RAG improves attribution; an improvement is
+not an assumption to approve in advance.
+
+## Review responses and responsibilities
+
+For each I/E item, add **accept**, **revise** or **defer**, with the selected value,
+reviewer's name, date and reason. An unanswered item is not consent. Do not mark the
+entire checklist approved because one reviewer accepts a subset.
+
+| Item or group | Review response and selected value | Reviewer and date | Follow-up |
+| --- | --- | --- | --- |
+| I1–I7 | Pending; list any exceptions individually | Pending | Index policy confirmation |
+| E1 | Pending | Xin and Michael; date pending | Development budget comparison |
+| E2 | Pending | Xin and Michael; date pending | Cap-hit and completeness review |
+| E3–E9 | Pending; list any exceptions individually | Pending | Remaining evaluation choices |
+| Xin's assumptions | Pending | Pending | Add and review assumptions |
+
+Operational ownership and timing still need agreement:
+
+| Work | Proposed owner | Confirmed owner and date |
+| --- | --- | --- |
+| Kaggle development run and private backups | Xin, with Michael reviewing model/evidence behavior | Pending |
+| Budget, cap and prompt/retrieval freeze | Xin and Michael; Michel records pooled methodology decisions | Pending |
+| Test-index build, engineering acceptance and restore checks | Xin | Pending |
+| Held-out generation and private output review | Xin/Michael, to allocate | Pending |
+| Pooled report tables and write-up | Michel, with team review | Pending |
+
+## Freeze checklist
+
+- [ ] Development plumbing checks and real-model pilot completed on Kaggle.
+- [ ] Both model conditions compared at the proposed budgets, with timing/memory and output-cap records.
+- [ ] Retrieval/evidence limitations reviewed; unresolved issues have an explicit disposition.
+- [ ] Index settings I1–I7 confirmed or amended; evaluation choices E1–E9 recorded individually.
+- [ ] Xin's supplied assumptions reviewed, with limitations recorded rather than treated as facts.
+- [ ] Xin and Michael explicitly approve selected settings; approvals and date recorded in DECISIONS.md.
+- [ ] Complete freeze record, file hashes and clean code commit recorded; no placeholder values.
+- [ ] GPU quota, storage headroom, owners, private Dataset access and run schedule confirmed.
+
+Only then proceed with the test-index build and its engineering validation. Preserve
+failed attempts and receipts. A post-freeze executable fix or method change requires a
+recorded review of its effect and whether development checks must be repeated; do not
+quietly tune against held-out results.
+
+## Related documents and revision history
+
+- [Development runbook](KAGGLE_EVAL_DEV_RUN.md)
+- [Test-index build procedure](KAGGLE_TEST_INDEX_BUILD.md)
+- [Field policy](FIELD_POLICY.md) and [chunking policy](CHUNKING_POLICY.md)
+- [Pipeline status](PIPELINE_STATUS.md)
+
+2026-11-22: Xin's requested team-review draft prepared with an AI assistant. Existing
+agreements and proposed freeze choices separated; assumption and approval fields left
+unfilled. No run configuration, index, approval or execution pin changed.
+
+2026-11-22: Expanded at Xin's request with plain-language timestamp, token-limit,
+answer-resolution and scoring explanations, illustrative examples, and an explicit
+list of choices still pending. Decision IDs retained for traceability. No decision
+status, configuration value or approval changed.
+
+2026-11-22: Added the actual Kaggle pilot observations for E1/E2 at Xin's request,
+including the 6,000-token attention-memory failure and the unrun RAG condition.
+Budget and answer-cap decisions remain pending; no quality conclusion or freeze
+approval follows from this incomplete pilot.
