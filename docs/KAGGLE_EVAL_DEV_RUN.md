@@ -12,6 +12,11 @@ SFT/LoRA is out of scope (D13). The pilot and all four development runs need onl
 existing seven-capture Dataset. Do not build or inspect the 59 test captures for the pilot;
 the Kaggle indexer blocks them until the configuration freeze (D5).
 
+**Development preflight code pin:** `7e35b6222e51bb829a7edfe879f4c86ff7702b92`.
+This includes the local runbook fixes and compatibility helper. It is not a frozen
+test-run configuration or a claim of Kaggle acceptance. Later fixes require a new
+recorded pin and fresh or explicitly resumed runs.
+
 What this run is: the first answers of the two model conditions, no-retrieval and RAG, on the 7 development
 captures (48 queries of the main set), scored and compared. It is also where the token budget is chosen: D12
 proposes running both conditions at 3,000 and at 6,000 tokens and freezing one value from the results. That makes
@@ -48,6 +53,9 @@ Use the clone/setup cell of `KAGGLE_D36_RESTORE.md` section 1. Before executing 
 `COMMIT` to a full clean commit containing the evaluation runner **and**
 `scripts/verify_d36_source_compatibility.py`, and set
 `ALLOW_D36_COMMENT_COMPATIBILITY = True`. Set your own GitHub Secret name as needed.
+For this preflight, edit those assignments **inside the restore clone cell** to
+`COMMIT = "7e35b6222e51bb829a7edfe879f4c86ff7702b92"` and
+`ALLOW_D36_COMMENT_COMPATIBILITY = True`; do not execute the old assignments afterward.
 That cell already installs packages, runs the tests and prepares the storage client;
 do not install a second time. Then change to the checkout it actually created:
 

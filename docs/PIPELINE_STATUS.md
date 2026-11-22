@@ -31,6 +31,10 @@ freeze record, exact 59-ID selection, cleaning/report preservation, build comman
 engineering acceptance, private backup and fresh-session restore. Selection/plan
 checks need no held-out events. The test-scoped validator and actual build/storage
 execution checks remain step 4 work; development-only guards are not removed.
+Step 1 reference code is `7e35b6222e51bb829a7edfe879f4c86ff7702b92`.
+Use the updated development runbook's pin/compatibility assignments for step 2;
+the historical restore guide's default pin remains available for reproducing its
+older acceptance record. No freeze decision or step 2 execution is recorded yet.
 
 ## Current handoff — 2026-11-09
 

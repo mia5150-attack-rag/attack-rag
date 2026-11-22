@@ -36,6 +36,9 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
   selection opens no held-out events. A test-scoped engineering validator remains
   step 4 implementation; existing development guards stay intact. No test build,
   Dataset upload or held-out evaluation has been started.
+- Step 2 preflight code pin: `7e35b6222e51bb829a7edfe879f4c86ff7702b92`;
+  the development runbook supplies the exact restore-cell assignments. This is a
+  preflight pin, not the post-development test freeze. Kaggle execution is next.
 
 ### Where we are (2026-11-03)
 
