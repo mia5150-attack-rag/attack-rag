@@ -2,9 +2,10 @@
 
 For Xin and Michael (handoff item 26). Written 2026-11-21 by Michel with an AI assistant, from the code on `main`.
 
-**Status: not executed.** Every command below was read against the scripts at commit `5d965e6`, but none has been
-run on Kaggle, and no Qwen call has been made through `run_eval.py`. Expect to fix things on the first pass, and
-correct this file when you do.
+**Status: not executed on Kaggle.** The original guide was reviewed against `5d965e6`;
+the revisions below add locally checked preflight steps. No Qwen call has been made
+through this guide. Expect to fix issues on the first Kaggle pass and record them in
+the modification history, including the actual execution commit and validation result.
 
 **2026-11-22 local preflight correction:** checkout paths and source compatibility below
 were corrected locally. The new guard has local tests; this is not Kaggle acceptance.
@@ -25,6 +26,20 @@ four generation runs, 192 answers.
 What this file is not: the index build (`KAGGLE_DEV_RUN.md`) or the index restore (`KAGGLE_D36_RESTORE.md`). It
 uses the second and adds the generation, scoring and comparison steps. The method of the RAG condition and its
 tuning options are in `RAG_ARM.md`.
+
+## Modification history
+
+| Date and contributor | Commit | Change and reason | Verification |
+| --- | --- | --- | --- |
+| 2026-11-21, Michel with an AI assistant | `b7b8349` | Initial development runbook: restore, prepare events, dry run, four budget/condition runs, scoring and comparison. | Read against code at `5d965e6`; not executed on Kaggle. |
+| 2026-11-22, Xin with an AI assistant | `7e35b62` | Corrected the checkout path and removed duplicate setup. Added a narrow source-compatibility check so the cleaner's comment rewrite does not falsely reject the saved index, while executable changes still fail. Added regenerated-input validation and a small real-model pilot with resume instructions. | 275 local tests passed, 1 skipped; Python-cell syntax checked. The guard was checked against original Git source, not a newly downloaded Kaggle artifact. No GPU/model run. |
+| 2026-11-22, Xin with an AI assistant | `28d7fe2` | Recorded the exact development code pin and restore-cell assignments so teammates use a reproducible version rather than moving `main`. | Documentation change; development pin remains `7e35b6222e51bb829a7edfe879f4c86ff7702b92`. Not a test-configuration freeze. |
+
+For later changes, record the date, contributor, commit, what changed, why, and whether
+the check was local or executed on Kaggle. Record failed attempts and fixes as well as
+successful runs. Keep answer text, evidence IDs and credentials out of this history
+(D6); retain those only in the private run artifacts. Documentation-only history edits
+do not change the execution pin unless runnable code or procedure requires a new pin.
 
 ## Who runs it, and what Michel may see
 
