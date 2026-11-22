@@ -30,6 +30,18 @@ class _FakeLLM:
 
 
 class TestCachedClient(unittest.TestCase):
+    def test_attention_backend_isolates_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inner = _FakeLLM()
+            common = {"model": "qwen", "adapter": None, "quantization": "4bit"}
+            auto = CachedClient(inner, Path(tmp), common)
+            efficient = CachedClient(inner, Path(tmp), dict(common, attention_backend="efficient_sdpa"))
+            auto.generate("same", seed=42)
+            efficient.generate("same", seed=42)
+            assert inner.calls == 2
+            efficient.generate("same", seed=42)
+            assert inner.calls == 2
+
     def test_cache_hit_and_miss_on_parameter_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache_dir = Path(tmp) / "llm_cache"

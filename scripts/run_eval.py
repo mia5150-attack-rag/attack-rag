@@ -165,6 +165,7 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
     else:
         from attack_rag.llm.registry import get_client
         llm = get_client(cfg.llm, cache_dir=cfg.path("runs") / "llm_cache" if cache else None)
+        facts.update(getattr(llm, "execution_facts", {}))
     facts["budget_counted_with"] = "model tokenizer" if hasattr(llm, "count_tokens") else "characters / 4"
     common = {"seed": cfg.seed, "max_tokens": cfg.llm["max_tokens"], "temperature": cfg.llm["temperature"]}
     if name == "unguided":

@@ -1,7 +1,8 @@
 """The model client used in the study: a local open-weight model, Qwen2.5-7B-Instruct (proposal Section 3).
 
 Where it runs. On one GPU of the reference platform (Kaggle T4, about 15 GB of memory per job; D19). The
-model is loaded in 4-bit, which the trial showed fits with memory to spare (peak 6.5 of 15 GB). The same
+model is loaded in 4-bit. Earlier short trials fit, but the Nov 22 6,000-token pilot exhausted memory.
+Weight memory alone does not establish that longer inputs fit. The same
 loading is used in every condition, because a different quantization would confound the comparison (D17).
 Requires the `local` extra.
 
@@ -64,12 +65,15 @@ class LocalClient:
     """Loads the model once and answers prompts with it. Follows the LLMClient interface (llm/base.py)."""
     name = "local"
 
-    def __init__(self, model: str, quantization: str | None = "4bit", adapter_path: str | None = None):
+    def __init__(self, model: str, quantization: str | None = "4bit", adapter_path: str | None = None,
+                 attention_backend: str = "auto"):
         """Load the tokenizer and the model.
 
         model is the model's name on the Hugging Face hub. quantization is '4bit', '8bit' or none.
         adapter_path, when given, is a LoRA/PEFT adapter loaded on top of the base model.
         """
+        if attention_backend not in ("auto", "efficient_sdpa"):
+            raise ValueError("attention_backend must be 'auto' or 'efficient_sdpa'")
         if quantization not in _SUPPORTED_QUANTIZATIONS:
             raise ValueError(
                 f"Unsupported quantization {quantization!r}; expected one of {sorted(q for q in _SUPPORTED_QUANTIZATIONS if q is not None)} or None"
@@ -90,6 +94,8 @@ class LocalClient:
         self.model_name = model
         self.quantization = quantization
         self.adapter_path = adapter_path
+        self.attention_backend = attention_backend
+        self.execution_facts = {"attention_backend_requested": attention_backend}
 
         self.tokenizer = transformers.AutoTokenizer.from_pretrained(model)
         # The name of the data-type argument changed between major versions of the transformers library.
@@ -106,7 +112,27 @@ class LocalClient:
         if qconfig is not None:
             kwargs["quantization_config"] = qconfig
 
+        if attention_backend == "efficient_sdpa":
+            if not torch.cuda.is_available():
+                raise RuntimeError("efficient_sdpa requires a CUDA GPU")
+            if str(transformers.__version__) != "5.0.0":
+                raise RuntimeError("efficient_sdpa is validated against Transformers 5.0.0 only")
+            from .efficient_attention import register_backend
+            kwargs["attn_implementation"] = register_backend(transformers)
+
         loaded_model = transformers.AutoModelForCausalLM.from_pretrained(model, **kwargs)
+        config = getattr(loaded_model, "config", None)
+        actual_attention = getattr(config, "_attn_implementation", None)
+        if attention_backend == "efficient_sdpa":
+            if getattr(config, "model_type", None) != "qwen2":
+                raise RuntimeError("efficient_sdpa candidate supports Qwen2 models only")
+            if actual_attention != kwargs["attn_implementation"]:
+                raise RuntimeError("model did not select the requested attention implementation")
+        self.execution_facts.update(
+            attention_implementation=actual_attention,
+            model_revision=getattr(config, "_commit_hash", None),
+            transformers_version=str(transformers.__version__),
+        )
         # The fine-tuned condition: load the LoRA/PEFT adapter on top of the base model.
         if adapter_path is not None:
             try:

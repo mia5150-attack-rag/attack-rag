@@ -190,3 +190,29 @@ def test_local_client_validation_errors(monkeypatch):
         client.generate("x", max_tokens=0)
     with pytest.raises(ValueError):
         client.generate("x", temperature=-0.1)
+
+
+def test_efficient_attention_load_is_explicit_and_recorded(monkeypatch):
+    from attack_rag.llm import efficient_attention
+    _, model, recorded = _install_fake_stack(monkeypatch, transformers_version="5.0.0")
+    model.config = SimpleNamespace(model_type="qwen2", _attn_implementation=efficient_attention.BACKEND,
+                                   _commit_hash="snapshot")
+    monkeypatch.setattr(efficient_attention, "register_backend", lambda _: efficient_attention.BACKEND)
+    client = LocalClient("Qwen/Qwen2.5-7B-Instruct", attention_backend="efficient_sdpa")
+    assert recorded["model_kwargs"]["attn_implementation"] == efficient_attention.BACKEND
+    assert client.execution_facts["model_revision"] == "snapshot"
+    assert client.execution_facts["attention_backend_requested"] == "efficient_sdpa"
+
+
+def test_efficient_attention_refuses_unsupported_version_and_ignored_setting(monkeypatch):
+    _install_fake_stack(monkeypatch)
+    with pytest.raises(RuntimeError, match="Transformers 5.0.0"):
+        LocalClient("qwen", attention_backend="efficient_sdpa")
+    _, model, _ = _install_fake_stack(monkeypatch, transformers_version="5.0.0")
+    model.config = SimpleNamespace(model_type="qwen2", _attn_implementation="sdpa")
+    from attack_rag.llm import efficient_attention
+    monkeypatch.setattr(efficient_attention, "register_backend", lambda _: efficient_attention.BACKEND)
+    with pytest.raises(RuntimeError, match="did not select"):
+        LocalClient("qwen", attention_backend="efficient_sdpa")
+    with pytest.raises(ValueError, match="attention_backend"):
+        LocalClient("qwen", attention_backend="typo")

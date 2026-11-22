@@ -27,6 +27,7 @@ def get_client(llm_cfg: dict[str, Any], cache_dir: Path | None = None) -> LLMCli
             model=llm_cfg["model"],
             quantization=llm_cfg.get("quantization"),
             adapter_path=llm_cfg.get("adapter_path"),
+            attention_backend=llm_cfg.get("attention_backend", "auto"),
         )
     elif provider == "anthropic":
         from .anthropic_client import AnthropicClient
@@ -42,6 +43,7 @@ def get_client(llm_cfg: dict[str, Any], cache_dir: Path | None = None) -> LLMCli
             "model": llm_cfg["model"],
             "adapter": llm_cfg.get("adapter_path"),
             "quantization": llm_cfg.get("quantization"),
+            "attention_backend": llm_cfg.get("attention_backend", "auto"),
         }
         return CachedClient(client, cache_dir, identity)
     return client

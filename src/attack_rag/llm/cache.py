@@ -25,7 +25,8 @@ from ..schemas import LLMResponse
 
 
 def cache_key(*, model: str, adapter: str | None, quantization: str | None, prompt: str,
-              system: str | None, max_tokens: int, temperature: float, seed: int | None) -> str:
+              system: str | None, max_tokens: int, temperature: float, seed: int | None,
+              attention_backend: str = "auto") -> str:
     """The cache key of one request: a SHA-256 hash of every input that can change the output.
 
     The inputs are written as JSON with sorted keys, so the same request always gives the same key.
@@ -34,6 +35,7 @@ def cache_key(*, model: str, adapter: str | None, quantization: str | None, prom
         "model": model, "adapter": adapter, "quantization": quantization,
         "prompt": prompt, "system": system, "max_tokens": max_tokens,
         "temperature": temperature, "seed": seed,
+        "attention_backend": attention_backend,
     }, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -61,6 +63,8 @@ class CachedClient:
         self.model = str(identity.get("model", ""))
         self.adapter = identity.get("adapter")
         self.quantization = identity.get("quantization")
+        self.attention_backend = identity.get("attention_backend", "auto")
+        self.execution_facts = getattr(inner, "execution_facts", {})
         # Report the wrapped client's name, so run records look the same with and without the cache.
         self.name = getattr(inner, "name", "cached")
 
@@ -77,6 +81,7 @@ class CachedClient:
             max_tokens=max_tokens,
             temperature=temperature,
             seed=seed,
+            attention_backend=self.attention_backend,
         )
         entry_path = self.cache_dir / f"{key}.json"
         # Step 2. Cache hit: rebuild the response from the stored file. The model is not called.

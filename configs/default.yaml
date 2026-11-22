@@ -37,6 +37,7 @@ llm:
   provider: local          # local | anthropic (anthropic is a reference point only, cut first)
   model: Qwen/Qwen2.5-7B-Instruct   # proposal Section 5. A smaller Qwen can override this while piloting.
   quantization: 4bit       # must be identical in every arm of a controlled comparison
+  attention_backend: auto  # efficient_sdpa is an opt-in T4 candidate; repeat pilots before adopting
   adapter_path: null       # null gives the frozen arm, a LoRA/PEFT path gives the tuned arm
   temperature: 0.0
   max_tokens: 512          # answer-length cap in model tokens, identical in every arm (D40, proposed)

@@ -185,6 +185,25 @@ after any code/settings change.
 
 ### Pilot and full run commands
 
+**Efficient attention candidate:** the default `llm.attention_backend=auto` is
+unchanged. For the next pilot only, use `llm.attention_backend=efficient_sdpa` in
+every condition. This registers an explicit attention function and the standard
+SDPA mask through Transformers 5.0.0's public interfaces, repeats KV heads, and
+permits only PyTorch's efficient kernel. Unsupported execution fails rather than
+falling back silently. Manifests record the requested/selected implementation and
+resolved model revision; cache keys distinguish the execution paths.
+
+`scripts/run_kaggle_qwen_pilot.py --run-dir <new path below /kaggle/working>
+--expected-commit <exact clean SHA>` automates this candidate's seven-capture
+restore, regenerated-input validation, eight-answer pilot and verified private
+backup under Xin's account. The notebook supplies `MIGRATION_KAGGLE_TOKEN` only
+to the launcher process from Kaggle Secrets; ordinary model children do not
+inherit it. It requires the locked environment to be installed and tested first.
+The helper does not run the full sweep or test split. A failed attempt is retained
+and backed up when storage is available. Do not reuse the Nov 22 automatic-path
+pilot folders for this changed implementation. This candidate is not adopted or
+GPU-validated for full Qwen merely because its local tests pass.
+
 After the dry runs pass, run two questions per arm at each budget first. These are actual
 model calls, not dry runs, and use Qwen's tokenizer. Reuse explicit run folders for the full
 runs, so the pilot answers are resumed rather than duplicated. Never reuse these folders
