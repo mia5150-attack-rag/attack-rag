@@ -14,6 +14,23 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Stage 1 launch (2026-11-22, Xin)
+
+- Kaggle launched clean commit `de22a79ed4ad33eec98cc3d7a44231836501f5ea`.
+  Locked environment setup passed 311 tests, one warning. Stage 1 S1 runs the
+  worker and prints pooled progress while keeping the notebook cell executing.
+- Run root: `/kaggle/working/test-index-build-20261122-01`; checkout:
+  `/kaggle/working/attack-rag-test-stage1-01`; setup/allocation records:
+  `/kaggle/working/test-index-setup-20261122-01`; cleaned inputs and later
+  backup/restore staging: `/tmp/attack-rag-test-index-20261122-01`.
+- CPU storage preflight measured 19.50 GiB free in working and over 2,500 GiB
+  on a separate temporary filesystem. Working remained 19.4 GiB after setup.
+  The indexer retains its checkpoint and stops if free disk falls below 3 GiB.
+- This records launch, not completion or acceptance. Preserve the running cell,
+  logs and source paths; do not Run All, restart the session or change its code.
+  Next: checkpoint/count checks, test-scoped engineering acceptance, private
+  versioned Dataset backup and verified restore. No Qwen or test evaluation.
+
 ### Stage 1 build preparation (2026-11-22, Xin)
 
 - Xin authorized the separate 59-capture index build without waiting for Michael;

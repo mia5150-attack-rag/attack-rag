@@ -9,9 +9,13 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 - Stage 1 follow-up: Xin authorized the separate 59-test-capture engineering build
   without waiting for Michael; no other teammate's approval is claimed. The
-  index-only receipt and launcher are prepared; live launch/acceptance are not
-  yet claimed. Reported quota: 28h 31m remaining. Storage preflight remains required.
-  The evaluation freeze stays open; no test questions, Qwen calls or scores.
+  index-only receipt and launcher were published and launched on Kaggle at clean
+  commit `de22a79ed4ad33eec98cc3d7a44231836501f5ea`. Reference setup passed
+  311 tests with one warning. Build worker launched; completion, engineering
+  acceptance and private backup are not yet claimed. Reported pre-run quota:
+  28h 31m. Working disk: 19.4 GiB free after setup; separate `/tmp` scratch disk
+  has ample staging space. The evaluation freeze stays open; no test questions,
+  Qwen calls or scores. Live pooled progress is in notebook cell Stage 1 S1.
 - Publication status: code and pooled findings are on GitHub at `c8ab66c`.
   The shared Kaggle notebook handoff is in a saved draft. The approved code-only
   version save could not be completed because Safari controls returned
