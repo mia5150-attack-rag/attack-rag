@@ -1,9 +1,36 @@
 # Pipeline progress and next steps
 
-Snapshot: 2026-11-09. This is the current-status summary; detailed measurements go in
+Snapshot: 2026-11-22. This is the current-status summary; detailed measurements go in
 [pipeline NOTES](../notebooks/rag_pipeline/NOTES.md), rules in [CHUNKING_POLICY](CHUNKING_POLICY.md),
 and team approvals in [DECISIONS](DECISIONS.md). Update this file when a milestone changes.
 No production-readiness or attribution-accuracy claim is implied by a completed engineering step.
+
+## Current preflight — 2026-11-22
+
+Xin confirms SFT is out of scope at present. The saved D36 development index is still
+`34e71f6f168516b1` / `xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`;
+no replacement or added captures are recorded since our Nov 9 handoff. Teammates added
+Qwen/evaluation integration and Michael's item 33 inspection, not a new index.
+
+Local runbook fixes: use the restore cell's `repo` path, avoid a second installation,
+verify original build hashes plus a narrow comment-only cleaner compatibility check,
+validate regenerated dev inputs before generation, and pilot/resume the four budget/arm
+runs using actual generated run paths. Compatibility receipts retain original provenance;
+no index or manifest is overwritten. Default historical restoration remains strict.
+The compatibility helper has five regression tests; full local suite: **275 passed,
+1 skipped**. Python cell syntax checked; no Qwen call, Dataset write, GPU allocation,
+or held-out capture processing occurred in this preflight. Updated instructions still
+require Kaggle execution from a clean published commit containing the fixes.
+
+The Qwen pilot needs **only the existing seven development captures**, not a full-data
+index. After development comparison and freeze, build/verify/save the 59-test-capture
+index using the frozen policy. Test indexing remains blocked before freeze. The older
+full local index is not a substitute for a reference Kaggle-built test index.
+The prepared [test-index build procedure](KAGGLE_TEST_INDEX_BUILD.md) covers the
+freeze record, exact 59-ID selection, cleaning/report preservation, build commands,
+engineering acceptance, private backup and fresh-session restore. Selection/plan
+checks need no held-out events. The test-scoped validator and actual build/storage
+execution checks remain step 4 work; development-only guards are not removed.
 
 ## Current handoff — 2026-11-09
 

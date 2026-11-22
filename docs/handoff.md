@@ -14,6 +14,29 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-22, Xin: development evaluation preflight)
+
+- Pulled main through `a0877c3`. Xin confirms SFT is out of scope at present.
+- The accepted seven-capture D36 index is unchanged; no teammate replacement index is
+  recorded. The 59 test captures do not need indexing for the development Qwen pilot;
+  reference test indexing follows the configuration freeze (D5).
+- Local runbook corrections: actual restore checkout path; no duplicate setup; original
+  build-hash verification with a narrowly tested comment/docstring-only allowance for
+  `ingest/clean.py`; regenerated-development-input validation before generation; small
+  real-model pilot and resume instructions using existing manifests rather than inventing
+  `--run-dir` folders. Original index/checksums/manifests remain unchanged.
+- Verification: 275 local tests passed, 1 skipped; notebook Python cells syntax checked.
+  The source helper was also checked against Git's actual build-version source (not a
+  download/acceptance check of the Kaggle artifact). No GPU, model call, test-capture
+  processing or Dataset mutation. Publish a clean commit containing these fixes before
+  using the updated runbook; Kaggle execution and evidence-quality review remain open.
+- Step 1 handoff: `docs/KAGGLE_TEST_INDEX_BUILD.md` now prepares the separate 59-capture
+  Kaggle build after freeze: split-derived selection, cleaning/report preservation,
+  build flags, provenance, acceptance and private-backup requirements. Plan-only
+  selection opens no held-out events. A test-scoped engineering validator remains
+  step 4 implementation; existing development guards stay intact. No test build,
+  Dataset upload or held-out evaluation has been started.
+
 ### Where we are (2026-11-03)
 
 | Workplan item | Due | Status |

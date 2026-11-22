@@ -70,6 +70,8 @@ def main():
     parser.add_argument("--platform", choices=("local", "kaggle"), default="local")
     parser.add_argument("--resume-integrity-from", type=Path,
                         help="Reuse completed capture audits after verifying index, inputs and policy again")
+    parser.add_argument("--allow-d36-comment-compatibility", action="store_true",
+                        help="Verify the original D36 source and the documented cleaner comment-only rewrite")
     args = parser.parse_args()
     # A new directory preserves prior successful/failed run records.
     args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -106,7 +108,13 @@ def main():
             assert version(name) == expected, f"Package mismatch: {name}"
         summary["code_checks"] = {p: digest(p) == expected for p, expected in manifest["code"].items()}
         # The migration runner changed; evidence transformations must not change.
-        assert all(ok for p, ok in summary["code_checks"].items() if p.startswith("src/")), "Evidence policy changed"
+        if args.allow_d36_comment_compatibility:
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from scripts.verify_d36_source_compatibility import verify_sources
+            summary["source_compatibility"] = verify_sources(manifest, Path.cwd())
+        else:
+            assert all(ok for p, ok in summary["code_checks"].items() if p.startswith("src/")), "Evidence policy changed"
         store = ChromaStore(str(args.index_dir / "chroma"), "cleaned_events")
         summary["stored_parts"] = store.collection.count()
         assert summary["stored_parts"] == checkpoint["committed_parts"], "Stored count mismatch"

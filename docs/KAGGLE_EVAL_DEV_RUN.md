@@ -6,6 +6,12 @@ For Xin and Michael (handoff item 26). Written 2026-11-21 by Michel with an AI a
 run on Kaggle, and no Qwen call has been made through `run_eval.py`. Expect to fix things on the first pass, and
 correct this file when you do.
 
+**2026-11-22 local preflight correction:** checkout paths and source compatibility below
+were corrected locally. The new guard has local tests; this is not Kaggle acceptance.
+SFT/LoRA is out of scope (D13). The pilot and all four development runs need only the
+existing seven-capture Dataset. Do not build or inspect the 59 test captures for the pilot;
+the Kaggle indexer blocks them until the configuration freeze (D5).
+
 What this run is: the first answers of the two model conditions, no-retrieval and RAG, on the 7 development
 captures (48 queries of the main set), scored and compared. It is also where the token budget is chosen: D12
 proposes running both conditions at 3,000 and at 6,000 tokens and freezing one value from the results. That makes
@@ -38,23 +44,32 @@ Xin or Michael. The outputs hold model answers and evidence IDs, so the query wr
 
 ## 1. Clone, install, test
 
-Use the clone cell of `KAGGLE_D36_RESTORE.md` section 1 with `COMMIT` set to the commit you chose, then:
+Use the clone/setup cell of `KAGGLE_D36_RESTORE.md` section 1. Before executing it, set
+`COMMIT` to a full clean commit containing the evaluation runner **and**
+`scripts/verify_d36_source_compatibility.py`, and set
+`ALLOW_D36_COMMENT_COMPATIBILITY = True`. Set your own GitHub Secret name as needed.
+That cell already installs packages, runs the tests and prepares the storage client;
+do not install a second time. Then change to the checkout it actually created:
 
 ```python
-%cd /kaggle/working/attack-rag
-!bash scripts/setup_gpu_host.sh
+import os
+os.chdir(repo)   # /kaggle/working/attack-rag-d36-recipient, not /kaggle/working/attack-rag
+assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == COMMIT
+assert not subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()
 ```
 
-The script installs `requirements-gpu.lock.txt` and runs the tests. Stop if a test fails.
+The setup script installs `requirements-gpu.lock.txt` and runs the tests. Stop if a test fails.
 
-The restore file pins an older commit for its own acceptance record. This run needs the current code, which has
-the evaluation runner. The six files that define the index identity have not changed since the index was built
-(`GLOSSARY.md` section 4), and the restore check in step 2 compares their hashes with the index manifest. If
-that check fails at your commit, stop and report it; do not bypass it.
+The restore file's default pin is older than the evaluation runner. The six held files
+are unchanged, but the D36 manifest additionally records `ingest/clean.py`, whose comments
+were rewritten. Step 2 now has a narrow, tested compatibility mode: original manifest
+hashes must match Git blobs at the original build; current index source must match exactly
+except for comment/docstring-only changes in that cleaner. It writes a receipt without
+editing the manifest. If any guard fails, stop; do not remove it or relabel the saved index.
 
 ## 2. Restore the D36 development index
 
-Run section 2 of `KAGGLE_D36_RESTORE.md` unchanged. It ends with `index`, the path of the restored index folder
+Run section 2 of `KAGGLE_D36_RESTORE.md` with the variables set in step 1. It ends with `index`, the path of the restored index folder
 (`.../34e71f6f168516b1`). Its checks must print PASS. Optionally run its section 3 for one scoped search.
 
 ## 3. Prepare the cleaned development events
@@ -73,8 +88,27 @@ does not ignore, so the tree would count as changed and every run manifest would
 The runs are pointed at this folder with `--override paths.processed={PROCESSED}`. Leave `paths.storage_root`
 unset: when it is set, the prompt and query folders are also looked up beneath it, and the run does not find them.
 
-To confirm (Xin): that the events prepared here have the same text as the events the D36 index was built from.
-`PIPELINE_STATUS.md` records that the D36 migration left text and vectors unchanged.
+Before generation, verify newly prepared events against the restored index using the
+existing development validator (counts, event IDs, regenerated part IDs and sampled text):
+
+```python
+validation = run / "prepared-dev-validation"
+with (run / "prepared-dev-validation.log").open("w") as log:
+    checked = subprocess.run([sys.executable, "scripts/validate_dev_retrieval.py",
+        "--index-dir", str(index), "--input-dir", PROCESSED + "/otrf",
+        "--allow-d36-comment-compatibility",
+        "--device", "cuda:0", "--platform", "kaggle", "--output-dir", str(validation)],
+        cwd=repo, stdout=log, stderr=subprocess.STDOUT, timeout=900)
+assert checked.returncode == 0, "Inspect private validation log; do not generate yet"
+prepared = json.loads((validation / "summary.json").read_text())
+assert prepared["status"] == "completed"
+assert len(prepared["captures"]) == 7 and len(prepared["queries"]) == 48
+assert sum(len(q["results"]) for q in prepared["queries"]) == 192
+print("PASS: regenerated development inputs and restored index checked")
+```
+
+This is an engineering check with sampled stored-text comparison, not exhaustive semantic
+equivalence or relevance acceptance. Keep the log and summary private (D6).
 
 ## 4. Plumbing check without the model
 
@@ -90,20 +124,65 @@ INDEX = str(index)   # from step 2
 Dry runs are named `..._dryrun-<system>-dev` and are never results. In a dry run the budget is counted as
 characters divided by four, since no model tokenizer is loaded.
 
-## 5. The four generation runs
+## 5. Small real-model pilot, then the four generation runs
+
+After the dry runs pass, run two questions per arm at each budget first. These are actual
+model calls, not dry runs, and use Qwen's tokenizer. Reuse explicit run folders for the full
+runs, so the pilot answers are resumed rather than duplicated. Never reuse these folders
+after changing settings, prompt or commit; preserve failed attempts and use new folders.
+
+```python
+RUN_ROOT = run / "evaluation"   # outside the checkout; preserve this folder before session end
+RUN_ROOT.mkdir(exist_ok=False)
+RUN_DIRS = {}
+
+def evaluation_command(system, budget):
+    command = [sys.executable, "scripts/run_eval.py", "--system", system, "--split", "dev",
+        "--override", f"retrieval.context_token_budget={budget}",
+        "--override", f"paths.processed={PROCESSED}",
+        "--override", f"paths.runs={RUN_ROOT}"]
+    if system == "rag":
+        command += ["--override", f"vector_store.index_dir={INDEX}",
+                    "--override", "embedding.device=cuda:0"]
+    return command
+
+for budget in (3000, 6000):
+    for system in ("unguided", "rag"):
+        before = set(RUN_ROOT.glob("*/manifest.json"))
+        command = evaluation_command(system, budget) + ["--limit", "2"]
+        with (run / f"pilot-{system}-{budget}.log").open("w") as log:
+            pilot = subprocess.run(command, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+        assert pilot.returncode == 0, "Stop and inspect the private pilot log"
+        added = set(RUN_ROOT.glob("*/manifest.json")) - before
+        assert len(added) == 1, "Expected exactly one new pilot run"
+        RUN_DIRS[f"{system}-{budget}"] = str(added.pop().parent)
+        (run / "evaluation-run-map.json").write_text(json.dumps(RUN_DIRS, indent=2))
+```
+
+Inspect answers privately for formatting, token accounting, evidence counts, output-cap
+hits and peak memory, particularly at 6,000. A two-question pilot cannot establish quality
+across all seven captures. Do not launch the full sweep unattended before this review.
 
 One run per condition and budget. The first run downloads Qwen2.5-7B-Instruct.
 
 ```python
 for budget in (3000, 6000):
-    !python scripts/run_eval.py --system unguided --split dev --override retrieval.context_token_budget={budget} --override paths.processed={PROCESSED}
-    !python scripts/run_eval.py --system rag --split dev --override retrieval.context_token_budget={budget} --override paths.processed={PROCESSED} --override vector_store.index_dir={INDEX} --override embedding.device=cuda:0
+    for system in ("unguided", "rag"):
+        command = evaluation_command(system, budget) + ["--run-dir", RUN_DIRS[f"{system}-{budget}"]]
+        with (run / f"full-{system}-{budget}.log").open("w") as log:
+            completed = subprocess.run(command, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+        assert completed.returncode == 0, "Stop and inspect the private run log"
 ```
 
-- Each run writes `runs/<date-time>_<system>-dev/` with `outputs.jsonl` and `manifest.json`. The `runs/` folder is
-  ignored by git. Check `git status --porcelain` prints nothing before the first run.
-- A lost session costs only the unanswered queries. Resume with the same command plus `--run-dir runs/<run id>`.
-  The overrides must be identical, or the run refuses to resume.
+- These commands resume the four timestamp-named folders under `RUN_ROOT`, containing
+  `outputs.jsonl` and `manifest.json`. Pass those actual paths to scoring/comparison/report
+  commands below instead of the illustrative `runs/<run id>` placeholders. Check
+  `git status --porcelain` prints nothing before the first run.
+- `--run-dir` resumes an **existing** manifest; it cannot create a new run. The pilot
+  deliberately omits it, records the created paths in `evaluation-run-map.json`, and
+  the full sweep resumes those paths. To resume after session loss, restore the private
+  outputs and load that map; keep all original overrides (including `paths.runs`)
+  and input/index paths identical, or the run refuses to resume.
 - To change the answer-length cap, add `--override llm.max_tokens=<n>` to all four commands. Every condition must
   use the same value (D7).
 - The RAG run stops before any model call if a query exceeds the embedding model's limit. None does at this
@@ -113,7 +192,7 @@ List the runs with their condition, budget and status:
 
 ```python
 import json, pathlib
-for d in sorted(pathlib.Path("runs").glob("*-dev")):
+for d in sorted(RUN_ROOT.glob("*-dev")):
     m = json.loads((d / "manifest.json").read_text())
     print(d.name, m["evaluation"]["system"], m.get("system_facts", {}).get("evidence_token_budget"), m.get("status"))
 ```
@@ -164,7 +243,9 @@ runs, so the run manifests record the locked environment.
   "Underfilled searches").
 - Anything that had to be changed to make a command work.
 
-Save the whole `runs/` folder as a private Dataset before the session ends. Notebook code alone is not a backup.
+Save `RUN_ROOT` and the enclosing `run` folder's receipts/validation/logs as a private
+Dataset before the session ends. Also preserve repository `runs/` if scoring/cache outputs
+were placed there. Notebook code alone is not a backup.
 
 ## 10. Choosing the budget
 

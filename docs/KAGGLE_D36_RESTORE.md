@@ -19,16 +19,6 @@ Michael to the new index Dataset; no collaborators were added by the migration s
 | Embedder / revision | `sentence-transformers/all-MiniLM-L6-v2` / `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` |
 | Checksum count | 2,174 unpacked index files |
 | Private validation records | `xindmia/attack-rag-dev-d36-checks-opaque-c3d7461d/1` |
-| Final 192-pair private audit | `xindmia/attack-rag-dev-d36-search-audit-b952172e/1` |
-
-The [saved notebook Version 7](https://www.kaggle.com/code/smichelhebert/attack-rag-trial?scriptVersionId=367844768)
-contains the current handoff note and historical launchers. Do not Run All. The final
-audit completed all 192 development configurations; independent download verified all
-six audit-file hashes. Migrated vs restored ordered results match in all 192 cases.
-Baseline vs migrated ordered text matches in 191/192, not 192/192; one k=50 evidence
-selection needs review. Five configurations underfill in all three stores, with identical
-count patterns and no empty results. No causal diagnosis or relevance guarantee follows.
-See [current pipeline status](PIPELINE_STATUS.md) for acceptance limits and GPU accounting.
 
 The index build and restore code pins are intentionally different: the later commits fix
 backup transport and add read-only qualification, not a different cleaner, chunk formatter
@@ -57,6 +47,7 @@ from pathlib import Path
 from kaggle_secrets import UserSecretsClient
 
 COMMIT = "d7f7508e9d2aa4fd22105d22c8d75e18871eacee"
+ALLOW_D36_COMMENT_COMPATIBILITY = False  # historical pin: exact source hashes
 BUILD_COMMIT = "2a33faeca84587b7a42d860dd79000a8473d7333"
 DATASET = "xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1"
 INDEX_ID = "34e71f6f168516b1"
@@ -93,7 +84,7 @@ with (run / "setup.log").open("w") as log:
                            stdout=log, stderr=subprocess.STDOUT, timeout=900)
 assert setup.returncode == 0, "Inspect private setup.log; do not continue"
 for line in (run / "setup.log").read_text().splitlines():
-    if "passed" in line and "xfailed" in line:
+    if "passed" in line:
         print(line)
 storage = run / "storage-client-packages"
 with (run / "storage-install.log").open("w") as log:
@@ -147,10 +138,16 @@ assert checkpoint['status'] == 'complete'
 assert checkpoint['events'] == 100090 and checkpoint['committed_parts'] == 276228
 assert checkpoint['dimensions'] == 384 and checkpoint['max_tokens'] == 256
 assert set(checkpoint['captures']) == set(development_capture_ids(Path('data/eval/splits/split_v1.csv')))
-assert all(sha(Path(p)) == expected for p, expected in manifest['code'].items() if p.startswith('src/'))
+if sys.argv[4] == 'True':
+    from scripts.verify_d36_source_compatibility import verify_sources
+    compatibility = verify_sources(manifest, Path.cwd())
+    (root.parent / 'source-compatibility.json').write_text(json.dumps(compatibility, indent=2))
+else:
+    assert all(sha(Path(p)) == expected for p, expected in manifest['code'].items() if p.startswith('src/'))
 print('PASS: 2174 checksums, build identity, source policy and seven-dev scope')
 '''
-subprocess.run([sys.executable, "-c", verify_code, str(download), INDEX_ID, BUILD_COMMIT],
+subprocess.run([sys.executable, "-c", verify_code, str(download), INDEX_ID, BUILD_COMMIT,
+                str(ALLOW_D36_COMMENT_COMPATIBILITY)],
                cwd=repo, check=True)
 index = download / INDEX_ID
 ```
@@ -158,6 +155,17 @@ index = download / INDEX_ID
 If rerun, the unpacker deliberately refuses to overwrite extracted files. Use a new
 download folder or fresh session; do not bypass checksum or overwrite guards. Downloaded
 contents are a container plus checksum JSON, not a ready Chroma directory until unpacked.
+
+**Using the newer evaluation code:** the default historical pin above keeps exact source
+checks. For the development evaluation, choose a full commit containing
+`scripts/verify_d36_source_compatibility.py` and set `ALLOW_D36_COMMENT_COMPATIBILITY = True`
+in cell 1. This verifies original manifest hashes against Git blobs at the original build,
+then checks current source. Only `ingest/clean.py` may differ, and only if both executable
+AST and code tokens match after removing comments/docstrings. Other index source must
+remain byte-identical. The private receipt is `run/source-compatibility.json`. No checksum,
+scope or count guard is disabled; neither the index nor its manifest is rewritten.
+Missing build history or an executable change is a stop condition. Source compatibility
+does not establish that newly prepared data matches the saved index; validate that separately.
 
 ## 3. Run one scoped search
 
