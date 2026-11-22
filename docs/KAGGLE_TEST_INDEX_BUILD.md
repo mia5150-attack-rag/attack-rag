@@ -37,9 +37,12 @@ notebook output, including final status and checksums; do not attach it to the
 shared trial notebook or add Michel as an evidence reader. A failure must remain a
 failure, with its logs retained; do not rerun to obtain a preferred result.
 
-The dedicated saved run is prepared next; preparation/tests alone do not establish
-that a Kaggle version was launched. Record the exact notebook/version, execution
-commit and observed runtime outcome in the handoff after actual submission.
+Actual submission: owner-private `xindmia/attack-rag-test-index-unattended`,
+Version 1 (`Stage 1 unattended build - 9ced661`), Save & Run All with T4 x2.
+The saved-version viewer showed Running and log verified execution commit
+`9ced661efd19269c8bf107c97b636b4b09ca285d`, with environment setup beginning.
+No build/backup success is claimed yet. The notebook's interactive draft is off.
+Record later acceptance/failure separately; no scheduled agent monitor is active.
 
 ## Current Stage 1 authorization — 2026-11-22
 

@@ -14,6 +14,25 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Dedicated unattended Version 1 launched (2026-11-22, Xin)
+
+- New owner-private notebook: `xindmia/attack-rag-test-index-unattended`, with
+  no collaborators added. Version 1, `Stage 1 unattended build - 9ced661`, was
+  submitted as **Save & Run All with GPU**, not an interactive cell execution.
+- Saved-version viewer confirmed Running on T4 x2; code exposes GPU 0 only.
+  Log confirmed execution pin `9ced661efd19269c8bf107c97b636b4b09ca285d` and
+  environment setup starting. This is launch acceptance, not completed indexing.
+  Local pre-submission tests: 317 passed, one skipped. Kaggle outcome pending.
+- Xin explicitly authorized enabling Github token and KAGGLE_API_TOKEN for this
+  notebook. Values stay in Secrets and isolated child environments. Never expose
+  the notebook's private index/evidence output to Michel (D6).
+- Index, engineering acceptance, private Dataset upload, all-file restored hashes
+  and restored Chroma acceptance run sequentially in the saved job. Only final
+  STAGE1_SUCCESS with completed/backup_verified=true means acceptance.
+- Browser/Mac uptime is not required for this saved cloud execution after launch.
+  No hourly agent automation was configured. Check **this saved version's** logs,
+  not stale interactive output. No Qwen or held-out evaluation runs here.
+
 ### Interactive interruption and unattended recovery (2026-11-22, Xin)
 
 - The `de22a79` interactive build did not finish. Last confirmed count: 312,320

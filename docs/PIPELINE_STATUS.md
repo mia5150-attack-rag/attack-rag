@@ -7,6 +7,17 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 ## Test-index attempt interrupted; unattended recovery prepared — 2026-11-22
 
+**Unattended restart submitted:** owner-private notebook
+`xindmia/attack-rag-test-index-unattended`, **Version 1**, named
+`Stage 1 unattended build - 9ced661`, uses Save & Run All with GPU T4 x2
+(code exposes GPU 0 only). The saved-version viewer showed Running; its log
+confirmed clean execution pin `9ced661efd19269c8bf107c97b636b4b09ca285d`
+and locked-environment setup starting. Both required Secrets were enabled with
+Xin's explicit permission; values are not in code or logs. The interactive draft
+is off. This confirms saved-job launch, not build/backup success. Follow the
+saved version's Logs/Output, not the old interactive output. No continuous/hourly
+agent monitor is configured. No Qwen generation or test evaluation authorized.
+
 The interactive Stage 1 build at `de22a79` is **not running or complete**. Last
 confirmed output was 312,320 parts. An inactivity warning/reconnect led to a fresh
 session: checkout, run directory, scratch inputs and process variable were absent.
@@ -16,9 +27,9 @@ not the present job state.
 
 Xin approved restarting via a dedicated owner-private Save & Run All notebook.
 The new foreground wrapper includes engineering-only acceptance, private backup,
-all-file checksum verification and restored-store acceptance. This is preparation,
-not a claimed saved-run launch or result. No Qwen/test scoring; development index
-unchanged. See KAGGLE_TEST_INDEX_BUILD.md for the recovery procedure.
+all-file checksum verification and restored-store acceptance. Saved-run launch is
+confirmed above; the final result is pending. No Qwen/test scoring; development
+index unchanged. See KAGGLE_TEST_INDEX_BUILD.md for the recovery procedure.
 
 ## Current Qwen pilot status — 2026-11-22
 
