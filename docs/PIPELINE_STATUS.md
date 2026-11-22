@@ -5,7 +5,35 @@ Snapshot: 2026-11-22. This is the current-status summary; detailed measurements 
 and team approvals in [DECISIONS](DECISIONS.md). Update this file when a milestone changes.
 No production-readiness or attribution-accuracy claim is implied by a completed engineering step.
 
-## Current preflight — 2026-11-22
+## Current Qwen pilot status — 2026-11-22
+
+- The automatic attention path at `7e35b62` generated four 3,000-token pilot
+  answers, then failed with CUDA out of memory at 6,000 tokens, no retrieval.
+- Synthetic T4 diagnostics at `502667c` supported testing an explicit efficient
+  SDPA candidate. The candidate is opt-in; default configuration remains `auto`.
+- Repeat Qwen pilot at clean commit `51386e3`: **8/8 answers generated** across
+  both arms and both budgets; no memory error. These are two questions from one
+  development capture, not the full development evaluation. Peak process memory:
+  7.850/5.936 GiB at 3,000 (no retrieval/RAG), 6.379/6.478 GiB at 6,000.
+- No answer hit the 512-token cap. One answer mixed technique entries with NONE;
+  Michael should review this output-format conflict before the full comparison.
+  The existing parser was not changed; no accuracy conclusion is recorded.
+- Kaggle setup: 303 passed, one warning. New preflight: seven capture audits,
+  48 questions / 192 retrieval checks. Existing index and vectors are unchanged.
+- Backup title exceeded Kaggle's 50-character limit; a metadata-only recovery
+  succeeded without regenerating answers. Private artifact:
+  `xindmia/attack-rag-dev-efficient-pilot-6866109e/1`. All 25 file hashes passed
+  on restore and on Xin's Mac. Original failure plus recovery records retained.
+  The GPU session is off. Detailed answers/evidence stay private under D6.
+- Next: Michael's format review and the full 192-answer development comparison
+  using one recorded execution path; then freeze D12/D40 and remaining settings.
+  No held-out captures were processed. The 59-capture build still follows freeze.
+
+See [the freeze review](CONFIGURATION_FREEZE_REVIEW.md) for observations and limits,
+[the Qwen guide](QWEN_KAGGLE_GUIDE.md) for component roles, and
+[the development runbook](KAGGLE_EVAL_DEV_RUN.md) for execution.
+
+## Earlier local preflight — 2026-11-22
 
 Xin confirms SFT is out of scope at present. The saved D36 development index is still
 `34e71f6f168516b1` / `xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`;

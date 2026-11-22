@@ -85,7 +85,7 @@ change the saved vectors, but they must be fixed before interpreting held-out sc
 
 | Item | Suggested agreement | Evidence or decision still needed |
 | --- | --- | --- |
-| E1 Evidence budget | Compare 3,000 and 6,000 Qwen tokens on development, then select one. | The Nov 22 pilot produced four answers at 3,000; no-retrieval at 6,000 ran out of GPU memory. See the observed evidence below. Resolve feasibility and repeat the pilot before comparing quality. D12 value remains open. |
+| E1 Evidence budget | Compare 3,000 and 6,000 Qwen tokens on development, then select one. | Initial automatic-path pilot failed at 6,000; the efficient-path repeat generated all 8 answers. See the observations below. The full 48-question comparison and a format-conflict review remain open. D12 value is not frozen. |
 | E2 Answer cap | Start development at 512 generated tokens; freeze after inspecting cap hits and incomplete answers. | Config uses 512, but D40 is proposed. Do not silently change the cap for one condition. |
 | E3 Retrieval method | Start with dense similarity retrieval, 50 candidates, packed in rank order. | D38 is proposed. Hybrid, sibling and related-event methods are experiments, not adopted defaults. Record any change before test. |
 | E4 Packing and evidence unit | Retain whole-piece packing: skip pieces that do not fit; do not truncate. Explicitly accept or revise the whole-event versus split-part difference between the arms. | No-retrieval uses seeded whole events; RAG uses indexed parts. Matching budgets does not remove this difference. D12 leaves this open. |
@@ -161,6 +161,53 @@ The original diagnostic receipts were downloaded to Xin's Mac as
 The GPU session was verified off after the download. These synthetic receipts
 contain no attack evidence or credentials.
 
+#### Real Qwen candidate pilot on 2026-11-22
+
+The repeat pilot at clean execution commit
+`51386e3a9c71ad978ec114449d7b6329ca511dbc` generated all eight answers using
+`llm.attention_backend=efficient_sdpa`. The default remains `auto`; this is a
+candidate execution setting, not a team freeze decision. Each manifest confirms
+`attack_rag_efficient_sdpa_v1`, Transformers 5.0.0 and resolved Qwen revision
+`a09a35458c702b33eeacc393d103063234e8bc28`.
+
+| Condition | Evidence budget | Answers | Peak allocated GPU GiB | Longest answer tokens | Answers at 512-token cap |
+| --- | --- | --- | --- | --- | --- |
+| No retrieval | 3,000 | 2 | 7.850 | 53 | 0 |
+| RAG | 3,000 | 2 | 5.936 | 50 | 0 |
+| No retrieval | 6,000 | 2 | 6.379 | 93 | 0 |
+| RAG | 6,000 | 2 | 6.478 | 54 | 0 |
+
+Both 6,000-token conditions completed without CUDA out of memory on these tested
+prompts. Peak memory is measured over each process and need not grow monotonically
+with the evidence budget; different evidence is packed and loading is included.
+This pilot repeats **two unique questions from one development capture**, not all
+48 questions across seven captures. Its manifests correctly remain `aborted` for
+the intentionally limited runs. It establishes feasibility for these prompts only.
+The seven-capture engineering preflight separately passed all 192 retrieval checks.
+
+Private output review found the Summary/Techniques headings in all eight outputs;
+rerunning the existing parser reproduced all saved item counts. Three answers
+parsed to empty lists and explicitly declared NONE. One additional answer mixed
+a technique list with NONE, a contradictory output requiring Michael's review.
+Do not silently change the parser, prompt or that answer to improve a score.
+No attribution accuracy or preference for a budget is established by this pilot.
+
+Backup creation initially failed before upload because the title had 56 characters
+and Kaggle permits 6–50. A metadata-only retry with a shorter title created private
+Dataset `xindmia/attack-rag-dev-efficient-pilot-6866109e/1`; no model was rerun.
+The restored backup passed all 25 file hashes, also independently checked on Xin's
+Mac. The original failed status is retained alongside a separate successful
+`backup-recovery.json`; do not mistake the original storage failure for generation
+failure. The GPU session was verified off after download (Kaggle displayed about
+22 minutes of allocation including setup, recovery and UI time).
+
+Local archive: `qwen-efficient-pilot-backup-51386e3.zip`, SHA-256
+`323dd4c6e225a4a76e2251a9d4398931f702e1472f7d0a0ef816e363b91be88f`.
+The archive contains private evidence and must not be sent to Michel or committed.
+Next: review the format conflict with Michael, record the candidate execution path
+for the full development comparison, then compare both arms at both budgets across
+all 48 development questions. Budget and answer-cap approval remain pending.
+
 ### How answers will be scored
 
 These explanations unpack the decision references; they do not approve the checks
@@ -235,8 +282,8 @@ Operational ownership and timing still need agreement:
 
 ## Freeze checklist
 
-- [ ] Development plumbing checks and real-model pilot completed on Kaggle.
-- [ ] Both model conditions compared at the proposed budgets, with timing/memory and output-cap records.
+- [x] Development plumbing checks and eight-answer real-model pilot executed on Kaggle; format conflict remains flagged for review.
+- [ ] Full 48-question development comparison at both budgets, with timing/memory and output-cap records.
 - [ ] Retrieval/evidence limitations reviewed; unresolved issues have an explicit disposition.
 - [ ] Index settings I1–I7 confirmed or amended; evaluation choices E1–E9 recorded individually.
 - [ ] Xin's supplied assumptions reviewed, with limitations recorded rather than treated as facts.

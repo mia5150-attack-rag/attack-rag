@@ -8,7 +8,8 @@ service. No training or fine-tuning takes place in the current evaluation.
 
 For executable setup, restore, pilot, scoring and resume instructions, follow
 [the development runbook](KAGGLE_EVAL_DEV_RUN.md). This guide explains what those
-steps do. The 6,000-token pilot currently needs a GPU-memory fix before the full sweep.
+steps do. An opt-in memory-efficient path has now passed the eight-answer pilot;
+the full development comparison and team review remain pending.
 
 ## The model we use
 
@@ -126,8 +127,16 @@ Four-bit loading reduces weight memory, but input processing, attention and gene
 also need GPU memory. Loading successfully therefore does not establish that every
 prompt length will fit. The failure is not evidence that the Chroma index needs rebuilding.
 
-Next: investigate a lower-memory execution path, record and test any code change,
-then repeat all pilot conditions consistently. Preserve the original failed attempt.
+Subsequent candidate execution at `51386e3` used `llm.attention_backend=efficient_sdpa`
+in all four conditions and generated all eight answers without a memory error.
+The setting is opt-in; default `auto` remains unchanged. Manifests record the selected
+path and resolved model revision, and cache keys prevent cross-path answer reuse.
+The repeat pilot covered two questions from one development capture. One answer
+mixed a technique list with NONE and needs Michael's private review; no parser or
+prompt was changed. Backup upload needed a shorter-title metadata recovery, then
+all 25 file hashes passed on restore and on Xin's Mac. The GPU session is off.
+
+Preserve the original failed attempt and the recovery records.
 Only after the pilot passes and is reviewed should we run all 48 development questions
 at both budgets and conditions: 192 answers. Xin and Michael then review results to
 freeze settings before the 59-capture test-index build and held-out evaluation.

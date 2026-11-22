@@ -5,7 +5,7 @@ request is made again, the saved response is returned and the model is not calle
 re-analysis then cost no GPU time or API money.
 
 Why the key matters for the study. The key covers everything that can change an answer: model, adapter,
-quantization, prompt, system text, answer-length limit, temperature and seed. Two conditions that differ
+quantization, attention backend, prompt, system text, answer-length limit, temperature and seed. Two conditions that differ
 in any of these can never share a cached answer. This protects the comparison between the frozen and the
 LoRA/PEFT-adapted model, which must differ in the adapter only (D7, D17).
 
@@ -47,7 +47,7 @@ class CachedClient:
     know whether a cache is in use. On a cache hit it returns the stored response. Otherwise it calls the
     wrapped client, stores the response under cache_key(...) and returns it.
 
-    `identity` holds the model, adapter and quantization of the wrapped client. They enter every key.
+    `identity` holds the model, adapter, quantization and attention backend. They enter every key.
 
     Storage is one file per key. Author to confirm: the earlier version of this note left open whether
     one append-only JSONL file would be better, because it is simpler to sync to Drive.
@@ -59,7 +59,7 @@ class CachedClient:
         # Create the cache directory if it does not exist yet.
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.identity = dict(identity)
-        # The three identity values that go into every key.
+        # The execution identity values that go into every key.
         self.model = str(identity.get("model", ""))
         self.adapter = identity.get("adapter")
         self.quantization = identity.get("quantization")

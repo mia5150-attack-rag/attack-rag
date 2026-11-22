@@ -19,6 +19,7 @@ from uuid import uuid4
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
+DATASET_TITLE = "Attack RAG private efficient Qwen dev pilot"
 
 
 def evaluation_command(root: Path, system: str, budget: int) -> list[str]:
@@ -95,7 +96,7 @@ def main() -> int:
         hashes = package_opaque(upload, inputs)
         ref = "xindmia/attack-rag-dev-efficient-pilot-" + uuid4().hex[:8]
         (upload / "dataset-metadata.json").write_text(json.dumps({
-            "id": ref, "title": "Attack RAG private efficient attention development pilot",
+            "id": ref, "title": DATASET_TITLE,
             "licenses": [{"name": "other"}],
             "description": "Private development pilot evidence and diagnostics. No collaborators. Not for the blinded query author. Retain upstream terms; no additional license grant.",
         }))

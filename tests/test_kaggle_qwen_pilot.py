@@ -10,6 +10,10 @@ pilot = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pilot)
 
 
+def test_dataset_title_meets_kaggle_metadata_limit():
+    assert 6 <= len(pilot.DATASET_TITLE) <= 50
+
+
 @pytest.mark.parametrize("system", ["unguided", "rag"])
 @pytest.mark.parametrize("budget", [3000, 6000])
 def test_same_candidate_and_cap_for_all_pilot_conditions(system, budget):

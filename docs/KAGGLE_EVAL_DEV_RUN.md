@@ -2,7 +2,15 @@
 
 For Xin and Michael (handoff item 26). Written 2026-11-21 by Michel with an AI assistant, from the code on `main`.
 
-**Status on 2026-11-22: Kaggle preflight passed; real-model pilot incomplete.**
+**Latest status on 2026-11-22: the efficient-attention candidate generated all eight
+pilot answers at `51386e3`.** Both 6,000-token conditions completed without a memory
+error on the two tested questions. These questions cover only one dev capture;
+the full 48-question comparison remains pending. One answer mixed a technique list
+with NONE and needs Michael's private review. Private backup recovery succeeded
+after shortening an overlong Dataset title; all 25 restored file checksums passed
+on Kaggle and Xin's Mac. The GPU session is off. Budget/cap are not frozen.
+
+**Earlier automatic-path pilot:**
 At the execution pin below, setup passed 276 tests with one warning, index/input
 preflight completed seven capture audits and 192 retrieval checks, and Qwen generated
 two answers per condition at 3,000 evidence tokens. The no-retrieval pilot at 6,000
@@ -18,10 +26,13 @@ SFT/LoRA is out of scope (D13). The pilot and all four development runs need onl
 existing seven-capture Dataset. Do not build or inspect the 59 test captures for the pilot;
 the Kaggle indexer blocks them until the configuration freeze (D5).
 
-**Development preflight code pin:** `7e35b6222e51bb829a7edfe879f4c86ff7702b92`.
-This includes the local runbook fixes and compatibility helper. It is not a frozen
-test-run configuration or a claim of Kaggle acceptance. Later fixes require a new
-recorded pin and fresh or explicitly resumed runs.
+**Candidate generation execution pin:** `51386e3a9c71ad978ec114449d7b6329ca511dbc`.
+Use this exact pin to resume the eight-answer candidate pilot without changing its
+identity, with `llm.attention_backend=efficient_sdpa` in every command. It is not
+a frozen test configuration. The automated new-pilot helper at this historical
+pin has the overlong backup title noted above; use the subsequent title-fix commit
+for a new automated attempt, or the recorded metadata-only recovery for this one.
+Later generation-code changes require fresh runs at a new recorded pin.
 
 What this run is: the first answers of the two model conditions, no-retrieval and RAG, on the 7 development
 captures (48 queries of the main set), scored and compared. It is also where the token budget is chosen: D12
@@ -41,6 +52,7 @@ tuning options are in `RAG_ARM.md`.
 | 2026-11-22, Xin with an AI assistant | `28d7fe2` | Recorded the exact development code pin and restore-cell assignments so teammates use a reproducible version rather than moving `main`. | Documentation change; development pin remains `7e35b6222e51bb829a7edfe879f4c86ff7702b92`. Not a test-configuration freeze. |
 | 2026-11-22, Xin with an AI assistant | Execution `7e35b62`; diagnostic additions not yet committed | Recorded actual Kaggle preflight, four generated pilot answers and the 6,000-token attention-memory failure. Added a synthetic attention probe to investigate kernel feasibility before changing generation. | Private backup restored with 21 checksums verified. Full local suite: 285 passed, 1 skipped; probe guards and existing client unit tests: 13 passed. Probe not yet run on Kaggle; no model execution fix adopted. |
 | 2026-11-22, Xin with an AI assistant | Diagnostic execution `502667c` | Published the guide, draft freeze review and synthetic probe; ran the probe on Kaggle T4 at lengths 64 and 6,500. | All four synthetic operations completed with finite output. At 6,500, automatic GQA peaked at 10.51 GiB allocated versus 0.216 GiB for explicit KV repetition plus efficient SDPA. Small reference comparison passed. Downloaded ZIP checksum matched; session stopped. Full Qwen pilot still pending; no generation fix or freeze adopted. |
+| 2026-11-22, Xin with an AI assistant | Candidate execution `51386e3`; subsequent storage-title fix | Added opt-in efficient attention, mask registration, cache isolation, execution facts and the committed pilot launcher. Retested all four conditions in new run folders. | Kaggle setup: 303 passed, one warning. Preflight: 7 capture audits / 192 searches. All 8 pilot answers generated; one format conflict flagged. Upload initially failed on title length; metadata-only recovery saved/restored 25 verified files. No full sweep, test processing or freeze. |
 
 For later changes, record the date, contributor, commit, what changed, why, and whether
 the check was local or executed on Kaggle. Record failed attempts and fixes as well as
@@ -76,7 +88,7 @@ Use the clone/setup cell of `KAGGLE_D36_RESTORE.md` section 1. Before executing 
 `scripts/verify_d36_source_compatibility.py`, and set
 `ALLOW_D36_COMMENT_COMPATIBILITY = True`. Set your own GitHub Secret name as needed.
 For this preflight, edit those assignments **inside the restore clone cell** to
-`COMMIT = "7e35b6222e51bb829a7edfe879f4c86ff7702b92"` and
+`COMMIT = "51386e3a9c71ad978ec114449d7b6329ca511dbc"` and
 `ALLOW_D36_COMMENT_COMPATIBILITY = True`; do not execute the old assignments afterward.
 That cell already installs packages, runs the tests and prepares the storage client;
 do not install a second time. Then change to the checkout it actually created:
@@ -186,8 +198,9 @@ after any code/settings change.
 ### Pilot and full run commands
 
 **Efficient attention candidate:** the default `llm.attention_backend=auto` is
-unchanged. For the next pilot only, use `llm.attention_backend=efficient_sdpa` in
-every condition. This registers an explicit attention function and the standard
+unchanged. The repeat pilot used `llm.attention_backend=efficient_sdpa` in every
+condition. Retain it when resuming that comparison after Michael's format review;
+do not mix execution paths. This registers an explicit attention function and the standard
 SDPA mask through Transformers 5.0.0's public interfaces, repeats KV heads, and
 permits only PyTorch's efficient kernel. Unsupported execution fails rather than
 falling back silently. Manifests record the requested/selected implementation and
@@ -201,8 +214,10 @@ to the launcher process from Kaggle Secrets; ordinary model children do not
 inherit it. It requires the locked environment to be installed and tested first.
 The helper does not run the full sweep or test split. A failed attempt is retained
 and backed up when storage is available. Do not reuse the Nov 22 automatic-path
-pilot folders for this changed implementation. This candidate is not adopted or
-GPU-validated for full Qwen merely because its local tests pass.
+pilot folders for this changed implementation. The candidate passed the eight-answer
+Qwen pilot at `51386e3`, not every development prompt. Record its selection explicitly
+for the full comparison; no team freeze is implied. That execution's backup title
+was too long; use the later storage-title correction for a new automated attempt.
 
 After the dry runs pass, run two questions per arm at each budget first. These are actual
 model calls, not dry runs, and use Qwen's tokenizer. Reuse explicit run folders for the full
@@ -217,6 +232,8 @@ RUN_DIRS = {}
 def evaluation_command(system, budget):
     command = [sys.executable, "scripts/run_eval.py", "--system", system, "--split", "dev",
         "--override", f"retrieval.context_token_budget={budget}",
+        "--override", "llm.attention_backend=efficient_sdpa",
+        "--override", "llm.max_tokens=512",
         "--override", f"paths.processed={PROCESSED}",
         "--override", f"paths.runs={RUN_ROOT}"]
     if system == "rag":

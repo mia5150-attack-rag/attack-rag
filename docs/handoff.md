@@ -14,6 +14,29 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-22, Xin: real Qwen pilot and memory recovery)
+
+- Qwen candidate at clean commit `51386e3` generated all eight planned pilot
+  answers (two questions from one dev capture, four arm/budget conditions).
+  Both 6,000-token conditions ran without the earlier attention-memory failure.
+  This is not the full 48-question/seven-capture development comparison.
+- Candidate override: `llm.attention_backend=efficient_sdpa`; default stays `auto`.
+  Manifests record requested/selected attention, model revision and configuration.
+  Cache keys isolate execution paths. Use new folders after changing code/settings.
+- Same Qwen model, 4-bit, seed 42, temperature 0, 512-token answer cap and unchanged
+  index. No answer hit the cap; this small sample does not freeze D40.
+- Michael: please review the one output-format conflict (a technique list together
+  with NONE) privately. Xin verified headings and parser count consistency. No
+  parser/prompt change or manual answer correction was made. Michel sees pooled
+  findings only; no answer text or evidence IDs are included here.
+- Private backup `xindmia/attack-rag-dev-efficient-pilot-6866109e/1`: downloaded
+  and all 25 checksums verified on Kaggle and independently on Xin's Mac. Initial
+  upload failed on a 56-character title; shorter-title metadata recovery succeeded
+  with zero new model calls. Both failure and recovery records are preserved.
+- GPU session stopped. Full comparison, budget/cap freeze, 59-capture Kaggle index
+  and final held-out evaluation remain open, in that order. See the freeze review
+  and development runbook; no held-out events were processed in this work.
+
 ### Update (2026-11-22, Xin: development evaluation preflight)
 
 - Pulled main through `a0877c3`. Xin confirms SFT is out of scope at present.

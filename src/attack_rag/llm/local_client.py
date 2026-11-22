@@ -159,8 +159,8 @@ class LocalClient:
                  temperature: float = 0.0, seed: int | None = None) -> LLMResponse:
         """Generate one answer and return it with the model's name and the token counts.
 
-        With temperature 0 the model always picks the most likely next token, so the answer is
-        deterministic.
+        Temperature 0 uses greedy token selection. Hardware, kernel and library
+        changes can still change numerical results, so record the execution path.
         """
         if max_tokens <= 0:
             raise ValueError("max_tokens must be positive")
