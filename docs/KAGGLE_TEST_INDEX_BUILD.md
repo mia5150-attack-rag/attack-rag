@@ -1,5 +1,46 @@
 # Build and preserve the test capture index on Kaggle
 
+## Unattended restart — use this execution mode
+
+The Nov 22 interactive attempt reached 312,320 parts before an inactivity/session
+interruption. Reconnecting produced a fresh host with no checkout, run folder,
+scratch inputs or build-process variable. The count in the old output was stale;
+no completed test artifact or resumable checkpoint was recovered. The empty
+replacement GPU session was stopped. An executing interactive cell and an open
+browser were not sufficient protection in that attempt.
+
+Xin authorized restarting as a **dedicated owner-private notebook**, not by running
+all cells in the shared mixed trial notebook. Use Save Version → Save & Run All,
+which starts a separate top-to-bottom execution. Confirm the saved-version job
+is running before closing the browser; local Mac uptime is not required for the
+cloud computation. Kaggle quota/session limits still apply.
+
+The notebook must clone a named clean commit, run setup_gpu_host.sh, then execute
+`scripts/run_kaggle_test_index_unattended.py` in the foreground. Supply the GitHub
+and private backup credentials from enabled Kaggle Secrets only. Pass
+MIGRATION_KAGGLE_TOKEN privately to the wrapper; it removes the variable before
+build/validation children and supplies it only to isolated storage children.
+
+The wrapper calls the Stage 1 builder, then
+`scripts/validate_test_index_integrity.py`: all 59 capture event-ID sets, source
+hashes, cleaning/count reconciliation, provenance token limits, and deterministic
+first/two/last-event samples of stored text/metadata/vector shape and normalization.
+There are no evaluation queries, labels, relevance checks or Qwen calls. Integrity
+sampling is not exhaustive text/vector verification or a retrieval-quality claim.
+It saves the quiescent index, cleaned inputs and receipts into a **new private
+xindmia Dataset**, downloads its exact version, checks every file hash and opens
+the restored Chroma in another process for repeated engineering acceptance.
+
+Only `STAGE1_SUCCESS` with `status=completed` and `backup_verified=true` means this
+workflow passed. Build completion alone is insufficient. Preserve the owner-private
+notebook output, including final status and checksums; do not attach it to the
+shared trial notebook or add Michel as an evidence reader. A failure must remain a
+failure, with its logs retained; do not rerun to obtain a preferred result.
+
+The dedicated saved run is prepared next; preparation/tests alone do not establish
+that a Kaggle version was launched. Record the exact notebook/version, execution
+commit and observed runtime outcome in the handoff after actual submission.
+
 ## Current Stage 1 authorization — 2026-11-22
 
 Xin explicitly authorized proceeding without waiting for Michael. No other

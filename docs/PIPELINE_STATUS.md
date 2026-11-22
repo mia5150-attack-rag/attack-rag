@@ -5,6 +5,21 @@ Snapshot: 2026-11-22. This is the current-status summary; detailed measurements 
 and team approvals in [DECISIONS](DECISIONS.md). Update this file when a milestone changes.
 No production-readiness or attribution-accuracy claim is implied by a completed engineering step.
 
+## Test-index attempt interrupted; unattended recovery prepared — 2026-11-22
+
+The interactive Stage 1 build at `de22a79` is **not running or complete**. Last
+confirmed output was 312,320 parts. An inactivity warning/reconnect led to a fresh
+session: checkout, run directory, scratch inputs and process variable were absent.
+No successful test Dataset or checkpoint was recovered. The empty replacement
+GPU session was stopped. Earlier launch/progress entries below are historical,
+not the present job state.
+
+Xin approved restarting via a dedicated owner-private Save & Run All notebook.
+The new foreground wrapper includes engineering-only acceptance, private backup,
+all-file checksum verification and restored-store acceptance. This is preparation,
+not a claimed saved-run launch or result. No Qwen/test scoring; development index
+unchanged. See KAGGLE_TEST_INDEX_BUILD.md for the recovery procedure.
+
 ## Current Qwen pilot status — 2026-11-22
 
 - Stage 1 follow-up: Xin authorized the separate 59-test-capture engineering build

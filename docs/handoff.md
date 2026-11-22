@@ -14,6 +14,20 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Interactive interruption and unattended recovery (2026-11-22, Xin)
+
+- The `de22a79` interactive build did not finish. Last confirmed count: 312,320
+  parts. After an inactivity warning, the reconnected host lacked the checkout,
+  run directory, scratch directory and process variable. Old cell output was stale.
+  No successful test-index backup or checkpoint was recovered. Empty replacement
+  GPU stopped. Do not report the old launch as still running or accepted.
+- Xin authorized a dedicated owner-private unattended Save & Run All restart.
+  Added a foreground wrapper and engineering-only validator, with new private
+  Dataset upload, version-pinned download, all-file hashes and restored-store
+  checks. Local tests pass; Kaggle submission/outcome must be recorded separately.
+- No research recipe or test-evaluation permission changed. The saved seven-dev
+  index remains unchanged. No raw evidence or answers are included in this handoff.
+
 ### Stage 1 launch (2026-11-22, Xin)
 
 - Kaggle launched clean commit `de22a79ed4ad33eec98cc3d7a44231836501f5ea`.
