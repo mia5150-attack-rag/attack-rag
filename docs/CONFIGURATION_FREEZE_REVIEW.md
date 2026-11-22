@@ -1,9 +1,14 @@
-# Configuration freeze agreements for team review
+# Two-stage configuration freeze: index build, then evaluation
 
 Draft for Xin, Michael and Michel, prepared 2026-11-22. This checklist brings together
 the agreements needed before the 59-capture Kaggle index build and final evaluation.
-**It does not freeze settings or record approval on anyone's behalf.** Xin can add
-assumptions below; the team records accept, revise or defer against each open item.
+**Xin approved all Stage 1 policy items on 2026-11-22:** settings I1–I7,
+the two-stage build order, engineering-only checks before Stage 2, and Xin's
+ownership of the test-index build, integrity validation and private backup/restore.
+This records
+Xin's approval only, not approval on behalf of Michael or Michel. Query-time and
+evaluation settings remain open for development discussion. Index execution still
+requires the clean build record, engineering checks and team confirmation below.
 
 [DECISIONS.md](DECISIONS.md) remains the authoritative decision log. This document
 is the review checklist, not a replacement or a new interpretation of settled rules.
@@ -16,7 +21,39 @@ what Qwen sees, and how its answers are scored. We can compare alternatives on t
 seven development captures; we must not choose a recipe because it scores better
 on the 59 test captures. A capture is one recorded attack exercise containing many
 events, not one individual log event. Decision IDs below are references, not a
-substitute for the explanation. **Suggested settings are not final decisions.**
+substitute for the explanation. **Stage 1 freezes the index recipe; Stage 2 freezes
+the experiment.** Pending evaluation proposals are not final decisions.
+
+## New sequencing requested by Xin
+
+1. **Stage 1 — pre-index freeze:** lock cleaning, included fields, chunking,
+   embedding model/token limits, vector representation, timestamp metadata and
+   development/test artifact separation. Prepare and build the 59-capture index
+   once the build authorization and reproducibility record are complete.
+2. **Continue development only:** discuss and test evidence budgets, answer caps,
+   prompts, retrieval depth/ranking, query text, generation settings and packing
+   using the seven development captures. These do not normally require new vectors.
+3. **Stage 2 — evaluation freeze:** record all final query-time settings and the
+   scoring/check plan before any test retrieval-quality inspection or generation.
+
+Test indexing is an engineering operation, not permission to tune on test data.
+Before Stage 2, allow counts, schema/provenance checks, token-limit checks, file
+hashes and backup/restore integrity checks only. Do not inspect test search answers,
+raw evidence examples or scores to choose settings. Preserve failures; do not
+silently alter the frozen recipe to accommodate a test capture.
+
+**Coordination note:** the existing D19/build runbook used an overall freeze before
+test indexing. Xin requests replacing that sequence with these two gates. Michael's
+confirmation and the corresponding decision-log/runbook amendment are still needed;
+this document does not claim the whole team already approved the change.
+
+**Subsequent execution authorization (2026-11-22):** Xin explicitly instructed
+proceeding with the Stage 1 build without waiting for Michael. For this build,
+Michael's confirmation is no longer a launch prerequisite at Xin's direction;
+it remains unreceived and must not be claimed. The index-only authorization is
+`configs/index_freeze.json`. Engineering gates still apply, and Stage 2 remains
+closed. Earlier pending-confirmation wording below is retained as review history,
+not as the current launch gate. See the D19 amendment in DECISIONS.md.
 
 ## Existing agreements
 
@@ -27,26 +64,27 @@ Raise an explicit amendment if the team wants to change them.
 | --- | --- | --- |
 | Study conditions | Keyword baseline, no-retrieval Qwen and RAG Qwen. SFT/LoRA excluded; Xin also confirmed this in the Nov 22 discussion. | D13; handoff |
 | Split | Seven development captures and 59 test captures; split by capture. No training split. Use development data for choices, then the held-out test under the frozen configuration. | D5 |
-| Build order | Development first; build the 59-capture Kaggle index after the configuration freeze. | D19 |
+| Build order | Previously: build the test index after the overall freeze. Xin now requests a pre-index freeze followed by a separate evaluation freeze, as explained above. Team confirmation of the sequencing amendment remains pending. | D19; Xin, Nov 22 |
 | Reference platform | Kaggle T4; one visible GPU per job. Named clean commits, package records and run manifests. The earlier separate 20-hour project cap was removed; account quota still applies. | D19, D20; handoff Nov 8 |
 | Label separation | No label-derived answers in indexed evidence or prompts; scoring reads the ground truth separately. | D4, D37 |
 | Blinding | Xin and Michael inspect evidence and make prompt/retrieval choices. Michel reviews pooled results and methodology, not raw outputs or prompt tuning. | D6 |
 | Canonical timestamps | Use Sysmon's `UtcTime` as UTC. For other events with `@timestamp`, apply the already measured offset for that capture and host from `configs/timestamp_offsets.json`. If no accepted offset exists, leave canonical time unknown rather than guessing. Retain original timestamp fields. Do not remeasure offsets to tune from held-out evidence. | D36; details below |
 
-## Index settings to confirm
+## Stage 1 — pre-index settings frozen by Xin
 
-These settings determine the data representation or vectors. They are implemented
-in the development index, but implementation alone is not team acceptance of every
-choice. The proposal is to retain them unless development evidence warrants a change.
+These settings determine the data representation or vectors. Xin accepts the values
+below for the next index build. Implementation alone was not approval; this explicit
+request records Xin's approval. Michael's confirmation and operational acceptance
+remain separate. Any later change needs an impact review and a new artifact version.
 
-| Item | Suggested agreement | Reason and remaining check |
+| Item | Pre-index value accepted by Xin | Reason and remaining check |
 | --- | --- | --- |
 | I1 Cleaning and fields | Retain cleaned-event-v1 and the current expanded field allowlist in FIELD_POLICY.md. | Keep the two conditions on the same cleaned evidence basis; validate newly prepared development inputs against the saved index. |
-| I2 Chunk unit | Retain cleaned-expanded-v1: one event, split into parts when oversized, preserving references and repeated context. | Reuses the tested index. D9 remains open; confirm this explicitly rather than treating it as already adopted. |
+| I2 Chunk unit | Retain cleaned-expanded-v1: one event, split into parts when oversized, preserving references and repeated context. | Xin accepts this representation for the build. Record Michael's confirmation against the still-open chunk-policy decision D9; do not infer retrieval quality from build acceptance. |
 | I3 Embedding token limits | Keep MiniLM's 256-token total input limit and the current 128-token repeated-context allowance. | Avoid silent embedding truncation. These are not Qwen evidence-budget values. |
 | I4 Embedding model | Keep all-MiniLM-L6-v2, snapshot `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, 384 dimensions. | Actual development embedder; D0b still allows model-choice review. A different embedder requires a new index. |
 | I5 Vector store | Retain Chroma, normalized vectors, cosine metric and capture-scoped retrieval. | Match the development configuration; no cross-capture evidence in a question's context. |
-| I6 Time handling | Apply the agreed timestamp conversion described above to test cleaning and index metadata; retain events whose canonical time is unknown and preserve original fields. Suggested first evaluation: do not exclude evidence solely because its timestamp falls outside a query window. | Frozen question windows and corrected clocks are not fully reconciled. The no-time-filter choice needs explicit approval; agreeing on timestamp conversion did not approve filtering. |
+| I6 Timestamp metadata | Apply the agreed timestamp conversion described above to test cleaning and index metadata; retain events whose canonical time is unknown and preserve original fields. | This freezes stored timestamp handling only. Whether to apply a query-time window is a separate open choice, E10. Do not drop unresolved events during indexing. |
 | I7 Test index separation | Build a separate 59-capture index and private versioned Dataset; preserve the seven-capture artifact. | Keeps development and test scope distinguishable and avoids overwriting the accepted artifact. |
 
 Changing cleaning, field selection, chunking or the embedding model normally requires
@@ -78,10 +116,12 @@ hosts. Original timestamps remain in evidence text; corrected time is index meta
 
 MiniLM and Qwen use different tokenizers, so their token counts are not interchangeable.
 
-## Evaluation settings to choose
+## Stage 2 — query-time and evaluation settings open for discussion
 
 The shared settings apply equally to no-retrieval and RAG. They do not automatically
-change the saved vectors, but they must be fixed before interpreting held-out scores.
+change the saved vectors, but they must be fixed before test searches are inspected
+for relevance or held-out generation/scoring starts. They do not block a separately
+authorized Stage 1 index build. Existing adopted scoring rules remain in force.
 
 | Item | Suggested agreement | Evidence or decision still needed |
 | --- | --- | --- |
@@ -94,11 +134,14 @@ change the saved vectors, but they must be fixed before interpreting held-out sc
 | E7 No-retrieval sampling | Retain sample_seed 42 and one fixed sample per capture at each budget. | Confirm that this is the intended comparison. Variation across other seeds is not measured and must not be inferred. |
 | E8 Search-query text | Retain the full frozen question as the search query for the first comparison. | Candidate-list effects are an open methodological issue; do not add query rewriting for selected questions only. |
 | E9 Scoring and final run | Compare predicted ATT&CK technique sets with the answer keys; report precision, recall and F1, exact/sub-technique and parent-level results, and capture-level averages. Use the answer-resolution and scoring rules explained below. Do not select a better test rerun. | Existing scoring agreements and proposed additional checks have different statuses; see below. Michael's scorer review and remaining issues need a recorded disposition. |
+| E10 Query-time window | Suggested first evaluation: do not apply a hard time-window filter. Decide on development data. | Frozen query windows and canonical clocks are not fully reconciled. This is not part of the stored timestamp freeze; any chosen filter must retain an explicit policy for unknown canonical times. |
 
 Changing the Qwen evidence budget, answer cap or prompt does not itself require
 re-indexing. Changing retrieval ranking generally changes query-time behavior rather
 than stored vectors, although methods needing extra data structures require their own
-build work. The current D19 order still waits for the overall freeze before test indexing.
+build work. Any new method that requires different indexed text, embeddings or
+additional stored structures reopens the affected Stage 1 settings; it is not merely
+a query-time adjustment. The new two-gate sequencing awaits team confirmation.
 
 ### Observed evidence for the budget and answer cap review
 
@@ -237,7 +280,9 @@ The study arms and split are agreed, but this checklist does **not** yet choose 
 retrieval with 50 candidates as the final method, settle the evidence-unit difference,
 or approve a final prompt. The table's “retain” wording is a recommendation to review,
 not evidence of approval. Xin and Michael should record the chosen value and reason
-after development checks; the review-response fields below stay pending until then.
+after development checks. Stage 1 has Xin's approval; Stage 2 choices and other
+reviewers' approvals remain pending. The attention execution backend is also not
+frozen: record the selected backend consistently with the final generation settings.
 
 ## Assumptions for Xin to provide
 
@@ -264,37 +309,57 @@ entire checklist approved because one reviewer accepts a subset.
 
 | Item or group | Review response and selected value | Reviewer and date | Follow-up |
 | --- | --- | --- | --- |
-| I1–I7 | Pending; list any exceptions individually | Pending | Index policy confirmation |
+| I1–I7 | Accepted by Xin: retain the values in Stage 1; I6 covers metadata only, not time filtering | Xin, 2026-11-22 | Michael confirmation; pin policy/config hashes and clean build commit |
+| Two-stage build order | Approved by Xin: index after Stage 1; subsequently authorized proceeding without waiting for Michael | Xin, 2026-11-22 | D19 amendment and runbook updated; Michael approval not received or claimed |
+| Pre-Stage-2 validation boundary | Approved by Xin: counts, schema/provenance, token limits, hashes and backup/restore checks only; no test relevance review, Qwen answers or scores | Xin, 2026-11-22 | Carry this restriction into the build procedure and acceptance record |
+| Stage 1 ownership | Approved by Xin: Xin runs the test-index build, engineering validation and private backup/restore checks | Xin, 2026-11-22 | Confirm schedule, quota, storage and access before execution |
 | E1 | Pending | Xin and Michael; date pending | Development budget comparison |
 | E2 | Pending | Xin and Michael; date pending | Cap-hit and completeness review |
-| E3–E9 | Pending; list any exceptions individually | Pending | Remaining evaluation choices |
+| E3–E10 | Open for discussion; list choices individually | Pending | Development-only review; do not reopen adopted scoring rules implicitly |
 | Xin's assumptions | Pending | Pending | Add and review assumptions |
 
-Operational ownership and timing still need agreement:
+Operational ownership and timing are recorded below. Xin has accepted Stage 1
+ownership; other assignments and the build schedule still need confirmation:
 
 | Work | Proposed owner | Confirmed owner and date |
 | --- | --- | --- |
 | Kaggle development run and private backups | Xin, with Michael reviewing model/evidence behavior | Pending |
 | Budget, cap and prompt/retrieval freeze | Xin and Michael; Michel records pooled methodology decisions | Pending |
-| Test-index build, engineering acceptance and restore checks | Xin | Pending |
+| Test-index build, engineering acceptance and restore checks | Xin | Accepted by Xin, 2026-11-22; schedule pending |
 | Held-out generation and private output review | Xin/Michael, to allocate | Pending |
 | Pooled report tables and write-up | Michel, with team review | Pending |
 
-## Freeze checklist
+## Stage 1 checklist — before test indexing
+
+- [x] Xin approves all Stage 1 policy items: I1–I7, two-stage sequencing, engineering-only validation before Stage 2, and Xin's build/validation/private-backup ownership (2026-11-22).
+- [x] Xin explicitly authorizes launch without waiting for Michael; D19 amendment records actual authority, not fabricated team approval.
+- [x] Reconcile KAGGLE_TEST_INDEX_BUILD.md with Stage 1 authorization; historical full-evaluation approval cells are superseded for this run.
+- [x] Commit index-only authorization in configs/index_freeze.json: scope, actual authorizer/date, locked-package file and policy/config hashes, embedding revision, timestamp-offset table hash and split hash. E1–E10 remain open.
+- [ ] Record full clean execution commit and actual package/runtime facts in the build's private build-receipt.json at launch.
+- [ ] Validate regenerated development representation and the MiniLM token-limit checks against the chosen recipe.
+- [ ] Confirm GPU quota, disk headroom, owner, private Dataset access and backup/restore plan.
+- [ ] Build a separate 59-capture artifact; record counts, runtime, GPU and integrity receipts without test relevance inspection.
+
+Stage 1 acceptance is not retrieval-quality or accuracy acceptance. Engineering
+failures require documented investigation; a policy change requires explicit review
+and, where necessary, a rebuilt index and repeated development checks.
+
+## Stage 2 checklist — before held-out retrieval review and evaluation
 
 - [x] Development plumbing checks and eight-answer real-model pilot executed on Kaggle; format conflict remains flagged for review.
 - [ ] Full 48-question development comparison at both budgets, with timing/memory and output-cap records.
 - [ ] Retrieval/evidence limitations reviewed; unresolved issues have an explicit disposition.
-- [ ] Index settings I1–I7 confirmed or amended; evaluation choices E1–E9 recorded individually.
+- [ ] Evaluation choices E1–E10 and attention backend recorded individually; any impact on Stage 1 assessed.
 - [ ] Xin's supplied assumptions reviewed, with limitations recorded rather than treated as facts.
 - [ ] Xin and Michael explicitly approve selected settings; approvals and date recorded in DECISIONS.md.
 - [ ] Complete freeze record, file hashes and clean code commit recorded; no placeholder values.
 - [ ] GPU quota, storage headroom, owners, private Dataset access and run schedule confirmed.
 
-Only then proceed with the test-index build and its engineering validation. Preserve
-failed attempts and receipts. A post-freeze executable fix or method change requires a
-recorded review of its effect and whether development checks must be repeated; do not
-quietly tune against held-out results.
+Only after Stage 2 proceed with held-out retrieval-quality review, Qwen generation
+and scoring. The index may already have been built under Stage 1. Preserve failed
+attempts and receipts. A post-freeze executable fix or method change requires a
+recorded review of its effect and whether development checks must be repeated; do
+not quietly tune against held-out results.
 
 ## Related documents and revision history
 
@@ -316,3 +381,23 @@ status, configuration value or approval changed.
 including the 6,000-token attention-memory failure and the unrun RAG condition.
 Budget and answer-cap decisions remain pending; no quality conclusion or freeze
 approval follows from this incomplete pilot.
+
+2026-11-22: At Xin's explicit request, split the freeze into an index-recipe gate
+and a later evaluation gate. Recorded Xin's approval of I1–I7 only; moved query-time
+filtering to open item E10. Other reviewers' approvals, the build-order amendment
+and execution prerequisites remain pending. No index build, configuration mutation,
+team-wide approval or GitHub publication performed by this documentation update.
+
+2026-11-22: Xin explicitly approved all Stage 1 items after reviewing the approval
+list. Extended the recorded approval beyond I1–I7 to include the two-stage build
+order, engineering-only validation boundary and Xin's operational ownership.
+Michael's confirmation, decision-log/runbook reconciliation and engineering
+prerequisites remain pending. Stage 2 settings are not approved by this action;
+no index build or evaluation was started.
+
+2026-11-22: Xin subsequently authorized executing Stage 1 without waiting for
+Michael. Recorded the index-only authorization separately from the still-open
+evaluation freeze. No other person's approval is inferred. The launch procedure
+now checks frozen input hashes, exact clean commit, test-only scope and disk space;
+it suppresses the indexer's smoke query. Build completion, acceptance and backup
+remain distinct statuses and are not claimed by this approval.

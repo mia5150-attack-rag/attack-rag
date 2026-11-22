@@ -14,6 +14,18 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Stage 1 build preparation (2026-11-22, Xin)
+
+- Xin authorized the separate 59-capture index build without waiting for Michael;
+  this is recorded in the D19 execution amendment and configs/index_freeze.json.
+  It is not team-wide approval or permission to evaluate the held-out questions.
+- Prepared scripts/run_kaggle_test_index.py: frozen-input hashes, exact clean
+  commit, 59-test scope, cleaning reconciliation, one visible T4 and disk gate.
+  Added --skip-smoke-query so this build cannot retrieve held-out evidence at exit.
+- Build status is distinct from engineering acceptance and verified private backup.
+  Preserve the seven-capture Dataset. Kaggle launch still needs storage preflight;
+  Xin reports 28h 31m GPU quota remaining. No build completion claimed here.
+
 ### Session close (2026-11-22, Xin: pilot receipts and notebook publication)
 
 - Code and pooled pilot findings are published at `c8ab66c`; generation itself

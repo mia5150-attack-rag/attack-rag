@@ -55,6 +55,8 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("data/processed/cleaned_index"))
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--query", default="What activity occurred on the host?")
+    parser.add_argument("--skip-smoke-query", action="store_true",
+                        help="Engineering-only build: do not retrieve evidence after indexing")
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("batch-size must be positive")
@@ -206,6 +208,10 @@ def run_index(args, files, directory, model_name, revision):
         state["elapsed_seconds"] += round(time.monotonic() - started, 2)
         state.pop("error", None)
         save_json(checkpoint, state)
+    if getattr(args, "skip_smoke_query", False):
+        print(json.dumps(state, indent=2), flush=True)
+        print("Engineering-only build complete; no smoke query executed", flush=True)
+        return
     reopened = ChromaStore(str(directory / "chroma"), "cleaned_events")
     scoped = state["captures"][:1]
     hits = retrieve(args.query, embedder, reopened, 5, scoped)

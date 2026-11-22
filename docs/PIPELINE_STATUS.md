@@ -7,6 +7,11 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 ## Current Qwen pilot status — 2026-11-22
 
+- Stage 1 follow-up: Xin authorized the separate 59-test-capture engineering build
+  without waiting for Michael; no other teammate's approval is claimed. The
+  index-only receipt and launcher are prepared; live launch/acceptance are not
+  yet claimed. Reported quota: 28h 31m remaining. Storage preflight remains required.
+  The evaluation freeze stays open; no test questions, Qwen calls or scores.
 - Publication status: code and pooled findings are on GitHub at `c8ab66c`.
   The shared Kaggle notebook handoff is in a saved draft. The approved code-only
   version save could not be completed because Safari controls returned

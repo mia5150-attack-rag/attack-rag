@@ -1,5 +1,37 @@
 # Build and preserve the test capture index on Kaggle
 
+## Current Stage 1 authorization — 2026-11-22
+
+Xin explicitly authorized proceeding without waiting for Michael. No other
+teammate approval is claimed. The D19 execution amendment and
+`configs/index_freeze.json` now govern this engineering-only build. Evaluation
+settings are not frozen; no test questions, Qwen generation or scoring are allowed.
+
+Use a clean, named commit containing the receipt, locked dependencies and the
+tested launcher. Confirm remaining GPU hours and at least 35 GiB free before launch:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 EXPECTED_COMMIT=<full-build-commit> \
+python scripts/run_kaggle_test_index.py \
+  --expected-commit <full-build-commit> \
+  --run-dir /kaggle/working/test-index-build-20261122-01
+```
+
+The launcher verifies frozen file hashes, exact 59-test scope, cleaning reports
+and checkpoint counts. It uses the pinned MiniLM on one T4, writes private logs,
+and disables the final smoke query. The build receipt records the actual commit
+and packages (the committed receipt cannot contain its own future commit hash).
+Exit status `built_not_accepted` means the build finished, **not** that validation
+and backup passed. Follow engineering acceptance and private backup below before
+using the artifact. Resume interrupted indexing only with the original paths,
+sources, code and environment; do not rerun the launcher over an existing run.
+
+The following original overall-freeze instructions are retained for history.
+Their full-evaluation approval template and launch cells are **superseded for
+this Stage 1 run**; do not fabricate those approvals or execute those cells.
+
+## Historical overall-freeze procedure (superseded launch gate)
+
 Xin prepares and runs this build after Xin and Michael freeze the development
 configuration. It creates a separate index for the **59 test captures** using the
 frozen cleaning, field, chunking and embedding rules. It does not replace the saved

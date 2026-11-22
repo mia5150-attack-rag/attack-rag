@@ -4,6 +4,22 @@ Status values: **settled** (in the proposal), **adopted** (used in the scaffold,
 **proposed** (needs a team decision), **open**. Record the date and outcome once decided. Do not delete superseded
 entries, mark them.
 
+## D19 execution amendment — 2026-11-22, authorized by Xin
+
+Xin approved Stage 1 I1–I7 and explicitly directed proceeding with the 59-capture
+Kaggle test-index build without waiting for Michael. This replaces the overall
+evaluation-freeze prerequisite **for this engineering build only** with the
+index-only recipe in `configs/index_freeze.json`. It does not claim Michael's or
+Michel's approval, settle open research choices, or change the held-out split.
+Before Stage 2, allow engineering integrity checks only: no test-query relevance
+review, Qwen generation, scoring or tuning. Preserve the seven-capture index.
+Record a clean named build commit, frozen source hashes, actual environment,
+runtime and private backup/restore acceptance. Stage 2 remains subject to the
+evaluation review in CONFIGURATION_FREEZE_REVIEW.md. The original D19 history
+below is retained; its overall-freeze build-order clause is superseded for this run.
+
+## Decision history
+
 | ID | Decision | Status | Notes |
 | --- | --- | --- | --- |
 | D0 | Dataset: Mordor/OTRF. BOTS dropped (about 16 GB against the roughly 10 GB retrieval guidance). | settled | Proposal Section 5 |

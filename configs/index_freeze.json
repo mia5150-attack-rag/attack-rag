@@ -1,0 +1,31 @@
+{
+  "status": "index_only_authorized",
+  "authorized_by": ["Xin"],
+  "authorized_date": "2026-11-22",
+  "authority_note": "Xin explicitly authorizes proceeding without waiting for Michael. No Michael or Michel approval is claimed.",
+  "scope": "59 test captures, separate private artifact; engineering checks only",
+  "evaluation_authorized": false,
+  "cleaning_policy": "cleaned-event-v1",
+  "chunk_policy": "cleaned-expanded-v1",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "embedding_max_tokens": 256,
+  "context_budget": 128,
+  "dimensions": 384,
+  "normalized": true,
+  "metric": "cosine",
+  "timestamp_policy": "D36-option-A-v1",
+  "sha256": {
+    "docs/FIELD_POLICY.md": "560aec7f077c186c6cd5036d84cb2727939b99a615ec6d9bc89651931ff59c32",
+    "docs/CHUNKING_POLICY.md": "574577a3bed3c327695b046b9a22c4e851c2732268f32cfa3628868818b5f033",
+    "configs/timestamp_offsets.json": "7a0096f88ea5917d615b557c82fab56b4ad0da7fd9f6a42a7cacb18749d1c1f2",
+    "data/eval/splits/split_v1.csv": "a3f376e58d83e8d89c14c88293918b1a7c3ffaaecd8a930364371078e06aa231",
+    "data/raw/otrf/MANIFEST.csv": "1b5d85d6258aaa3872194fba31634bfd59de3a8a2a4e11ab2dbc54f554a38c45",
+    "requirements-gpu.lock.txt": "625105f5c4a2c899a3f9278f1fba9b30d43b9277ab5776ba4b8eb2d691c72acd",
+    "src/attack_rag/ingest/clean.py": "e4658079c5607e1e98de55d80380e09a8e3751d08f9cfcbb937c0fcbb6387436",
+    "src/attack_rag/ingest/chunk.py": "5eac2282895af1ba98e3123f40d7669ef85d21d6415aeb24e9f482713fd26242",
+    "src/attack_rag/ingest/field_policy.py": "af0f54aed175bbdcca1cead28d9e736e022842141585b7b726abd3cbcffa4ef8",
+    "src/attack_rag/ingest/token_split.py": "f8832003d9c1b79b096dfe027d51b932537c79bc1f9404c5022b2ea6a8c1d14b",
+    "src/attack_rag/retrieval/embed.py": "fe8a83b9ab4e68dcc421d05c10f35d4271be8b7f0b33168b1aaf0a0ebbcbf8ab"
+  }
+}
