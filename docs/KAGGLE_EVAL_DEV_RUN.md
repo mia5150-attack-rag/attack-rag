@@ -10,6 +10,13 @@ with NONE and needs Michael's private review. Private backup recovery succeeded
 after shortening an overlong Dataset title; all 25 restored file checksums passed
 on Kaggle and Xin's Mac. The GPU session is off. Budget/cap are not frozen.
 
+**Notebook publication status:** the latest first-cell handoff is a saved draft,
+not a confirmed new version. Xin approved a code-only save, but Safari controls
+failed with `noWindowsAvailable` before it could be completed. Last observed
+version counter: 7. An editor should choose **Save Version → Quick Save → Never
+save output**, save, and verify the resulting version number. Do not select
+Save & Run All or attach private outputs; the backup Dataset is separate.
+
 **Earlier automatic-path pilot:**
 At the execution pin below, setup passed 276 tests with one warning, index/input
 preflight completed seven capture audits and 192 retrieval checks, and Qwen generated
@@ -47,6 +54,7 @@ tuning options are in `RAG_ARM.md`.
 
 | Date and contributor | Commit | Change and reason | Verification |
 | --- | --- | --- | --- |
+| 2026-11-22, Xin with an AI assistant | Documentation-only session close; generation pin unchanged | Recorded saved-draft versus saved-version status and the code-only publication procedure, to avoid treating an incomplete UI action as a completed handoff. | Draft saved and GPU off observed; new version unconfirmed after Safari control failure. No new model calls. |
 | 2026-11-21, Michel with an AI assistant | `b7b8349` | Initial development runbook: restore, prepare events, dry run, four budget/condition runs, scoring and comparison. | Read against code at `5d965e6`; not executed on Kaggle. |
 | 2026-11-22, Xin with an AI assistant | `7e35b62` | Corrected the checkout path and removed duplicate setup. Added a narrow source-compatibility check so the cleaner's comment rewrite does not falsely reject the saved index, while executable changes still fail. Added regenerated-input validation and a small real-model pilot with resume instructions. | 275 local tests passed, 1 skipped; Python-cell syntax checked. The guard was checked against original Git source, not a newly downloaded Kaggle artifact. No GPU/model run. |
 | 2026-11-22, Xin with an AI assistant | `28d7fe2` | Recorded the exact development code pin and restore-cell assignments so teammates use a reproducible version rather than moving `main`. | Documentation change; development pin remains `7e35b6222e51bb829a7edfe879f4c86ff7702b92`. Not a test-configuration freeze. |

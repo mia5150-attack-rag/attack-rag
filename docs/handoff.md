@@ -14,6 +14,30 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Session close (2026-11-22, Xin: pilot receipts and notebook publication)
+
+- Code and pooled pilot findings are published at `c8ab66c`; generation itself
+  ran at the clean `51386e3` pin. The efficient-attention candidate generated
+  8/8 answers, including both 6,000-token conditions. This is a feasibility
+  pilot, not an accuracy comparison: only two unique development questions ran.
+- The private backup is saved and verified on Kaggle and Xin's Mac (25 file
+  hashes). GPU session stopped; no additional generation or test indexing ran.
+- The shared Kaggle notebook's first-cell handoff was updated and its draft
+  showed saved. Xin approved **Quick Save / Never save output**, but Safari's
+  control service returned `noWindowsAvailable` before a version save could
+  be completed. A new saved version is **not confirmed**; do not confuse the
+  saved draft with a published version. Last observed version counter: 7.
+- To finish notebook publication: an editor opens `attack-rag-trial`, chooses
+  Save Version → Quick Save → Never save output, saves, and records the resulting
+  version number. Do not use Save & Run All or attach private runtime artifacts.
+- Next development work: Michael privately reviews the output-format conflict;
+  Xin/Michael then run the full 48-question, four-condition comparison (192
+  answers) using a consistent recorded attention path, before choosing the
+  evidence budget and answer cap. See the development runbook and freeze review.
+- Test-index execution is not authorized by this session close. Follow the
+  team-confirmed build gate and current freeze review; no test results may be
+  used to select development settings. SFT/LoRA remains out of scope.
+
 ### Update (2026-11-22, Xin: real Qwen pilot and memory recovery)
 
 - Qwen candidate at clean commit `51386e3` generated all eight planned pilot

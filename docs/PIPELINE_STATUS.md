@@ -7,6 +7,13 @@ No production-readiness or attribution-accuracy claim is implied by a completed 
 
 ## Current Qwen pilot status — 2026-11-22
 
+- Publication status: code and pooled findings are on GitHub at `c8ab66c`.
+  The shared Kaggle notebook handoff is in a saved draft. The approved code-only
+  version save could not be completed because Safari controls returned
+  `noWindowsAvailable`; a new version is not confirmed (last counter observed: 7).
+  An editor should use **Quick Save / Never save output**, verify completion,
+  and record the version number. Do not run cells or save private runtime files
+  merely to publish the handoff. Private pilot artifacts are backed up separately.
 - The automatic attention path at `7e35b62` generated four 3,000-token pilot
   answers, then failed with CUDA out of memory at 6,000 tokens, no retrieval.
 - Synthetic T4 diagnostics at `502667c` supported testing an explicit efficient
