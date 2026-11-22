@@ -131,6 +131,36 @@ Detailed answers and evidence IDs remain private under D6. The pooled observatio
 above can be shared with Michel. See [the Qwen guide](QWEN_KAGGLE_GUIDE.md) for how
 loading, evidence tokens and answer tokens differ.
 
+#### Synthetic attention diagnostic on 2026-11-22
+
+At clean commit `502667ca4cf23d9eb72afa97c654606d601447ce`, a separate Kaggle
+diagnostic used synthetic Qwen-shaped tensors on Tesla T4 with PyTorch
+`2.10.0+cu128`. It read no captures, labels, questions or model weights.
+
+| Attention path | Sequence length | Peak allocated GPU memory | Outcome |
+| --- | --- | --- | --- |
+| Automatic grouped-query SDPA | 6,500 | 11,284,836,352 bytes, about 10.51 GiB | Completed with finite output. |
+| Explicit KV-head repetition and memory-efficient SDPA, no math fallback | 6,500 | 231,495,680 bytes, about 0.216 GiB | Completed with finite output. |
+
+Both paths also completed at length 64. The efficient candidate passed the small
+causal-attention reference comparison with maximum absolute difference
+`0.0009765625` (test tolerances: `rtol=0.01`, `atol=0.01`). The diagnostic worker
+finished in 19.28 seconds; this is not total GPU allocation time. Kaggle displayed
+approximately 20 minutes of allocation before shutdown, including idle and UI time.
+
+This supports testing a memory-efficient client implementation; it does not prove
+which backend ran in the original failure, full-model memory safety, or equivalent
+generated answers. The automatic synthetic operation fits alone because Qwen's
+weights and other model state are absent. No generation code or final budget has
+changed. Next: implement an explicitly recorded candidate, test it, and repeat the
+real-model pilot consistently across all four conditions.
+
+The original diagnostic receipts were downloaded to Xin's Mac as
+`attention-probe-receipts-502667c.zip`; its SHA-256 matched the Kaggle archive:
+`98efa6bb3918b7ce7aa00107ef74bb52a6c12363a76bc2512f3c013d4fde8386`.
+The GPU session was verified off after the download. These synthetic receipts
+contain no attack evidence or credentials.
+
 ### How answers will be scored
 
 These explanations unpack the decision references; they do not approve the checks
