@@ -14,6 +14,20 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-23, presentation and report dates)
+
+Recorded by Michel with an AI assistant. Documentation only; no code, configuration or data changed.
+
+- **Dates confirmed (posted on Brightspace; relayed by Michael, reported by Michel):** presentation **Tue 8 Dec**,
+  final report **Thu 10 Dec**. These replace the D35 planning dates (presentation Fri 27 Nov, report Fri 4 Dec),
+  which no longer apply. D35 is marked superseded; `docs/WORKPLAN.md` carries the new dates.
+- Older entries below that name 27 Nov or 4 Dec are history and are left as written.
+- Not set: a new experiments-stop date; left for the team (Michel, 2026-11-23). The 20 Nov date had already passed
+  (update of 2026-11-17). The team needs to place the development run, the evaluation freeze, the test run and
+  scoring against the new dates.
+- Not updated: `docs/PRIMER.md` (timeline row "Late Nov to 4 Dec") and its Word master, which is Michel's to change.
+- Michel's local clone at `C:\dev\attack-rag` brought up to `29dd68d`.
+
 ### Dedicated unattended Version 1 launched (2026-11-22, Xin)
 
 - New owner-private notebook: `xindmia/attack-rag-test-index-unattended`, with
@@ -456,7 +470,7 @@ Points that need the team:
 | 17 | ~~Prepare the 6 Nov check-in: working number, blockers, plan.~~ Update emailed 2026-11-08 19:38 (see update above; blockers not listed in it). Fine-tuning decision (D13 conditional) still open, left open in the email | All |
 | 18 | `tests/test_clean.py`: the AppleDouble test wrote to `/tmp`, which fails on Windows; changed to a temporary directory (2026-11-03). Michael to check | Michael |
 | 19 | Windows clones: `scripts/search_capture.py` shows as modified (mode only) after Michael's executable-bit commit; set `git config core.filemode false` in Windows clones | Michel |
-| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded 2026-11-21: reply received (reported by Michel): the instructor is satisfied with the progress and raised no objections. No update on the presentation and report dates, which may be delayed (a class was lost to a strike). The reply itself is not in the repository | Michel |
+| 20 | Email the instructor: clearance for a tuned arm (D13), whether the 6 Nov check-in has a set format, presentation and report dates (D35). Replies can take 2 business days. 2026-11-08: not covered by the check-in email; still to send. 2026-11-16: sent (Michel, reported 2026-11-17); reply not recorded 2026-11-21: reply received (reported by Michel): the instructor is satisfied with the progress and raised no objections. No update on the presentation and report dates, which may be delayed (a class was lost to a strike). The reply itself is not in the repository 2026-11-23: dates now confirmed (posted on Brightspace; relayed by Michael, reported by Michel): presentation Tue 8 Dec, report Thu 10 Dec; D35 superseded | Michel |
 | 21 | Decide D8 (model emits IDs, or a lookup step) by Mon 9 Nov. Michel only checks that scoring accepts the format (D6). 2026-11-08: Michel proposed ID plus name with a scorer-side exact-name fallback (see D8); adopted Mon 9 Nov unless Xin or Michael objects | Xin, Michael |
 | 22 | ~~Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU~~ Done 2026-11-21: source found (Jia et al., not [2]), comparison dropped; see D10 | Michel |
 | 23 | ~~Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael ~~ Done 2026-11-19 as a two-stage runner (`fa02afe` to `eded977`, D37). Michael still to review the gold-file read in `scripts/score_run.py`. |

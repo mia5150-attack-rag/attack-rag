@@ -42,8 +42,8 @@ tuning prompts against them (proposal Section 9). Both review each other's pull 
 | Fri 6 Nov (Week 9) | Progress check-in, no marks | Working number, blockers, changes, original plan or backup |
 | Early to mid Nov | Fine-tuning decision | Needs per-technique coverage from the audit and instructor clearance. Decided 2026-11-21: tuned arm cut (D13) |
 | Weeks 9 to 11 | Main experiments, then stop | Anything still running in Week 12 will not make the report |
-| Fri 27 Nov or Fri 4 Dec | Presentation, 20% | 10 minutes plus 5 for questions. Everyone speaks. |
-| Fri 4 Dec (Week 13) | Final report, 25% | 6 pages, code link, README, seeds, contributions appendix, AI-use paragraph |
+| Tue 8 Dec | Presentation, 20% | 10 minutes plus 5 for questions. Everyone speaks. Date posted on Brightspace, recorded 2026-11-23 (was Fri 27 Nov or Fri 4 Dec; D35). |
+| Thu 10 Dec | Final report, 25% | 6 pages, code link, README, seeds, contributions appendix, AI-use paragraph. Date posted on Brightspace, recorded 2026-11-23 (was Fri 4 Dec; D35). |
 
 Late penalty: 5% immediately, then 5% per day, zero after three days. The presentation cannot be rescheduled.
 
