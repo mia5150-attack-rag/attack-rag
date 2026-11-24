@@ -47,6 +47,42 @@ tuning prompts against them (proposal Section 9). Both review each other's pull 
 
 Late penalty: 5% immediately, then 5% per day, zero after three days. The presentation cannot be rescheduled.
 
+## Development run and test run: the difference
+
+Written 2026-11-23, after a team meeting at which the run planned for 25 Nov was called a "test run" and was also
+expected to be adjusted and repeated. Those two things cannot both hold. The split is D5; the terms are in
+`docs/GLOSSARY.md`.
+
+| | Development run (practice) | Test run |
+| --- | --- | --- |
+| Captures | 7, one per family | 59 |
+| Queries | 48 (main set) | 466 (390 main set, 76 check set) |
+| Answers, two model conditions | 96 | 932 |
+| Purpose | Check that the pipeline works; choose settings | Produce the numbers the report claims |
+| Look at the results, adjust, run again | Yes, as often as needed | No. Once, under the frozen configuration (D5) |
+| Reported as | Development numbers, labelled as such | The result |
+| Command | `scripts/run_eval.py --split dev` | `--split test --allow-test` (refused without the flag) |
+
+Why the rules differ: a setting chosen because it scores well on a set of captures makes the score on that set
+optimistic, since part of the gain is a fit to those captures. The 7 development captures are there to absorb
+this. The 59 test captures are held back so that one measurement remains that no choice was fitted to. That holds
+only if nothing is adjusted in response to test results: not the prompt, the retrieval settings, the evidence
+budget, the answer-length cap, the scoring rules or the code. Once test scores have been seen, this cannot be
+restored.
+
+Sequence:
+
+1. Development run on the 7 captures (Wed 25 Nov, Michel).
+2. Xin and Michael adjust the set-up and rerun, still on the 7 captures (weekend of 28 to 29 Nov). Each change is
+   a new commit or a recorded override, in new run folders.
+3. Stage 2 freeze: every query-time setting is recorded (`docs/CONFIGURATION_FREEZE_REVIEW.md`).
+4. Test run on the 59 captures, once. If it fails for a technical reason (a lost session, a crash), it is resumed
+   or repeated with the same configuration, and the failure is recorded. A bug fix made after test scores have
+   been seen is recorded with its reason and the scores before and after.
+
+The same rule already applied to the keyword baseline (D18: one development check, then test once) and to the
+test index (engineering checks only before the Stage 2 freeze, D19 amendment).
+
 ## First tasks
 
 1. **Confirm registration** (above).

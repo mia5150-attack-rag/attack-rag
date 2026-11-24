@@ -31,7 +31,7 @@ vector_store:
 retrieval:                 # options and their status: docs/RAG_ARM.md
   method: dense            # the only method wired into the RAG arm
   top_k: 50                # candidate depth: nearest parts fetched per question, before packing to the budget
-  context_token_budget: null   # evidence budget in model tokens, shared by the RAG and no-retrieval arms (D12)
+  context_token_budget: 3000   # evidence budget in model tokens, shared by the RAG and no-retrieval arms (D12, frozen 2026-11-23)
 
 llm:
   provider: local          # local | anthropic (anthropic is a reference point only, cut first)

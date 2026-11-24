@@ -14,6 +14,41 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-23, team meeting)
+
+Recorded by Michel with an AI assistant after the meeting, from Michel's account of it. One configuration line
+changed (the evidence budget); no code or data changed. Michael and Xin: correct anything here that does not
+match what was agreed.
+
+- **Test index:** Xin reported that the unattended 59-capture build has finished. The acceptance record (final
+  success message, backup and restore checks) is Xin's to commit; it is not in the repository as of `29dd68d`.
+- **Two-stage freeze confirmed** by Michael and Michel (D19 amendment): index recipe first, evaluation settings
+  second. Stage 2 is open.
+- **Evidence budget frozen at 3,000 tokens** for both conditions; 6,000 dropped (D12). Set in
+  `configs/default.yaml` in this commit, so the configuration hash changes: pull before running. The runbook
+  `docs/KAGGLE_EVAL_DEV_RUN.md` is revised to 3,000 only (two generation runs, 96 answers; read against the
+  scripts, not executed). Tests: 310 passed, 8 skipped, in a workspace without chromadb or a GPU.
+- **Development run: Wed 25 Nov, run by Michel**, with first scoring. He needs access to the private
+  development-index Dataset to restore it.
+- **To confirm, Michael and Xin: the 25 Nov run is the development run, on the 7 captures.** At the meeting it
+  was called a "test run" and was also expected to be adjusted and repeated. Michel reports that the difference
+  was not clear to the team at the time. Adjusting and rerunning is what the development captures are for; the
+  59 test captures are run once, after the Stage 2 freeze (D5). The difference and the sequence are written up
+  in `docs/WORKPLAN.md`, "Development run and test run: the difference".
+- **To confirm, Michael and Xin (D6):** Michel proposes that he may read development-split outputs and logs on
+  this run, since both question sets are frozen. He would still not revise prompts or retrieval settings, and
+  would not open test-split outputs or `data/labels/` before the test run is complete. If you do not confirm,
+  he reads pooled files only and one of you needs to be reachable on the 25th for the pilot review and any
+  failed step.
+- **After the first run:** Xin and Michael adjust the set-up on the development captures and rerun over the
+  weekend of 28 to 29 Nov. Each change is a new recorded configuration. The Stage 2 freeze follows; the 59 test
+  captures are used once, under the frozen configuration (D5).
+- **Confirmed:** D13 and D33 by Xin; D37, D38 and D39 by Michael and Xin.
+- **Presentation (Tue 8 Dec):** Michael starts on it.
+- **Not recorded:** working dates for the Stage 2 freeze, the test run and final scoring. The answer-length cap
+  (D40, 512 proposed) was not reported as decided. Michael's private review of the pilot's format conflict is
+  not reported as done.
+
 ### Update (2026-11-23, presentation and report dates)
 
 Recorded by Michel with an AI assistant. Documentation only; no code, configuration or data changed.
@@ -475,8 +510,8 @@ Points that need the team:
 | 22 | ~~Close D10: find the page and the study behind the 82% and 19% figures, or drop the comparison. No GPU~~ Done 2026-11-21: source found (Jia et al., not [2]), comparison dropped; see D10 | Michel |
 | 23 | ~~Shared evaluation runner: generalise `scripts/run_keyword_baseline.py` into `eval/run.py` and `scripts/run_eval.py` (test guard, resume, capture-level bootstrap). Labels loader written or reviewed by Michael (D6) | Michel, Michael ~~ Done 2026-11-19 as a two-stage runner (`fa02afe` to `eded977`, D37). Michael still to review the gold-file read in `scripts/score_run.py`. |
 | 24 | Time a sample index build on a Kaggle T4 and record index size on disk; record the Kaggle path option in D19 and D20 | Xin |
-| 25 | Set the evidence budget (`retrieval.context_token_budget`, Qwen tokens, one value for both arms, D12) before the development run 2026-11-21: measured on the development captures and two candidate values proposed, 3,000 and 6,000, to be compared in the development run (D12). Freezing one value stays with Xin and Michael The answer-length cap is frozen at the same time (D40, 512 proposed) | Xin, Michael |
-| 26 | Development run on Kaggle: `run_eval.py` for the no-retrieval arm and the RAG arm, `score_run.py` on each, then `compare_runs.py`. First real test of `LocalClient`, the embedder and the index through the runner. Commands in `docs/RAG_ARM.md` section 2 2026-11-21: runbook written, `docs/KAGGLE_EVAL_DEV_RUN.md` (restore, cleaned events, dry run, four runs at 3,000 and 6,000, scoring, comparison, what to record). Not executed | Xin, Michael |
+| 25 | Set the evidence budget (`retrieval.context_token_budget`, Qwen tokens, one value for both arms, D12) before the development run 2026-11-21: measured on the development captures and two candidate values proposed, 3,000 and 6,000, to be compared in the development run (D12). Freezing one value stays with Xin and Michael The answer-length cap is frozen at the same time (D40, 512 proposed) 2026-11-23: budget frozen at 3,000 at the team meeting (D12); the cap is still open | Xin, Michael |
+| 26 | Development run on Kaggle: `run_eval.py` for the no-retrieval arm and the RAG arm, `score_run.py` on each, then `compare_runs.py`. First real test of `LocalClient`, the embedder and the index through the runner. Commands in `docs/RAG_ARM.md` section 2 2026-11-21: runbook written, `docs/KAGGLE_EVAL_DEV_RUN.md` (restore, cleaned events, dry run, four runs at 3,000 and 6,000, scoring, comparison, what to record). Not executed 2026-11-23: scheduled for Wed 25 Nov at 3,000 tokens only, run by Michel under the D6 amendment; Xin and Michael adjust and rerun over the weekend | Michel; then Xin, Michael |
 | 27 | ~~Check question length against the embedder's limit on the test and check-set questions (the RAG run reports the count and stops); choose a remedy if any exceed it (`docs/RAG_ARM.md` section 4)~~ Done 2026-11-21 by Michel: 0 of 519 questions over the 256-token limit, longest 196 (check set, test). Counted with the tokenizer of the pinned MiniLM snapshot `1110a24` (`scripts/check_question_length.py`: tokenizer file only, truncation off). No remedy needed. `run_eval.py` repeats the count before any model call | Xin, Michael |
 | 28 | ~~Label-shuffle check of the 3 Nov keyword test run, without rerunning it: `convert_keyword_run.py` on the local `runs/keyword/test-<stamp>`, then `score_run.py`. Record on D18~~ Done 2026-11-21; result on D18 | Michel |
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38 | Michael, Xin |
