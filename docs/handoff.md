@@ -14,6 +14,80 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Development run completed (2026-11-25, Michel)
+
+Recorded by Michel with an AI assistant, from the console output of the run. Pooled numbers only; no answer text
+or evidence IDs (D6). Development numbers on 7 captures: they check the pipeline and are not the study's result.
+
+- **Run:** execution pin `6669f58`, clean tree, Kaggle T4 (one GPU visible), notebook
+  `smichelhebert/attack-rag-development-run` v2, with the environment deviation recorded in the next entry.
+  Prompt v0001, parser unchanged, evidence budget 3,000, answer cap 512, `llm.attention_backend=efficient_sdpa`.
+  Both conditions completed: 48 of 48 questions each, 96 answers. Scoring, comparison and report tables ran.
+- **Two-question pilot before the full run:** both conditions generated 2 answers; no answer at the cap (longest
+  53 and 50 tokens); about 3,440 and 3,370 tokens in per answer. Format checked on the four answers (Michel,
+  with an AI assistant): all four follow the v0001 layout (a summary without technique IDs, then `ID | name`
+  lines or the single line NONE); the parsed items match the technique lines in each; one answer is NONE alone
+  and parses to no items; no answer mixes technique lines with NONE. All four records list evidence IDs; the
+  RAG records list index parts. In three of the four, the summary reports no clear evidence of the activity
+  asked about while the list still names techniques: an observation for the format review under Next, on four
+  answers from one capture.
+- **Headline F1 (sub-technique, published labels, mean by capture [95% bootstrap]):**
+
+  | Column | No-retrieval | RAG | RAG minus no-retrieval, paired by capture |
+  | --- | --- | --- | --- |
+  | Single advisory (6 captures) | 0.20 [0.13, 0.26] | 0.38 [0.18, 0.56] | +0.18 [-0.03, +0.37]; RAG higher on 4 captures, lower on 2 |
+  | Single proactive (6 captures) | 0.00 | 0.00 | 0.00 |
+  | LSASS advisory / proactive / incident (1 capture) | 0.31 / 0.00 / 0.00 | 0.23 / 0.06 / 0.00 | descriptive only |
+
+  Random answer of the same size, single advisory: 0.27 (no-retrieval), 0.29 (RAG). Technique level, single
+  advisory: 0.36 and 0.48. Label shuffle, single advisory: p 0.005 in both conditions; proactive not informative
+  (observed score is zero). For reference, the keyword baseline on the same captures: advisory 0.47, proactive
+  0.17 (D18).
+- **Reading, limited to what six captures support:** the pipeline runs end to end. RAG is ahead of no-retrieval on
+  advisory, with an interval that includes zero. No-retrieval advisory is below its random line. Both conditions
+  score zero on proactive queries. Neither condition is above the keyword baseline on these captures.
+- **Observations for Xin and Michael (pooled counts; interpretation is theirs, D6):**
+  - Answer items whose valid ID and written name point to different techniques ("mismatched", D8 keeps the ID):
+    RAG single proactive 13 of 39 kept items; no-retrieval 1 of 35. LSASS incident, no-retrieval: 4 of 12.
+  - Empty answers: single advisory 4 of 18 (no-retrieval) and 3 of 18 (RAG); RAG LSASS advisory 1 of 3 and
+    incident 1 of 6.
+  - Single advisory F1 by answer position (D30), RAG: 0.55 with the true technique listed first (7 queries), 0.25
+    listed later (11 queries). No-retrieval: 0.17 and 0.21.
+  - The scorer still prints "do not open scored_rows.jsonl (D6)"; that text predates the 24 Nov amendment.
+- **Measured, replacing the estimates (runbook section 9):**
+
+  | | No-retrieval | RAG |
+  | --- | --- | --- |
+  | Generation time | 439.3 s (9.2 s per answer) | 380.8 s (7.9 s per answer) |
+  | Tokens in | 159,496 (3,323 per answer) | 156,712 (3,265 per answer) |
+  | Tokens out | 2,865 (60 per answer) | 3,027 (63 per answer) |
+  | Longest answer | 124 tokens | 102 tokens |
+  | Answers at the 512 cap | 0 | 0 |
+
+  Peak GPU memory during the full run: 5,383 MiB of 15,360 MiB, sampled every 5 s with `nvidia-smi` (a shorter
+  spike could be missed; the two-question pilot was not sampled). Notebook wall time from Cell 1 to the end of
+  Cell 12, attempt 2: 3,444 s. GPU allocation time, both sessions: about 2 h 20 min,
+  estimated from session times (attempt 1 about 1 h, attempt 2 about 1 h 20 min); the Kaggle quota page is the
+  authority for the team sheet.
+- **Private backup, verified:** `smichelhebert/attack-rag-dev-results-005e6056/1`, 37 files, commit `6669f58`.
+  Uploaded, downloaded by exact version and every packaged file hash checked on Kaggle. It holds both run
+  folders, scores, the comparison, the report tables, the validation summary, logs and receipts, and the two
+  dry-run folders from the plumbing check. Owner-private; sharing with Xin and Michael is done by Michel in
+  Kaggle and is not recorded here.
+- **Next:**
+  - Xin and Michael: confirm or replace the environment alignment (next entry) before the Stage 2 freeze.
+  - Michael or Xin: fill in `hand_review_sample.csv` (10 RAG answers, seed 5150; D15), and review the
+    techniques-plus-NONE frequency and raw against parsed consistency across the 96 answers (entry of 24 Nov).
+  - Xin and Michael: adjust the set-up on the development captures and rerun, 28 to 29 Nov; each change is a new
+    recorded configuration in new run folders. Then the Stage 2 freeze.
+  - Proposed by Michel, not confirmed: Michael runs the test run on the 59 captures, once, under the frozen
+    configuration (D5). Extrapolated from today's pace, assuming similar prompt sizes: 932 answers at 8 to 9 s is
+    about 2.1 to 2.4 hours of generation, plus setup and model loads.
+- **Status per member:** Michel: development run done and backed up; does not adjust prompts or retrieval, and
+  does not open test artifacts (D6). Michael: hand review, format review, test run if he accepts it. Xin:
+  confirmation of the alignment, development adjustments with Michael, access for Michael to the test index
+  Dataset.
+
 ### Deviation: PyTorch family aligned to the index manifest (2026-11-25, Michel)
 
 Recorded by Michel with an AI assistant while the development run was in progress. Provisional: decided by
@@ -38,6 +112,9 @@ Michel on 25 Nov with Xin unreachable; Xin and Michael to confirm. Documentation
     `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`), because the validator loads it with `local_files_only=True`
     and this notebook omits the restore recipe's scoped search.
   - Cell 13: `prepared-dev-validation` added to the folders the backup collects.
+  - A sampler cell (added before Cell 8, during the run): logs `nvidia-smi` memory every 5 s to
+    `gpu-memory.log` in the run folder. It observes only. Cell 13 also gained one line that puts the checkout on
+    the import path.
 - **Verification on Kaggle, attempt 2 (25 Nov):** Cell 1: 318 passed, 1 warning. Cell 1b: imports OK, CUDA
   available, 318 passed, 1 warning, tree clean. Cell 2: 2,174 checksums, build identity, source policy and
   seven-capture scope. Cell 3: 7 captures, 100,090 events, no test events opened. Cell 3b: model cached at the
@@ -46,7 +123,9 @@ Michel on 25 Nov with Xin unreachable; Xin and Michael to confirm. Documentation
   answer cap (512, D40), the questions, and the repository code at the pin. No guard was bypassed.
 - **Open point:** generation runs on an environment rebuilt to match the manifest, with the rest of the image
   unverified against Xin's 22 Nov pilot image. Qwen in 4-bit with `efficient_sdpa` on the downgraded torch is
-  tested by the two-question pilot (runbook section 5). Not yet run when this entry was written.
+  tested by the two-question pilot (runbook section 5). **Result, 25 Nov:** the pilot and the full run completed
+  on this environment (96 answers, no memory error, peak 5,383 MiB sampled). This shows that generation runs; it
+  does not show that answers equal those of an image that ships torch 2.10.0+cu128.
 - **For Xin and Michael:** confirm or replace the alignment. If the image keeps moving, consider pinning the
   PyTorch family in the setup script at a new pin.
 
