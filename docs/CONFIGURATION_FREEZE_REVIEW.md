@@ -1,13 +1,20 @@
 # Two-stage configuration freeze: index build, then evaluation
 
-**Current update (2026-11-24, after integrating `a82c09b`):** Michel's record of
+**Current update (2026-11-24, after integrating `4daef69`):** D40 is settled at
+512 answer tokens for development, and Michael and Xin have confirmed the D6
+amendment permitting Michel to read development outputs and logs. He still does
+not tune prompts/retrieval or access held-out test artifacts before the test run
+is complete. This supersedes pending-D40/D6 wording below, not the remaining
+Stage 2 freeze requirements.
+
+Michel's record of
 the Nov 23 meeting confirms the two-stage sequence with Michael and Michel and
 freezes D12 at **3,000 Qwen evidence tokens**, dropping the 6,000 candidate.
 D38 dense/top-50 is confirmed for the first development run. The full comparison
 is now 48 development questions × two arms = **96 answers**; Stage 2 as a whole,
-including D40, remains open. The earlier dual-budget proposal and pending-sequence
+remains open. The earlier dual-budget proposal and pending-sequence
 wording below are history, superseded where explicitly updated here. Michel's
-proposed access to development outputs is **not** adopted by this update (D6).
+access is governed by the confirmed D6 amendment above.
 
 Draft for Xin, Michael and Michel, prepared 2026-11-22. This checklist brings together
 the agreements needed before the 59-capture Kaggle index build and final evaluation.
@@ -240,8 +247,15 @@ The seven-capture engineering preflight separately passed all 192 retrieval chec
 Private output review found the Summary/Techniques headings in all eight outputs;
 rerunning the existing parser reproduced all saved item counts. Three answers
 parsed to empty lists and explicitly declared NONE. One additional answer mixed
-a technique list with NONE, a contradictory output requiring Michael's review.
+a technique list with NONE, a contradictory output flagged for private review.
 Do not silently change the parser, prompt or that answer to improve a score.
+Xin's 2026-11-24 development plan is to preserve v0001 and the existing parser for
+the first full 96-answer comparison (3,000 evidence tokens, 512-token development
+answer cap, settled under D40), then review conflict frequency and raw/parsed consistency across all
+seven development captures. The parser keeps technique pairs and ignores a separate
+NONE line, equally for both arms. A later v0002 clarification, if needed, must be
+tested and recorded separately on development data before Stage 2. See
+`ANSWER_PARSING.md`; this plan does not approve the remaining Stage 2 settings.
 No attribution accuracy or preference for a budget is established by this pilot.
 
 Backup creation initially failed before upload because the title had 56 characters
@@ -256,9 +270,11 @@ failure. The GPU session was verified off after download (Kaggle displayed about
 Local archive: `qwen-efficient-pilot-backup-51386e3.zip`, SHA-256
 `323dd4c6e225a4a76e2251a9d4398931f702e1472f7d0a0ef816e363b91be88f`.
 The archive contains private evidence and must not be sent to Michel or committed.
-Next: review the format conflict with Michael, record the candidate execution path
-for the full development comparison, then compare both arms at both budgets across
-all 48 development questions. Budget and answer-cap approval remain pending.
+The original next-step proposal was a two-budget comparison. It is superseded by
+the Nov 23 D12 decision and the Nov 24 plan above: run both arms at 3,000 tokens
+across all 48 development questions, preserving v0001/parser, then review the format
+conflicts with Michael. D40 was subsequently settled at 512 on Nov 24; cap-hit
+diagnostics remain required.
 
 ### How answers will be scored
 

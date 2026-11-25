@@ -14,6 +14,27 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Pilot format-conflict plan (2026-11-24, Xin)
+
+- Integrated team decisions at `4daef69`: D40 settled at 512; D6 amendment
+  confirmed by Michael and Xin, permitting Michel to read development outputs/logs.
+  No prompt/retrieval tuning by Michel and no pre-evaluation test-artifact access.
+  These decisions supersede older pending-D40/D6 notes below.
+
+- Preserve the raw pilot output; no manual answer edits. The existing line parser
+  keeps technique pairs and ignores a standalone NONE, identically for both arms.
+- Do not change `prompts/v0001.md` or `pipeline/attribute.py` before the first full
+  development run: 48 questions, seven development captures, two arms, 96 answers,
+  3,000 evidence tokens and a 512-token development answer cap.
+- Michael/Xin: review mixed technique-plus-NONE frequency and raw/parsed consistency
+  across the full development outputs, separately by arm; record cap hits too.
+  Review may follow the run rather than block it on a prompt/parser change. D6
+  access restrictions remain unchanged.
+- Then retain v0001 with the documented rule, or test a versioned v0002 clarification
+  on development data before Stage 2. Preserve and distinguish all run versions;
+  no held-out tuning. This does not approve the remaining Stage 2 settings.
+- Details: `docs/ANSWER_PARSING.md`, development-run clarification.
+
 ### Stage 1 test-index completion (2026-11-24, Xin; result checked Nov 23)
 
 - Completed 59-test-capture index on Kaggle: **698,692 events / 1,889,365 parts**,

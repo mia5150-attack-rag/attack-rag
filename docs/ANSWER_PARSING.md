@@ -31,6 +31,35 @@ An empty text, text without a pair, or broken JSON returns an empty tuple. A non
 
 ## Limits
 
+### Development-run clarification (2026-11-24, Xin)
+
+The real eight-answer pilot included one response with technique lines and a separate
+`NONE` line. Preserve that raw response unchanged. In line mode, the current parser
+keeps the technique pairs and ignores the standalone `NONE`; `NONE` does not clear
+previously extracted items. A response containing only `NONE` yields no items.
+This extraction rule applies identically to both arms; the resolver still determines
+which extracted items become scored IDs. Extraction does not establish that the
+response is semantically consistent or that its techniques are correct.
+
+For the first full development run (48 questions across seven development captures,
+two arms, 96 answers), retain `prompts/v0001.md` and the existing parser unchanged,
+with 3,000 evidence tokens and a 512-token development answer cap. This is a
+development configuration (D40 settled at 512 on Nov 24), not approval of the
+remaining Stage 2 freeze settings.
+
+Review all 96 raw outputs against parsed items and report mixed technique-plus-NONE
+counts by arm (denominator 48 each), with capture/use-case breakdowns where useful.
+Read the surrounding text privately to distinguish possible trailing "none of the
+other candidates" usage from hedging or ruled-out lists; the parser cannot infer
+intent. Do not manually correct outputs or count every empty parse as explicit NONE.
+Record cap hits and incomplete answers separately.
+
+After this review, either retain v0001 and this documented rule, or test a separately
+versioned `prompts/v0002.md` clarification, such as "Do not write NONE if you listed
+any technique", on development data before Stage 2. Preserve the original run and
+compare both arms under the same changed configuration; never silently relabel the
+first run or tune from held-out test outputs. Private review remains subject to D6.
+
 1. **Line mode needs the ID at the start of the line.** An ID inside a sentence ("resembles T1059 usage") is ignored. This keeps
    summary prose from becoming answers. A model that explains itself in free text can yield no items.
 2. **Line mode ignores a line with a name and no ID.** It cannot be told apart from prose. An answer that may lack an ID
@@ -53,6 +82,13 @@ normalised name match; otherwise drop and count. A valid ID with a name that poi
 counted as a mismatch. The headline uses the name fallback and a sensitivity row uses IDs only (`name_fallback=False`).
 
 ## Evidence and gaps
+
+The original bullets below describe the 2026-11-08 implementation snapshot. As of
+2026-11-24, the parser is integrated and has seen the eight-answer real Qwen pilot;
+saved item counts were reproduced. The full 96-answer development review above
+remains to be run. Keep the first development configuration fixed during that run;
+any later development-only change must be separately versioned and compared before
+the final evaluation freeze.
 
 - Tests: `tests/test_attribute_parse.py`, `tests/test_answer_items.py`, `tests/test_resolve.py` (32 passing on 2026-11-08).
   All use synthetic strings and a synthetic ATT&CK bundle.
