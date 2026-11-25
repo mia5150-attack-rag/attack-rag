@@ -14,6 +14,15 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-25, D24 expanded-key counts for Report Section 3.4 & 8-answer pilot format review — Michael)
+
+- **D24 pooled counts for Report Section 3.4 (main set `v0002` and check set `check_v1`, D6):**
+  - On `advisory` (multiple-choice) questions, techniques in `labels_expanded` were already excluded from the decoy pool when the candidate list was built (D32), so both answer-key views score against the same `candidates_true` list (`eval/score.py`). Only open-ended questions (`proactive` and `incident`) change their scored answer key under `labels_expanded`.
+  - **Main set (`v0002`, 240 open-ended questions):** the expanded key changes the answer key on **162 of 240 questions (67.5%)** — **144 of 198 `proactive`** (135 of 177 single-technique, 9 of 21 LSASS) and **18 of 42 `incident`** (all LSASS). By split: **24 of 27 on development** (18 of 21 `proactive`, 6 of 6 `incident`) and **138 of 213 on test** (126 of 177 `proactive`, 12 of 36 `incident`). The earlier 306 of 438 count on D24 included the 144 of 198 `advisory` questions from the 48 captures (45 of 59 single-technique, 3 of 7 LSASS) where `labels_expanded != labels`. Recorded on D24 in `docs/DECISIONS.md`.
+  - **Check set (`check_v1`):** the expanded key changes **29 of 51** `proactive` and `incident` questions overall (20 of 30 `proactive`, 9 of 21 `incident`), and **25 of 47** on the scored test split (19 of 29 `proactive`, 6 of 18 `incident`).
+- **Private review of the 22 Nov 8-answer pilot format conflict:**
+  - Unpacked and inspected all 8 pilot answers from `xindmia/attack-rag-dev-efficient-pilot-6866109e/1`. The single techniques-plus-`NONE` conflict occurred in the dropped 6,000-token no-retrieval run (0 of 4 answers at the frozen 3,000-token budget had this conflict). In that answer, Qwen listed 5 matched candidates and appended a trailing `NONE` for the remaining candidates; `parse_answer_items` kept the 5 technique lines and ignored `NONE`, matching what the model extracted.
+
 ### Development run completed (2026-11-25, Michel)
 
 Recorded by Michel with an AI assistant, from the console output of the run. Pooled numbers only; no answer text
@@ -81,9 +90,11 @@ or evidence IDs (D6). Development numbers on 7 captures: they check the pipeline
   - Michael and Xin, to decide (D15): the hand review covers ten outputs per model condition, or ten from the
     retrieval run only. The report draft (Section 4.1) says per condition; the 25 Nov run wrote one sample, from
     the retrieval run. If per condition, run `scripts/score_run.py --review-sample` on the no-retrieval run too.
-  - Michael or Xin, for the report (Section 3.4): the pooled count of proactive and incident main-set questions
+  - ~~Michael or Xin, for the report (Section 3.4): the pooled count of proactive and incident main-set questions
     (of 240) whose answer key changes under the expanded key. D24 records 306 of 438, which includes advisory
-    questions. It needs the gold files, so it is not Michel's to run (D6).
+    questions. It needs the gold files, so it is not Michel's to run (D6).~~ Done 2026-11-25 by Michael: **162 of 240**
+    main-set questions (`144 of 198` proactive, `18 of 42` incident; `24 of 27` dev, `138 of 213` test), and **25 of 47**
+    on the scored check-set test split (`29 of 51` overall); recorded on D24 and in the 25 Nov update above.
   - Xin and Michael: adjust the set-up on the development captures and rerun, 28 to 29 Nov; each change is a new
     recorded configuration in new run folders. Then the Stage 2 freeze.
   - Proposed by Michel, not confirmed: Michael runs the test run on the 59 captures, once, under the frozen
