@@ -83,8 +83,9 @@ or evidence IDs (D6). Development numbers on 7 captures: they check the pipeline
   - Proposed by Michel, not confirmed: Michael runs the test run on the 59 captures, once, under the frozen
     configuration (D5). Extrapolated from today's pace, assuming similar prompt sizes: 932 answers at 8 to 9 s is
     about 2.1 to 2.4 hours of generation, plus setup and model loads.
-- **Status per member:** Michel: development run done and backed up; does not adjust prompts or retrieval, and
-  does not open test artifacts (D6). Michael: hand review, format review, test run if he accepts it. Xin:
+- **Status per member:** Michel: development run done and backed up; now on report work (methods, the
+  environment deviation, limitations, development tables); does not adjust prompts or retrieval, and does not
+  open test artifacts (D6). Michael: hand review, format review, test run if he accepts it. Xin:
   confirmation of the alignment, development adjustments with Michael, access for Michael to the test index
   Dataset.
 
