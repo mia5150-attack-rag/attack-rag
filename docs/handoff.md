@@ -78,6 +78,12 @@ or evidence IDs (D6). Development numbers on 7 captures: they check the pipeline
   - Xin and Michael: confirm or replace the environment alignment (next entry) before the Stage 2 freeze.
   - Michael or Xin: fill in `hand_review_sample.csv` (10 RAG answers, seed 5150; D15), and review the
     techniques-plus-NONE frequency and raw against parsed consistency across the 96 answers (entry of 24 Nov).
+  - Michael and Xin, to decide (D15): the hand review covers ten outputs per model condition, or ten from the
+    retrieval run only. The report draft (Section 4.1) says per condition; the 25 Nov run wrote one sample, from
+    the retrieval run. If per condition, run `scripts/score_run.py --review-sample` on the no-retrieval run too.
+  - Michael or Xin, for the report (Section 3.4): the pooled count of proactive and incident main-set questions
+    (of 240) whose answer key changes under the expanded key. D24 records 306 of 438, which includes advisory
+    questions. It needs the gold files, so it is not Michel's to run (D6).
   - Xin and Michael: adjust the set-up on the development captures and rerun, 28 to 29 Nov; each change is a new
     recorded configuration in new run folders. Then the Stage 2 freeze.
   - Proposed by Michel, not confirmed: Michael runs the test run on the 59 captures, once, under the frozen
