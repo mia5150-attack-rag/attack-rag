@@ -14,6 +14,42 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Deviation: PyTorch family aligned to the index manifest (2026-11-25, Michel)
+
+Recorded by Michel with an AI assistant while the development run was in progress. Provisional: decided by
+Michel on 25 Nov with Xin unreachable; Xin and Michael to confirm. Documentation only; the execution pin
+(`6669f58`) is unchanged. Run results are recorded separately when the run is complete.
+
+- **Cause:** the Kaggle image now ships torch 2.11.0+cu130 (torchvision 0.26.0+cu130, torchaudio 2.11.0+cu130,
+  torchcodec 0.11.0+cu130). The development index manifest records torch 2.10.0+cu128, and
+  `scripts/validate_dev_retrieval.py` refuses any package mismatch. `requirements-gpu.lock.txt` does not pin
+  torch; it records 2.10.0+cu128 as provided by the host image.
+- **Attempt 1 (25 Nov, from about 04:50 Halifax):** Cells 1 to 3 passed at `6669f58`. Cell 4 stopped at
+  "Package mismatch: torch". Every other manifest package matched. The alignment was worked out step by step in
+  that session, which was then abandoned to restart clean. No model calls were made. Its GPU time counts for the
+  team sheet.
+- **Change, notebook only (v2 of `smichelhebert/attack-rag-development-run`):**
+  - Cell 1b (added after Cell 1): installs torch 2.10.0+cu128, torchvision 0.25.0+cu128 and torchaudio
+    2.10.0+cu128 from the cu128 index, and torchcodec 0.10.0 as the CPU build. It writes before and after
+    versions and pip logs to the run folder, re-runs the tests and asserts a clean tree.
+  - torchcodec CPU build: the cu128 build fails on a missing `libnppicc.so.12` in this image. torchcodec is
+    imported by sentence_transformers for audio and video types only; none is used in this study.
+  - Cell 3b (added before Cell 4): caches the manifest's MiniLM snapshot (revision
+    `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`), because the validator loads it with `local_files_only=True`
+    and this notebook omits the restore recipe's scoped search.
+  - Cell 13: `prepared-dev-validation` added to the folders the backup collects.
+- **Verification on Kaggle, attempt 2 (25 Nov):** Cell 1: 318 passed, 1 warning. Cell 1b: imports OK, CUDA
+  available, 318 passed, 1 warning, tree clean. Cell 2: 2,174 checksums, build identity, source policy and
+  seven-capture scope. Cell 3: 7 captures, 100,090 events, no test events opened. Cell 3b: model cached at the
+  manifest revision. Cell 4: regenerated inputs and restored index checked (7 captures, 48 queries, 192 results).
+- **Not touched:** index vectors and manifest, prompt v0001, the parser, the evidence budget (3,000, D12), the
+  answer cap (512, D40), the questions, and the repository code at the pin. No guard was bypassed.
+- **Open point:** generation runs on an environment rebuilt to match the manifest, with the rest of the image
+  unverified against Xin's 22 Nov pilot image. Qwen in 4-bit with `efficient_sdpa` on the downgraded torch is
+  tested by the two-question pilot (runbook section 5). Not yet run when this entry was written.
+- **For Xin and Michael:** confirm or replace the alignment. If the image keeps moving, consider pinning the
+  PyTorch family in the setup script at a new pin.
+
 ### Pilot format-conflict plan (2026-11-24, Xin)
 
 - Integrated team decisions at `4daef69`: D40 settled at 512; D6 amendment
