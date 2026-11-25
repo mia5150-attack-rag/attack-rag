@@ -14,6 +14,35 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Stage 1 test-index completion (2026-11-24, Xin; result checked Nov 23)
+
+- Completed 59-test-capture index on Kaggle: **698,692 events / 1,889,365 parts**,
+  index `fa10450efb3ce959`. Clean execution pin:
+  `9ced661efd19269c8bf107c97b636b4b09ca285d`.
+- Dedicated owner-private notebook Version 1 (`372796342`) finished successfully
+  in 23,338.1 seconds (6h 28m 58.1s). Setup: 318 passed, one warning. This duration
+  includes setup, validation and backup/restore, not just vector generation; it
+  excludes the earlier failed interactive attempt.
+- Private Dataset **`xindmia/attack-rag-test-stage1-43f3a349/1`** was uploaded,
+  downloaded by exact version, unpacked and verified against **14,898 file hashes**.
+  Original and restored Chroma passed engineering acceptance. Final log:
+  `STAGE1_SUCCESS`, completed, backup_verified=true. The full artifact was not
+  downloaded/independently hashed on the Mac; only the run log was downloaded.
+- Acceptance covers event-ID/source/count reconciliation, provenance token limits
+  and deterministic stored-representation/vector samples. Restore validation ran
+  in a fresh process on the same host, not a new Kaggle host. A teammate/recipient
+  should independently restore and check the environment before final use.
+- Test data were indexed/checked mechanically only; **no Qwen/test scoring or
+  held-out retrieval-quality inspection**. Development index is unchanged. Stage 2
+  approvals are still pending. Dataset remains owner-private; no sharing change is
+  implied here. Keep evidence from Michel, the blinded question author (D6).
+- Next: Michael privately reviews the development pilot's techniques-plus-NONE
+  conflict. Then run all 48 development questions at both budgets in both arms
+  (192 answers), using the development index; compare and freeze settings before
+  held-out evaluation. Do not rebuild the test index merely to change a Qwen budget.
+- See KAGGLE_TEST_INDEX_BUILD.md for artifact/restore details. Raw logs, outputs
+  and credentials are not committed with this pooled handoff.
+
 ### Dedicated unattended Version 1 launched (2026-11-22, Xin)
 
 - New owner-private notebook: `xindmia/attack-rag-test-index-unattended`, with

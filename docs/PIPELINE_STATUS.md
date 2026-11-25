@@ -1,11 +1,46 @@
 # Pipeline progress and next steps
 
-Snapshot: 2026-11-22. This is the current-status summary; detailed measurements go in
+Snapshot: 2026-11-24. This is the current-status summary; detailed measurements go in
 [pipeline NOTES](../notebooks/rag_pipeline/NOTES.md), rules in [CHUNKING_POLICY](CHUNKING_POLICY.md),
 and team approvals in [DECISIONS](DECISIONS.md). Update this file when a milestone changes.
 No production-readiness or attribution-accuracy claim is implied by a completed engineering step.
 
-## Test-index attempt interrupted; unattended recovery prepared — 2026-11-22
+## Current milestone: Stage 1 test index complete — recorded 2026-11-24
+
+The unattended saved run succeeded; its final log was verified on Nov 23 and
+rechecked for this handoff. It indexed **59 test captures, 698,692 events and
+1,889,365 parts**. The seven-development-capture index remains separate/unchanged.
+
+| Artifact / receipt | Accepted value |
+| --- | --- |
+| Notebook | Owner-private `xindmia/attack-rag-test-index-unattended`, Version 1, script version `372796342` |
+| Execution commit | `9ced661efd19269c8bf107c97b636b4b09ca285d` (clean pinned checkout) |
+| Index ID | `fa10450efb3ce959` |
+| Private Dataset | `xindmia/attack-rag-test-stage1-43f3a349/1` (no collaborators added by this workflow) |
+| Saved-run duration | 23,338.1 seconds, 6h 28m 58.1s; not indexing-only time or combined time including the failed interactive attempt |
+| Kaggle setup | 318 tests passed, one warning |
+| Backup verification | 14,898 file hashes verified after downloading the exact Dataset version on Kaggle |
+| Final status | `STAGE1_SUCCESS`, `status=completed`, `backup_verified=true` |
+
+Engineering acceptance reconciled capture/event sets and source hashes, checked
+all recorded provenance token limits, and checked deterministic sampled stored
+text, metadata, vector dimensions and normalization. The downloaded copy passed
+the same engineering checks in another process. This was a **same-host restore**,
+not a separately provisioned host or teammate restore; the full backup has not
+been independently checksum-verified on Xin's Mac. No held-out search-quality
+review, Qwen answers or test scores were produced. Stage 2 remains open.
+
+Next, in order: Michael's private review of the development pilot format conflict;
+full seven-capture/48-question development comparison (192 answers); Stage 2
+configuration approval; independent recipient restore/environment check before
+held-out use; final frozen evaluation. Use the **development** Dataset for
+development runs, not the new test Dataset. Access for Michael must be arranged
+explicitly; this handoff does not grant access or expose evidence to Michel.
+
+See [the accepted artifact and restore handoff](KAGGLE_TEST_INDEX_BUILD.md) and
+[the development runbook](KAGGLE_EVAL_DEV_RUN.md).
+
+## Historical: interrupted attempt and unattended launch — 2026-11-22
 
 **Unattended restart submitted:** owner-private notebook
 `xindmia/attack-rag-test-index-unattended`, **Version 1**, named

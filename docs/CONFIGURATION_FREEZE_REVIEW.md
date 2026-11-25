@@ -335,10 +335,10 @@ ownership; other assignments and the build schedule still need confirmation:
 - [x] Xin explicitly authorizes launch without waiting for Michael; D19 amendment records actual authority, not fabricated team approval.
 - [x] Reconcile KAGGLE_TEST_INDEX_BUILD.md with Stage 1 authorization; historical full-evaluation approval cells are superseded for this run.
 - [x] Commit index-only authorization in configs/index_freeze.json: scope, actual authorizer/date, locked-package file and policy/config hashes, embedding revision, timestamp-offset table hash and split hash. E1–E10 remain open.
-- [ ] Record full clean execution commit and actual package/runtime facts in the build's private build-receipt.json at launch.
-- [ ] Validate regenerated development representation and the MiniLM token-limit checks against the chosen recipe.
-- [ ] Confirm GPU quota, disk headroom, owner, private Dataset access and backup/restore plan.
-- [ ] Build a separate 59-capture artifact; record counts, runtime, GPU and integrity receipts without test relevance inspection.
+- [x] Record full clean execution commit and actual package/runtime facts in the build's private build-receipt.json: executed at 9ced661efd19269c8bf107c97b636b4b09ca285d; final unattended run completed (log checked Nov 23).
+- [x] Earlier seven-capture development preflight passed at 51386e3 (192 retrieval checks, representation/token-limit audits); cleaner, chunker, field policy, token splitter, embedder and offset table are byte-unchanged through test-build pin 9ced661. This reuses the recorded preflight, not a newly executed development evaluation.
+- [x] Confirm build GPU quota, disk headroom, owner-private storage and backup/restore plan; the saved run completed. Recipient access remains a separate action, not implicitly granted.
+- [x] Build a separate 59-capture artifact: fa10450efb3ce959; 698,692 events / 1,889,365 parts; private Dataset xindmia/attack-rag-test-stage1-43f3a349/1. Kaggle verified 14,898 hashes and same-host fresh-process restored integrity. No test relevance inspection or evaluation.
 
 Stage 1 acceptance is not retrieval-quality or accuracy acceptance. Engineering
 failures require documented investigation; a policy change requires explicit review

@@ -1,5 +1,60 @@
 # Build and preserve the test capture index on Kaggle
 
+## Accepted Stage 1 artifact — completion recorded 2026-11-24
+
+The saved run completed successfully; the final log was downloaded and checked
+Nov 23. **Do not rebuild to use this artifact.** Stage 2 evaluation permission
+does not follow from engineering acceptance.
+
+| Item | Value |
+| --- | --- |
+| Saved notebook | [Owner-private Version 1](https://www.kaggle.com/code/xindmia/attack-rag-test-index-unattended?scriptVersionId=372796342), `Stage 1 unattended build - 9ced661` |
+| Execution pin | `9ced661efd19269c8bf107c97b636b4b09ca285d` |
+| Index folder after unpack | `fa10450efb3ce959/` |
+| Capture/event/part counts | 59 / 698,692 / 1,889,365 |
+| Private Dataset exact version | `xindmia/attack-rag-test-stage1-43f3a349/1` |
+| Transport | `private-backup.bin` plus `backup-checksums.json`; opaque container, not encryption |
+| Files verified on Kaggle | 14,898 |
+| Final signal | STAGE1_SUCCESS with status completed and backup_verified true |
+| Saved-run duration | 23,338.1 seconds (6h 28m 58.1s), including setup/acceptance/backup/restore |
+
+The downloaded container holds the index, `processed/otrf/` cleaned inputs and
+`receipts/`. Source engineering reports include
+`receipts/build-cleaning-reports.json`; the same-session final restore result is
+also saved in the notebook output at
+`test-stage1-unattended-01/restored-integrity.json`. The Dataset's packaged
+receipts predate final download verification; the final notebook status/log
+records that later result. Do not interpret the package-time running status as
+failure or edit it retroactively to claim it had already finished.
+
+### Recipient restore checks (no test questions)
+
+1. Arrange private access with Xin; a Dataset reference does not grant access.
+   Do not make the artifact public or give Michel evidence access (D6).
+2. Clone the exact execution pin above and install its locked environment. Keep
+   the checkout unchanged. Record actual package versions; mismatches fail closed.
+3. In a fresh Kaggle session, download the exact `/1` version using the isolated
+   storage helper and Secrets procedure below. Use separate scratch space for the
+   container/restored store. `unpack_opaque` must verify all **14,898** hashes.
+4. Warm the pinned MiniLM tokenizer/cache if needed, without opening questions.
+   Run `scripts/validate_test_index_integrity.py` with the restored index folder,
+   restored `processed/otrf` input directory, the restored cleaning report path
+   above, and a **new** output receipt path. This is engineering acceptance only;
+   do not use development query/smoke utilities or test relevance review.
+5. Save the recipient's environment/integrity receipt privately. A new-host or
+   teammate restore is **not yet recorded** by this handoff. Current acceptance
+   is the successful same-host downloaded restore in a fresh process. The complete
+   backup has not been independently downloaded/hashed on Xin's Mac.
+
+Only after Stage 2 approval should held-out generation/scoring use this test
+index. The upcoming development comparison still uses the seven-capture Dataset
+`xindmia/attack-rag-dev-d36-index-opaque-6185aa61/1`.
+
+Evidence for this completion record: owner-private saved-version log, downloaded
+as `attack-rag-test-index-unattended.log`; SHA-256
+`021dd10b53156a61d281d1820ef4c28b35b941f9152ae3cd62f092bc19204410`.
+The raw log/artifacts remain private and are not committed to the repository.
+
 ## Unattended restart — use this execution mode
 
 The Nov 22 interactive attempt reached 312,320 parts before an inactivity/session
