@@ -30,8 +30,17 @@ not a separately provisioned host or teammate restore; the full backup has not
 been independently checksum-verified on Xin's Mac. No held-out search-quality
 review, Qwen answers or test scores were produced. Stage 2 remains open.
 
+Latest team update (`a82c09b`, Nov 23): D12 is frozen at **3,000 tokens**;
+the development comparison is now **48 questions × two arms = 96 answers**,
+not the previously proposed 192-answer dual-budget sweep. D38 dense/top-50 is
+confirmed for the first development run. Michel is scheduled to run it Nov 25;
+confirm the seven-development-capture scope. His proposed access to development
+outputs/logs still awaits Xin/Michael confirmation under D6; until then, pooled
+results only and private failures/format review go to Xin or Michael. No access
+permissions are changed by this document.
+
 Next, in order: Michael's private review of the development pilot format conflict;
-full seven-capture/48-question development comparison (192 answers); Stage 2
+full seven-capture/48-question development comparison (96 answers); remaining Stage 2
 configuration approval; independent recipient restore/environment check before
 held-out use; final frozen evaluation. Use the **development** Dataset for
 development runs, not the new test Dataset. Access for Michael must be arranged
@@ -66,7 +75,7 @@ all-file checksum verification and restored-store acceptance. Saved-run launch i
 confirmed above; the final result is pending. No Qwen/test scoring; development
 index unchanged. See KAGGLE_TEST_INDEX_BUILD.md for the recovery procedure.
 
-## Current Qwen pilot status — 2026-11-22
+## Earlier Qwen pilot status — 2026-11-22
 
 - Stage 1 follow-up: Xin authorized the separate 59-test-capture engineering build
   without waiting for Michael; no other teammate's approval is claimed. The
@@ -102,9 +111,10 @@ index unchanged. See KAGGLE_TEST_INDEX_BUILD.md for the recovery procedure.
   `xindmia/attack-rag-dev-efficient-pilot-6866109e/1`. All 25 file hashes passed
   on restore and on Xin's Mac. Original failure plus recovery records retained.
   The GPU session is off. Detailed answers/evidence stay private under D6.
-- Next: Michael's format review and the full 192-answer development comparison
-  using one recorded execution path; then freeze D12/D40 and remaining settings.
-  No held-out captures were processed. The 59-capture build still follows freeze.
+- At that point the next proposal was a 192-answer dual-budget comparison.
+  Superseded by the Nov 23 D12 decision: now 96 answers at 3,000 tokens; D40 and
+  remaining Stage 2 choices stay open. The pilot itself processed no held-out
+  captures; the later engineering-only test-index build is accepted above.
 
 See [the freeze review](CONFIGURATION_FREEZE_REVIEW.md) for observations and limits,
 [the Qwen guide](QWEN_KAGGLE_GUIDE.md) for component roles, and

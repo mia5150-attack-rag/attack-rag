@@ -1,5 +1,14 @@
 # Two-stage configuration freeze: index build, then evaluation
 
+**Current update (2026-11-24, after integrating `a82c09b`):** Michel's record of
+the Nov 23 meeting confirms the two-stage sequence with Michael and Michel and
+freezes D12 at **3,000 Qwen evidence tokens**, dropping the 6,000 candidate.
+D38 dense/top-50 is confirmed for the first development run. The full comparison
+is now 48 development questions × two arms = **96 answers**; Stage 2 as a whole,
+including D40, remains open. The earlier dual-budget proposal and pending-sequence
+wording below are history, superseded where explicitly updated here. Michel's
+proposed access to development outputs is **not** adopted by this update (D6).
+
 Draft for Xin, Michael and Michel, prepared 2026-11-22. This checklist brings together
 the agreements needed before the 59-capture Kaggle index build and final evaluation.
 **Xin approved all Stage 1 policy items on 2026-11-22:** settings I1–I7,
@@ -125,9 +134,9 @@ authorized Stage 1 index build. Existing adopted scoring rules remain in force.
 
 | Item | Suggested agreement | Evidence or decision still needed |
 | --- | --- | --- |
-| E1 Evidence budget | Compare 3,000 and 6,000 Qwen tokens on development, then select one. | Initial automatic-path pilot failed at 6,000; the efficient-path repeat generated all 8 answers. See the observations below. The full 48-question comparison and a format-conflict review remain open. D12 value is not frozen. |
+| E1 Evidence budget | Frozen at 3,000 Qwen tokens for both arms; 6,000 dropped. | D12, Nov 23 meeting recorded by Michel in a82c09b. Full development comparison is 96 answers; format-conflict review remains open. Earlier pilot results below are historical evidence, not a new budget decision. |
 | E2 Answer cap | Start development at 512 generated tokens; freeze after inspecting cap hits and incomplete answers. | Config uses 512, but D40 is proposed. Do not silently change the cap for one condition. |
-| E3 Retrieval method | Start with dense similarity retrieval, 50 candidates, packed in rank order. | D38 is proposed. Hybrid, sibling and related-event methods are experiments, not adopted defaults. Record any change before test. |
+| E3 Retrieval method | Dense similarity retrieval, 50 candidates, packed in rank order for the first development run. | D38 confirmed by Michael and Xin at the Nov 23 meeting (reported by Michel). Later development changes require new recorded configurations; hybrid/expansion methods are not adopted defaults. |
 | E4 Packing and evidence unit | Retain whole-piece packing: skip pieces that do not fit; do not truncate. Explicitly accept or revise the whole-event versus split-part difference between the arms. | No-retrieval uses seeded whole events; RAG uses indexed parts. Matching budgets does not remove this difference. D12 leaves this open. |
 | E5 Prompt | Use v0001 for the first development comparison; freeze the selected version and hash after review. | Xin/Michael own revisions. A prompt change creates a new version, not an edit to an already used prompt. |
 | E6 Model and generation | Qwen2.5-7B-Instruct, 4-bit, temperature 0, seed 42; adapter_path null. Record the actual model snapshot/environment used. | Current configuration; keep the same settings across model conditions. The embedding snapshot is a different model pin. |
@@ -313,7 +322,7 @@ entire checklist approved because one reviewer accepts a subset.
 | Two-stage build order | Approved by Xin: index after Stage 1; subsequently authorized proceeding without waiting for Michael | Xin, 2026-11-22 | D19 amendment and runbook updated; Michael approval not received or claimed |
 | Pre-Stage-2 validation boundary | Approved by Xin: counts, schema/provenance, token limits, hashes and backup/restore checks only; no test relevance review, Qwen answers or scores | Xin, 2026-11-22 | Carry this restriction into the build procedure and acceptance record |
 | Stage 1 ownership | Approved by Xin: Xin runs the test-index build, engineering validation and private backup/restore checks | Xin, 2026-11-22 | Confirm schedule, quota, storage and access before execution |
-| E1 | Pending | Xin and Michael; date pending | Development budget comparison |
+| E1 | 3,000 Qwen evidence tokens; 6,000 dropped | Nov 23 team meeting, reported by Michel in a82c09b | Execute the 96-answer development comparison; remaining evaluation freeze still open |
 | E2 | Pending | Xin and Michael; date pending | Cap-hit and completeness review |
 | E3–E10 | Open for discussion; list choices individually | Pending | Development-only review; do not reopen adopted scoring rules implicitly |
 | Xin's assumptions | Pending | Pending | Add and review assumptions |
@@ -347,7 +356,7 @@ and, where necessary, a rebuilt index and repeated development checks.
 ## Stage 2 checklist — before held-out retrieval review and evaluation
 
 - [x] Development plumbing checks and eight-answer real-model pilot executed on Kaggle; format conflict remains flagged for review.
-- [ ] Full 48-question development comparison at both budgets, with timing/memory and output-cap records.
+- [ ] Full 48-question development comparison at the frozen 3,000-token budget in both arms (96 answers), with timing/memory and output-cap records. This supersedes the earlier dual-budget plan.
 - [ ] Retrieval/evidence limitations reviewed; unresolved issues have an explicit disposition.
 - [ ] Evaluation choices E1–E10 and attention backend recorded individually; any impact on Stage 1 assessed.
 - [ ] Xin's supplied assumptions reviewed, with limitations recorded rather than treated as facts.

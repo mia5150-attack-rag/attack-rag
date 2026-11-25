@@ -2,6 +2,16 @@
 
 For Xin and Michael (handoff item 26). Written 2026-11-21 by Michel with an AI assistant, from the code on `main`.
 
+**Current handoff, recorded 2026-11-24:** the 59-capture **test** index completed
+and its private backup/restore passed engineering acceptance; see
+[the artifact record](KAGGLE_TEST_INDEX_BUILD.md). It is not the input to this
+development run. Per the Nov 23 meeting update (`a82c09b`), use the seven-capture
+development index, **3,000 tokens only**, two arms / **96 answers**. The latest
+configuration must be pinned for the new run; the historical eight-answer pilot
+pin below is not the new development configuration. D40 and the pilot-format
+review remain open; the proposed D6 development-output access amendment is still
+pending. Historical Nov 22 budget comparisons below do not reopen D12.
+
 **Latest status on 2026-11-22: the efficient-attention candidate generated all eight
 pilot answers at `51386e3`.** Both 6,000-token conditions completed without a memory
 error on the two tested questions. These questions cover only one dev capture;
@@ -42,9 +52,9 @@ for a new automated attempt, or the recorded metadata-only recovery for this one
 Later generation-code changes require fresh runs at a new recorded pin.
 
 What this run is: the first answers of the two model conditions, no-retrieval and RAG, on the 7 development
-captures (48 queries of the main set), scored and compared. It is also where the token budget is chosen: D12
-proposes running both conditions at 3,000 and at 6,000 tokens and freezing one value from the results. That makes
-four generation runs, 192 answers.
+captures (48 queries of the main set), scored and compared. The token budget is frozen at 3,000 for both
+conditions (D12, team meeting of 2026-11-23; the 6,000 candidate is dropped). That makes two generation runs, 96
+answers. The 22 Nov records in this file that mention 6,000 are kept as history.
 
 What this file is not: the index build (`KAGGLE_DEV_RUN.md`) or the index restore (`KAGGLE_D36_RESTORE.md`). It
 uses the second and adds the generation, scoring and comparison steps. The method of the RAG condition and its
@@ -61,6 +71,7 @@ tuning options are in `RAG_ARM.md`.
 | 2026-11-22, Xin with an AI assistant | Execution `7e35b62`; diagnostic additions not yet committed | Recorded actual Kaggle preflight, four generated pilot answers and the 6,000-token attention-memory failure. Added a synthetic attention probe to investigate kernel feasibility before changing generation. | Private backup restored with 21 checksums verified. Full local suite: 285 passed, 1 skipped; probe guards and existing client unit tests: 13 passed. Probe not yet run on Kaggle; no model execution fix adopted. |
 | 2026-11-22, Xin with an AI assistant | Diagnostic execution `502667c` | Published the guide, draft freeze review and synthetic probe; ran the probe on Kaggle T4 at lengths 64 and 6,500. | All four synthetic operations completed with finite output. At 6,500, automatic GQA peaked at 10.51 GiB allocated versus 0.216 GiB for explicit KV repetition plus efficient SDPA. Small reference comparison passed. Downloaded ZIP checksum matched; session stopped. Full Qwen pilot still pending; no generation fix or freeze adopted. |
 | 2026-11-22, Xin with an AI assistant | Candidate execution `51386e3`; subsequent storage-title fix | Added opt-in efficient attention, mask registration, cache isolation, execution facts and the committed pilot launcher. Retested all four conditions in new run folders. | Kaggle setup: 303 passed, one warning. Preflight: 7 capture audits / 192 searches. All 8 pilot answers generated; one format conflict flagged. Upload initially failed on title length; metadata-only recovery saved/restored 25 verified files. No full sweep, test processing or freeze. |
+| 2026-11-23, Michel with an AI assistant | Documentation only, with the commit that sets `retrieval.context_token_budget: 3000` | Reduced the run to the frozen 3,000-token budget (D12): two generation runs, one comparison. Recorded the D6 amendment under which Michel launches the 25 Nov run, and which steps stay with Michael or Xin. Sections 5 and 7 to 10. | Read against the scripts; not executed on Kaggle. The loops were not rerun. |
 
 For later changes, record the date, contributor, commit, what changed, why, and whether
 the check was local or executed on Kaggle. Record failed attempts and fixes as well as
@@ -71,6 +82,17 @@ do not change the execution pin unless runnable code or procedure requires a new
 ## Who runs it, and what Michel may see
 
 Xin or Michael. The outputs hold model answers and evidence IDs, so the query writer does not open them (D6).
+
+**Run of 25 Nov (team meeting of 2026-11-23):** Michel launches the generation, scoring and comparison steps and
+shares the results. After this first run, Xin and Michael adjust the set-up on the development captures and rerun;
+each change is a new commit or recorded override, in new run folders. Michel does not revise prompts or choose
+retrieval settings.
+
+**What Michel may open on that run is not settled.** He proposes (D6, 2026-11-23) that on the development split he
+may read the outputs and logs, since the questions are frozen; Michael and Xin have not confirmed. Until they do,
+the table below applies to him, and every step in this file that says to inspect a private log or to inspect
+answers stays with Michael or Xin, including the review of the two-question pilot in section 5 and the hand review
+in section 6. If the proposal is confirmed, the "No" row below applies to him for the test split only.
 
 | File in a run directory | Michel may read it |
 | --- | --- |
@@ -85,9 +107,9 @@ Xin or Michael. The outputs hold model answers and evidence IDs, so the query wr
 - Kaggle Secrets hold your repository token and Kaggle token, as in that file.
 - Pick the commit to run and write its full SHA down. Reported runs need a clean tree at a named commit (D20).
   Do not run from a branch name.
-- Two settings are still open and change the run. Agree on them first, or run with the defaults and say so:
-  the token budget values (D12 proposes 3,000 and 6,000) and the answer-length cap (`llm.max_tokens`; D40 proposes
-  512, which is now the value in the configuration).
+- The token budget is frozen at 3,000 (D12) and is the value in the configuration. One setting is still open and
+  changes the run: the answer-length cap (`llm.max_tokens`; D40 proposes 512, which is the value in the
+  configuration). Agree on it first, or run with the default and say so.
 
 ## 1. Clone, install, test
 
@@ -174,7 +196,7 @@ INDEX = str(index)   # from step 2
 Dry runs are named `..._dryrun-<system>-dev` and are never results. In a dry run the budget is counted as
 characters divided by four, since no model tokenizer is loaded.
 
-## 5. Small real-model pilot, then the four generation runs
+## 5. Small real-model pilot, then the two generation runs
 
 ### Memory investigation before retrying
 
@@ -227,7 +249,7 @@ Qwen pilot at `51386e3`, not every development prompt. Record its selection expl
 for the full comparison; no team freeze is implied. That execution's backup title
 was too long; use the later storage-title correction for a new automated attempt.
 
-After the dry runs pass, run two questions per arm at each budget first. These are actual
+After the dry runs pass, run two questions per arm at the frozen budget first. These are actual
 model calls, not dry runs, and use Qwen's tokenizer. Reuse explicit run folders for the full
 runs, so the pilot answers are resumed rather than duplicated. Never reuse these folders
 after changing settings, prompt or commit; preserve failed attempts and use new folders.
@@ -249,7 +271,7 @@ def evaluation_command(system, budget):
                     "--override", "embedding.device=cuda:0"]
     return command
 
-for budget in (3000, 6000):
+for budget in (3000,):   # D12: frozen at 3,000 on 2026-11-23
     for system in ("unguided", "rag"):
         before = set(RUN_ROOT.glob("*/manifest.json"))
         command = evaluation_command(system, budget) + ["--limit", "2"]
@@ -263,13 +285,13 @@ for budget in (3000, 6000):
 ```
 
 Inspect answers privately for formatting, token accounting, evidence counts, output-cap
-hits and peak memory, particularly at 6,000. A two-question pilot cannot establish quality
+hits and peak memory. A two-question pilot cannot establish quality
 across all seven captures. Do not launch the full sweep unattended before this review.
 
-One run per condition and budget. The first run downloads Qwen2.5-7B-Instruct.
+One run per condition. The first run downloads Qwen2.5-7B-Instruct.
 
 ```python
-for budget in (3000, 6000):
+for budget in (3000,):   # D12: frozen at 3,000 on 2026-11-23
     for system in ("unguided", "rag"):
         command = evaluation_command(system, budget) + ["--run-dir", RUN_DIRS[f"{system}-{budget}"]]
         with (run / f"full-{system}-{budget}.log").open("w") as log:
@@ -277,7 +299,7 @@ for budget in (3000, 6000):
         assert completed.returncode == 0, "Stop and inspect the private run log"
 ```
 
-- These commands resume the four timestamp-named folders under `RUN_ROOT`, containing
+- These commands resume the two timestamp-named folders under `RUN_ROOT`, containing
   `outputs.jsonl` and `manifest.json`. Pass those actual paths to scoring/comparison/report
   commands below instead of the illustrative `runs/<run id>` placeholders. Check
   `git status --porcelain` prints nothing before the first run.
@@ -286,7 +308,7 @@ for budget in (3000, 6000):
   the full sweep resumes those paths. To resume after session loss, restore the private
   outputs and load that map; keep all original overrides (including `paths.runs`)
   and input/index paths identical, or the run refuses to resume.
-- To change the answer-length cap, add `--override llm.max_tokens=<n>` to all four commands. Every condition must
+- To change the answer-length cap, add `--override llm.max_tokens=<n>` to both commands. Every condition must
   use the same value (D7).
 - The RAG run stops before any model call if a query exceeds the embedding model's limit. None does at this
   commit (`scripts/check_question_length.py`).
@@ -312,14 +334,13 @@ numbers check the pipeline and are reported as development numbers.
 
 For the hand review of answers (D15), add `--review-sample` on the runs you want to read.
 
-## 7. Compare the conditions, per budget
+## 7. Compare the conditions
 
 ```python
 !python scripts/compare_runs.py --baseline runs/<no-retrieval run, 3000> --runs runs/<RAG run, 3000> --out runs/comparison_dev_3000.json
-!python scripts/compare_runs.py --baseline runs/<no-retrieval run, 6000> --runs runs/<RAG run, 6000> --out runs/comparison_dev_6000.json
 ```
 
-Each prints the headline F1 of both runs and the difference, paired by capture, with its interval.
+It prints the headline F1 of both runs and the difference, paired by capture, with its interval.
 
 Optional, for the keyword row: `python scripts/run_keyword_baseline.py --split dev`, then
 `python scripts/convert_keyword_run.py --keyword-run runs/keyword/dev-<stamp>` and score the converted run.
@@ -330,7 +351,7 @@ Optional, for the keyword row: `python scripts/run_keyword_baseline.py --split d
 !python scripts/make_report_assets.py --runs runs/<no-retrieval run, 3000> runs/<RAG run, 3000> --comparison runs/comparison_dev_3000.json --out-dir runs/report_dev_3000 --no-figure
 ```
 
-Repeat for 6,000. The figure needs matplotlib, which is not in the GPU lock file. Either keep `--no-figure` and
+The figure needs matplotlib, which is not in the GPU lock file. Either keep `--no-figure` and
 let Michel draw it later from the `scores.json` files, or `pip install matplotlib` in a separate step after the
 runs, so the run manifests record the locked environment.
 
@@ -341,7 +362,7 @@ runs, so the run manifests record the locked environment.
   estimates in the proposal and in D12.
 - Per run, from the same place: the longest answer and the number of answers that reached the answer-length cap
   (`tokens_out_longest`, `answers_at_output_cap`). An answer at the cap was probably cut off (D40).
-- Peak GPU memory during the 6,000-token runs (`nvidia-smi`). Untested at that prompt size.
+- Peak GPU memory during the runs (`nvidia-smi`).
 - How many answers had little or no evidence (`evidence_chunk_ids` in `outputs.jsonl`; `RAG_ARM.md` section 4,
   "Underfilled searches").
 - Anything that had to be changed to make a command work.
@@ -350,11 +371,16 @@ Save `RUN_ROOT` and the enclosing `run` folder's receipts/validation/logs as a p
 Dataset before the session ends. Also preserve repository `runs/` if scoring/cache outputs
 were placed there. Notebook code alone is not a backup.
 
-## 10. Choosing the budget
+## 10. After the first run
 
-Xin and Michael read the two comparisons, the timing and the memory, and freeze one value (D5, D12). Record it on
-D12 with the reason. Freeze the answer-length cap at the same time, from the counts in the manifests (D40). The pieces of 3,000 to 4,000 tokens described in `RAG_ARM.md` section 4 bear on the choice:
-at 3,000 neither condition is shown them, at 6,000 they fit and take more than half of the budget (item 33).
+The budget is no longer chosen from this run: it was frozen at 3,000 on 2026-11-23 (D12). Michael's inspection of
+21 Nov bears on that value: at 3,000 neither condition is shown the pieces of 3,000 to 4,000 tokens described in
+`RAG_ARM.md` section 4 (item 33).
+
+Xin and Michael read the comparison, the timing and the answer-length counts in the manifests, then adjust the
+set-up on the development captures and rerun. Still to freeze before the test run (Stage 2,
+`CONFIGURATION_FREEZE_REVIEW.md`): the answer-length cap (D40), the attention setting, and any retrieval or prompt
+change made after this run. Record each on its decision with the reason.
 
 After the freeze, any setting shared by the conditions stays fixed for the test run (D5).
 
