@@ -8,9 +8,14 @@ and its private backup/restore passed engineering acceptance; see
 development run. Per the Nov 23 meeting update (`a82c09b`), use the seven-capture
 development index, **3,000 tokens only**, two arms / **96 answers**. The latest
 configuration must be pinned for the new run; the historical eight-answer pilot
-pin below is not the new development configuration. D40 and the pilot-format
-review remain open; the proposed D6 development-output access amendment is still
-pending. Historical Nov 22 budget comparisons below do not reopen D12.
+pin below is not the new development configuration. D40 is settled at **512 answer
+tokens**, and the D6 amendment was confirmed by Michael and Xin on Nov 24
+(`4daef69`): Michel may read development outputs/logs, but does not tune prompts or
+retrieval and must not open test artifacts before the test run is complete.
+Keep v0001 and the existing parser unchanged for the first 96 answers; review the
+techniques-plus-NONE conflict across that run afterward (`6669f58`). Historical
+Nov 22 budget comparisons below do not reopen D12. Section 9 now includes the
+private backup command; do not use the owner-specific pilot launcher to save a full run.
 
 **Latest status on 2026-11-22: the efficient-attention candidate generated all eight
 pilot answers at `51386e3`.** Both 6,000-token conditions completed without a memory
@@ -64,6 +69,7 @@ tuning options are in `RAG_ARM.md`.
 
 | Date and contributor | Commit | Change and reason | Verification |
 | --- | --- | --- | --- |
+| 2026-11-24, Xin with an AI assistant | Documentation update after `6669f58`; execution pin unchanged | Added an account-independent private backup cell with exact-version download/checksum verification and explicit artifact selection. Reconciled D40/D6 and removed stale pilot-pin instructions from the active setup. | Python-cell syntax and synthetic local packaging/restore checked; this new backup cell has not run on Kaggle. No model calls or Dataset creation. |
 | 2026-11-22, Xin with an AI assistant | Documentation-only session close; generation pin unchanged | Recorded saved-draft versus saved-version status and the code-only publication procedure, to avoid treating an incomplete UI action as a completed handoff. | Draft saved and GPU off observed; new version unconfirmed after Safari control failure. No new model calls. |
 | 2026-11-21, Michel with an AI assistant | `b7b8349` | Initial development runbook: restore, prepare events, dry run, four budget/condition runs, scoring and comparison. | Read against code at `5d965e6`; not executed on Kaggle. |
 | 2026-11-22, Xin with an AI assistant | `7e35b62` | Corrected the checkout path and removed duplicate setup. Added a narrow source-compatibility check so the cleaner's comment rewrite does not falsely reject the saved index, while executable changes still fail. Added regenerated-input validation and a small real-model pilot with resume instructions. | 275 local tests passed, 1 skipped; Python-cell syntax checked. The guard was checked against original Git source, not a newly downloaded Kaggle artifact. No GPU/model run. |
@@ -81,24 +87,24 @@ do not change the execution pin unless runnable code or procedure requires a new
 
 ## Who runs it, and what Michel may see
 
-Xin or Michael. The outputs hold model answers and evidence IDs, so the query writer does not open them (D6).
+Michel launches the Nov 25 development run; Xin and Michael own prompt/retrieval changes.
 
 **Run of 25 Nov (team meeting of 2026-11-23):** Michel launches the generation, scoring and comparison steps and
 shares the results. After this first run, Xin and Michael adjust the set-up on the development captures and rerun;
 each change is a new commit or recorded override, in new run folders. Michel does not revise prompts or choose
 retrieval settings.
 
-**What Michel may open on that run is not settled.** He proposes (D6, 2026-11-23) that on the development split he
-may read the outputs and logs, since the questions are frozen; Michael and Xin have not confirmed. Until they do,
-the table below applies to him, and every step in this file that says to inspect a private log or to inspect
-answers stays with Michael or Xin, including the review of the two-question pilot in section 5 and the hand review
-in section 6. If the proposal is confirmed, the "No" row below applies to him for the test split only.
+**D6 amendment confirmed on Nov 24 by Michael and Xin** (`4daef69`): Michel may
+read development outputs/logs and inspect failed development steps. He does not
+revise prompts or choose retrieval settings. He does not open test-split outputs,
+the test index or `data/labels/` before the frozen test run is complete. Scoring
+rules are unchanged. The table below is for this development run only.
 
 | File in a run directory | Michel may read it |
 | --- | --- |
 | `manifest.json` | Yes |
 | `scores.json`, the file from `compare_runs.py --out`, the files from `make_report_assets.py` | Yes, pooled numbers only |
-| `outputs.jsonl`, `scored_rows.jsonl`, `hand_review_sample.csv` | No |
+| Development `outputs.jsonl`, `scored_rows.jsonl`, `hand_review_sample.csv`, private run logs | Yes, under the confirmed D6 amendment |
 | Console output of `score_run.py`, `compare_runs.py`, `make_report_assets.py` | Yes |
 
 ## Before allocating a GPU
@@ -107,9 +113,8 @@ in section 6. If the proposal is confirmed, the "No" row below applies to him fo
 - Kaggle Secrets hold your repository token and Kaggle token, as in that file.
 - Pick the commit to run and write its full SHA down. Reported runs need a clean tree at a named commit (D20).
   Do not run from a branch name.
-- The token budget is frozen at 3,000 (D12) and is the value in the configuration. One setting is still open and
-  changes the run: the answer-length cap (`llm.max_tokens`; D40 proposes 512, which is the value in the
-  configuration). Agree on it first, or run with the default and say so.
+- The token budget is frozen at 3,000 (D12); the development answer cap is settled
+  at 512 (D40). Retain v0001/parser unchanged for the first comparison.
 
 ## 1. Clone, install, test
 
@@ -117,8 +122,8 @@ Use the clone/setup cell of `KAGGLE_D36_RESTORE.md` section 1. Before executing 
 `COMMIT` to a full clean commit containing the evaluation runner **and**
 `scripts/verify_d36_source_compatibility.py`, and set
 `ALLOW_D36_COMMENT_COMPATIBILITY = True`. Set your own GitHub Secret name as needed.
-For this preflight, edit those assignments **inside the restore clone cell** to
-`COMMIT = "51386e3a9c71ad978ec114449d7b6329ca511dbc"` and
+For the new development run, edit those assignments **inside the restore clone cell** to
+`COMMIT = "6669f58b95df3861261213b27aa8a9634fb3af73"` (or a newer explicitly agreed full SHA) and
 `ALLOW_D36_COMMENT_COMPATIBILITY = True`; do not execute the old assignments afterward.
 That cell already installs packages, runs the tests and prepares the storage client;
 do not install a second time. Then change to the checkout it actually created:
@@ -371,6 +376,119 @@ Save `RUN_ROOT` and the enclosing `run` folder's receipts/validation/logs as a p
 Dataset before the session ends. Also preserve repository `runs/` if scoring/cache outputs
 were placed there. Notebook code alone is not a backup.
 
+### 9.1 Save and verify a private Dataset under your own account
+
+Do **not** run `run_kaggle_qwen_pilot.py` to do this: that launcher runs model calls
+and targets Xin's pilot account. Reuse the storage helpers already present at
+`6669f58` instead. No Qwen calls or index rebuild are needed for this backup.
+
+Run the cell below after generation/scoring/comparison finish writing files. It uses
+`repo`, `run`, `storage` from the restore/setup cell and `RUN_ROOT` from section 5.
+Set `OWNER` to your own Kaggle username. Your enabled `KAGGLE_API_TOKEN` Secret
+must belong to that account; never paste its value into the cell. The helper uses
+`public=False` and creates a new Dataset, then downloads exact version `/1` and
+checks every packaged file hash. It does not add collaborators.
+
+The selected folders include the evaluation runs, top-level run JSON/log receipts,
+validation/receipts, and repository `runs/` (where sections 7–8 place comparisons and
+tables). Review the selection: use a clean development-only checkout; do not include
+credentials, unrelated runs or test artifacts. Add any results saved elsewhere to
+`EXTRA_DIRS`. Restored indexes, model caches and installed packages are deliberately
+excluded. The `.bin` container is packaging, **not encryption**.
+
+```python
+import json, os, shutil, subprocess, sys
+from pathlib import Path
+from uuid import uuid4
+from kaggle_secrets import UserSecretsClient
+from scripts.run_kaggle_timestamp_migration import package_opaque, unpack_opaque
+
+OWNER = "YOUR_KAGGLE_USERNAME"
+EXTRA_DIRS = []  # e.g. [Path("/kaggle/working/extra-dev-report")]
+if OWNER == "YOUR_KAGGLE_USERNAME":
+    raise ValueError("Set OWNER to your own Kaggle username")
+if not RUN_ROOT.is_dir() or not any(RUN_ROOT.rglob("manifest.json")):
+    raise ValueError("RUN_ROOT must contain the development run manifests")
+
+backup = Path("/kaggle/working") / f"dev-backup-{uuid4().hex[:8]}"
+receipts = backup / "receipts"
+receipts.mkdir(parents=True)
+for pattern in ("*.log", "*.json"):
+    for source in run.glob(pattern):
+        if source.is_file():
+            shutil.copy2(source, receipts / source.name)
+
+inputs = [(RUN_ROOT, "evaluation"), (receipts, "receipts")]
+for name in ("validation", "receipts"):
+    if (run / name).is_dir():
+        inputs.append((run / name, f"run-{name}"))
+if (repo / "runs").is_dir():
+    inputs.append((repo / "runs", "repository-runs"))
+for i, directory in enumerate(EXTRA_DIRS):
+    directory = Path(directory).resolve()
+    if not directory.is_dir() or backup.is_relative_to(directory):
+        raise ValueError("Extra directory missing or contains the backup destination")
+    inputs.append((directory, f"extra-{i}"))
+
+upload = backup / "upload"
+hashes = package_opaque(upload, inputs)
+if not hashes:
+    raise RuntimeError("No files selected")
+reference = f"{OWNER}/attack-rag-dev-results-{uuid4().hex[:8]}"
+(upload / "dataset-metadata.json").write_text(json.dumps({
+    "id": reference,
+    "title": "Attack RAG private development results",
+    "licenses": [{"name": "other"}],
+    "description": "Private development outputs and diagnostics. Retain upstream terms; no additional license grant.",
+}))
+helper = str(repo / "scripts/run_kaggle_timestamp_migration.py")
+restored = backup / "restored"
+token = UserSecretsClient().get_secret("KAGGLE_API_TOKEN").strip()
+env = dict(os.environ, KAGGLE_API_TOKEN=token, PYTHONPATH=str(storage))
+try:
+    for operation, folder, ref in (
+        ("create", upload, reference),
+        ("download-opaque", restored, reference + "/1"),
+    ):
+        with (backup / f"{operation}.log").open("w") as log:
+            result = subprocess.run(
+                [sys.executable, helper, "--storage-op", operation,
+                 "--reference", ref, "--folder", str(folder)],
+                cwd=repo, env=env, stdout=log,
+                stderr=subprocess.STDOUT, timeout=1800,
+            )
+        if result.returncode:
+            raise RuntimeError(f"{operation} failed; keep session and inspect its private log")
+finally:
+    del token, env
+
+verified = unpack_opaque(restored)
+if verified != len(hashes):
+    raise RuntimeError("Restored file count differs")
+receipt = {"dataset": reference + "/1", "verified_files": verified,
+           "backup_verified": True,
+           "commit": subprocess.check_output(
+               ["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()}
+(backup / "verification.json").write_text(json.dumps(receipt, indent=2))
+print(f"VERIFIED private backup: {reference}/1 — {verified} files")
+```
+
+Do not stop the session unless verification passes or another durable copy is
+confirmed. If upload succeeds but verification fails, retain the Dataset reference
+from `upload/dataset-metadata.json` and retry download/verification separately; do
+not rerun generation. The final verification receipt lives outside the uploaded
+archive, so retain it separately (download it or save it with private notebook
+outputs). A backup of an incomplete run does not make the evaluation complete.
+
+Record the versioned Dataset reference, commit, verified file count and GPU time in
+the team handoff. After verification, the owner may grant Xin/Michael Dataset access
+through Kaggle's sharing controls; the backup cell grants nobody access. Keep the
+Dataset private and do not share tokens or raw answers in chat/public notebook output.
+
+This exact new full-development backup cell has not been executed on Kaggle. Its
+packaging/storage helpers were used for the verified pilot backup; local synthetic
+packaging/restore and cell syntax checks do not replace the run-time verification.
+
 ## 10. After the first run
 
 The budget is no longer chosen from this run: it was frozen at 3,000 on 2026-11-23 (D12). Michael's inspection of
@@ -379,8 +497,10 @@ The budget is no longer chosen from this run: it was frozen at 3,000 on 2026-11-
 
 Xin and Michael read the comparison, the timing and the answer-length counts in the manifests, then adjust the
 set-up on the development captures and rerun. Still to freeze before the test run (Stage 2,
-`CONFIGURATION_FREEZE_REVIEW.md`): the answer-length cap (D40), the attention setting, and any retrieval or prompt
+`CONFIGURATION_FREEZE_REVIEW.md`): the attention setting and any retrieval or prompt
 change made after this run. Record each on its decision with the reason.
+The answer cap is already settled at 512 (D40, Nov 24); still inspect cap hits and
+incomplete answers. Any later change is a new recorded development configuration.
 
 After the freeze, any setting shared by the conditions stays fixed for the test run (D5).
 
