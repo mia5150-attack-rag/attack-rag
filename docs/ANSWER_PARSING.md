@@ -60,6 +60,14 @@ any technique", on development data before Stage 2. Preserve the original run an
 compare both arms under the same changed configuration; never silently relabel the
 first run or tune from held-out test outputs. Private review remains subject to D6.
 
+### Full 96-answer development review (2026-11-26, Michael)
+
+Across the full 25 Nov development run (`48` `v0002` development questions per arm, `96` answers total at `3,000` evidence tokens and `512` output-token cap):
+
+- **Layout & parser agreement:** `96 of 96` answers (`48/48` no-retrieval, `48/48` RAG) follow the `Summary:` + `Techniques:` layout with no technique IDs in `Summary:`, and `96 of 96` re-parse identically via `parse_answer_items`. `0 of 96` answers hit the `512`-token cap (max `124` tokens no-retrieval, `102` RAG).
+- **Standalone `NONE` vs. mixed `Techniques + NONE`:** Standalone `NONE` appears in `4 of 48` no-retrieval answers and `3 of 48` RAG answers (all on `advisory` queries), yielding empty parsed item lists. Mixed technique lines plus a trailing `NONE` occurs in `2 of 96` answers (`2.1%`): `1 of 48` in no-retrieval (`proactive`) and `1 of 48` in RAG (`advisory`). In both responses, `parse_answer_items` kept the technique lines and ignored the trailing `NONE`.
+- **Summary vs. list tension:** In `10 of 96` answers (`7 of 48` no-retrieval, `3 of 48` RAG), `Summary:` states that no clear evidence of malicious activity is present in the provided log chunks while `Techniques:` still lists one or more `T#### | Name` lines instead of `NONE`.
+
 1. **Line mode needs the ID at the start of the line.** An ID inside a sentence ("resembles T1059 usage") is ignored. This keeps
    summary prose from becoming answers. A model that explains itself in free text can yield no items.
 2. **Line mode ignores a line with a name and no ID.** It cannot be told apart from prose. An answer that may lack an ID

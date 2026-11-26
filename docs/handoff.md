@@ -14,6 +14,23 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-26, 96-answer development format review & paired 10-per-condition hand review — Michael)
+
+- **Full 96-answer format review (`20261125-100540_unguided-dev` and `20261125-100840_rag-dev`, 48 `v0002` development questions per arm, `3,000` token budget, `512` token cap, `efficient_sdpa`):**
+  - **Layout and parser consistency:** **96 of 96 answers (48 of 48 per arm)** follow the `prompts/v0001.md` `Summary:` + `Techniques:` layout without technique IDs in `Summary:`, and **96 of 96** re-parse identically via `parse_answer_items`. **0 of 96** hit the `512`-token output cap (longest: `124` tokens in no-retrieval, `102` in RAG).
+  - **Standalone `NONE` vs. mixed `Techniques + NONE`:** Standalone `NONE` appears in **4 of 48** no-retrieval answers and **3 of 48** RAG answers (all on `advisory` queries). Mixed `T#### | Name` plus a trailing `NONE` occurs in only **2 of 96 answers (2.1%)** — **1 of 48** in no-retrieval (`proactive`) and **1 of 48** in RAG (`advisory`). In both cases, `parse_answer_items` keeps the technique pairs and ignores the trailing `NONE`.
+  - **Summary vs. list tension:** In **10 of 96 answers** (**7 of 48** no-retrieval, **3 of 48** RAG), the `Summary:` line states that there is no clear evidence or indication of malicious activity in the provided log chunks, yet the model still lists one or more `T#### | Name` lines under `Techniques:` instead of `NONE`.
+  - **Root causes of `0.00` on open-ended (`proactive` and `incident`) queries:**
+    1. *Open-ended ID/name generation without a candidate list:* On `advisory` queries, the prompt supplies valid `(ID, Name)` pairs and Qwen copies them with `0` ID/name mismatches. On open-ended queries (`proactive` and `incident`), 4-bit Qwen2.5-7B frequently invents non-ATT&CK names (e.g., `"Process Creation"`, `"Registry Transplantation"`, `"Privilege Escalation"`, `"Lateral Movement"`) paired with a small set of recurring valid IDs (`T1030`, `T1071`, `T1078`, `T1210`) or mismatches valid names with wrong IDs (`13 of 39` kept items in RAG single proactive).
+    2. *Generic query retrieval packing:* On broad `proactive` queries, dense MiniLM search frequently packs repetitive continuation parts (`:part:002`–`:part:006` of `Sysmon:10` or `:part:005` footers of `PowerShell:4103`) or header-only `PowerShell:800` chunks that omit the primary command payload.
+- **Paired 10-per-condition hand review (`hand_review_sample.csv`, `seed=5150`, Decision D15 & Report Section 4.1):**
+  - Because `sample_for_review(outputs, 10, seed=5150)` (`eval/controls.py`) sorts the 48 `v0002` development outputs by `(set, query_id)` before drawing with fixed seed `5150`, running `--review-sample` on both `unguided-dev` and `rag-dev` selects the **exact same 10 questions across the same 5 development captures** (`3 advisory`, `6 proactive`, `1 incident`), providing a paired 20-answer (10-per-condition) side-by-side hand review matching Report Section 4.1.
+  - **Pooled hand-review findings (20 answers reviewed by Michael):**
+    - In **20 of 20 answers (`10/10` no-retrieval, `10/10` RAG)**, Qwen's `Summary:` sentence faithfully describes the literal log chunks packed into its prompt.
+    - **`answer_supported_by_evidence = yes`:** **1 of 10** in no-retrieval and **1 of 10** in RAG (**2 of 20 overall**); both are `advisory` queries where the packed chunks contained only routine events and the model faithfully output `NONE`.
+    - **`answer_supported_by_evidence = partial`:** **1 of 10** in no-retrieval and **3 of 10** in RAG (**4 of 20 overall**), where the model's `Summary:` accurately identified attack-relevant entities/events in the packed chunks (or selected the true `advisory` candidate) while the open-ended technique IDs were hallucinated or the summary noted no explicit indicator in the chunks.
+    - **`answer_supported_by_evidence = no`:** **8 of 10** in no-retrieval and **6 of 10** in RAG (**14 of 20 overall**), driven by open-ended ID/name hallucination or guessing from the `advisory` candidate list when the sampled/retrieved chunks contained only background activity.
+
 ### Update (2026-11-25, D24 expanded-key counts for Report Section 3.4 & 8-answer pilot format review — Michael)
 
 - **D24 pooled counts for Report Section 3.4 (main set `v0002` and check set `check_v1`, D6):**
@@ -90,11 +107,11 @@ or evidence IDs (D6). Development numbers on 7 captures: they check the pipeline
   Kaggle and is not recorded here.
 - **Next:**
   - Xin and Michael: confirm or replace the environment alignment (next entry) before the Stage 2 freeze.
-  - Michael or Xin: fill in `hand_review_sample.csv` (10 RAG answers, seed 5150; D15), and review the
-    techniques-plus-NONE frequency and raw against parsed consistency across the 96 answers (entry of 24 Nov).
-  - Michael and Xin, to decide (D15): the hand review covers ten outputs per model condition, or ten from the
+  - ~~Michael or Xin: fill in `hand_review_sample.csv` (10 RAG answers, seed 5150; D15), and review the
+    techniques-plus-NONE frequency and raw against parsed consistency across the 96 answers (entry of 24 Nov).~~ Done 2026-11-26 by Michael (recorded in the 26 Nov update above).
+  - ~~Michael and Xin, to decide (D15): the hand review covers ten outputs per model condition, or ten from the
     retrieval run only. The report draft (Section 4.1) says per condition; the 25 Nov run wrote one sample, from
-    the retrieval run. If per condition, run `scripts/score_run.py --review-sample` on the no-retrieval run too.
+    the retrieval run. If per condition, run `scripts/score_run.py --review-sample` on the no-retrieval run too.~~ Done 2026-11-26 by Michael: completed the paired 10-per-condition review (`seed=5150` draws the same 10 questions in both arms, matching Report Section 4.1).
   - ~~Michael or Xin, for the report (Section 3.4): the pooled count of proactive and incident main-set questions
     (of 240) whose answer key changes under the expanded key. D24 records 306 of 438, which includes advisory
     questions. It needs the gold files, so it is not Michel's to run (D6).~~ Done 2026-11-25 by Michael: **162 of 240**
