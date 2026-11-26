@@ -49,8 +49,8 @@ class CachedClient:
 
     `identity` holds the model, adapter, quantization and attention backend. They enter every key.
 
-    Storage is one file per key. Author to confirm: the earlier version of this note left open whether
-    one append-only JSONL file would be better, because it is simpler to sync to Drive.
+    Storage is one JSON file per key (<key>.json), written atomically via a temporary file so interrupted runs
+    never leave a partial cache entry.
     """
 
     def __init__(self, inner: LLMClient, cache_dir: Path, identity: dict[str, Any]):

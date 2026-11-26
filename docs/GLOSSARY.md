@@ -83,7 +83,7 @@ captures is built:
 | Notebooks | Not touched. |
 
 For the authors to check:
-- Places marked "Author to confirm:" in the code: `llm/cache.py` (storage choice), `eval/retrieval_regression.py`
+- Places marked "Author to confirm:" in the code: ~~`llm/cache.py` (storage choice)~~ (confirmed by Michael 2026-11-26: one JSON file per key), `eval/retrieval_regression.py`
   (meaning of hit, complete and probe), `retrieval/context_expansion.py` (evidence layout of the experiments).
 - The headers of the retrieval-experiment scripts and their tests were written from each file's own opening line, its
   test names and the experiment documents, without a full reading of the code. Xin should correct any that miss the
