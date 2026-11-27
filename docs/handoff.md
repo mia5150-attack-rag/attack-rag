@@ -30,6 +30,10 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
     - **`answer_supported_by_evidence = yes`:** **1 of 10** in no-retrieval and **1 of 10** in RAG (**2 of 20 overall**); both are `advisory` queries where the packed chunks contained only routine events and the model faithfully output `NONE`.
     - **`answer_supported_by_evidence = partial`:** **1 of 10** in no-retrieval and **3 of 10** in RAG (**4 of 20 overall**), where the model's `Summary:` accurately identified attack-relevant entities/events in the packed chunks (or selected the true `advisory` candidate) while the open-ended technique IDs were hallucinated or the summary noted no explicit indicator in the chunks.
     - **`answer_supported_by_evidence = no`:** **8 of 10** in no-retrieval and **6 of 10** in RAG (**14 of 20 overall**), driven by open-ended ID/name hallucination or guessing from the `advisory` candidate list when the sampled/retrieved chunks contained only background activity.
+- **Candidate development prompt versions prepared for 28–29 Nov testing (`prompts/v0002.md` and `prompts/v0003.md`):**
+  - Default `configs/default.yaml` remains at `prompt.version: v0001`. Added two candidate prompt files for development comparison via `--override prompt.version=v0002` or `--override prompt.version=v0003`:
+    - `prompts/v0002.md` (clean instructions-only): adds explicit rules against guessing from the candidate list on routine background events, inventing event-type/tactic names (`"Process Creation"`, `"Registry Transplantation"`, `"Privilege Escalation"`), listing techniques when `Summary:` finds no clear evidence, or mixing `NONE` with listed techniques.
+    - `prompts/v0003.md` (format-guided): includes the `v0002.md` rules plus a reference list of official ATT&CK Enterprise `T####(.###) | Name` pairs so open-ended (`proactive` and `incident`) generation has canonical ID-to-name examples.
 
 ### Update (2026-11-25, D24 expanded-key counts for Report Section 3.4 & 8-answer pilot format review — Michael)
 
