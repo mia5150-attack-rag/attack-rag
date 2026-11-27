@@ -9,7 +9,11 @@ import random
 import pytest
 
 from attack_rag.pipeline.prompt import format_context, pack_to_budget
-from attack_rag.pipeline.rag import RagPipeline
+from attack_rag.pipeline.rag import (
+    RagPipeline,
+    dedup_retrieved_chunks,
+    normalized_chunk_body,
+)
 from attack_rag.pipeline.unguided import UnguidedPipeline
 from attack_rag.schemas import LLMResponse, LogChunk, RetrievedChunk
 
@@ -138,12 +142,63 @@ def test_custom_retriever_replaces_the_dense_step():
     assert rag.answer("q", ("cap-a",)).evidence_chunk_ids == ("event:cap-a-7", "event:cap-a-3")
 
 
+def test_dense_dedup_promotes_unique_events_ahead_of_duplicate_continuation_parts():
+    # Two near-identical Sysmon:10 svchost.exe continuation parts (differing only in TimeCreated/PID/GUID),
+    # followed by a second part of the same parent event, followed by a distinct Sysmon:1 attack chunk.
+    c1 = LogChunk(
+        "event:e1:part:002",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:01\nEventID: 10\nSourceImage: svchost.exe\nTargetProcessId: 100\nGrantedAccess: 0x1000",
+        {"capture_id": "cap-a"},
+    )
+    c2_dup_body = LogChunk(
+        "event:e2:part:002",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:02\nEventID: 10\nSourceImage: svchost.exe\nTargetProcessId: 200\nGrantedAccess: 0x1000",
+        {"capture_id": "cap-a"},
+    )
+    c1_other_part = LogChunk(
+        "event:e1:part:003",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:01\nEventID: 10\nCallTrace: ntdll.dll+9c584",
+        {"capture_id": "cap-a"},
+    )
+    c3_distinct = LogChunk(
+        "event:e3:part:001",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:03\nEventID: 1\nImage: InstallUtil.exe\nCommandLine: InstallUtil.exe /u GruntHTTP.dll",
+        {"capture_id": "cap-a"},
+    )
+    assert normalized_chunk_body(c1.text) == normalized_chunk_body(c2_dup_body.text)
+    assert normalized_chunk_body(c1.text) != normalized_chunk_body(c3_distinct.text)
+
+    # Under a tight budget that fits only 2 chunks, plain dense packs (c1, c2_dup_body) and crowds out c3_distinct,
+    # whereas dense_dedup promotes c3_distinct to position 2 and pushes (c2_dup_body, c1_other_part) to the tail.
+    store_chunks = [c1, c2_dup_body, c1_other_part, c3_distinct]
+    dense_rag, _, _ = make(store_chunks, top_k=4, token_budget=25, count_tokens=words, method="dense")
+    dedup_rag, _, _ = make(store_chunks, top_k=4, token_budget=25, count_tokens=words, method="dense_dedup")
+
+    assert dense_rag.answer("q", ("cap-a",)).evidence_chunk_ids == ("event:e1:part:002", "event:e2:part:002")
+    assert dedup_rag.answer("q", ("cap-a",)).evidence_chunk_ids == ("event:e1:part:002", "event:e3:part:001")
+
+    # With no budget limit (or a large budget), the tail is preserved so no retrieved candidate is lost.
+    reordered = dedup_retrieved_chunks([RetrievedChunk(c, 1.0) for c in store_chunks])
+    assert [h.chunk.chunk_id for h in reordered] == [
+        "event:e1:part:002",
+        "event:e3:part:001",
+        "event:e2:part:002",
+        "event:e1:part:003",
+    ]
+
+
 def test_guards():
     rag, _, _ = make([chunk(0)])
     with pytest.raises(ValueError):
         rag.answer("q", None)  # no scope
     with pytest.raises(ValueError):
         RagPipeline(None, None, FakeLLM(), PROMPT, top_k=5, seed=1)  # dense without embedder and store
+    with pytest.raises(ValueError):
+        make([chunk(0)], method="unknown_method")
     leaky = RagPipeline(None, None, FakeLLM(), PROMPT, top_k=5, seed=1,
                         retriever=lambda q, caps: [RetrievedChunk(chunk(0, capture="cap-b"), 1.0)])
     with pytest.raises(ValueError):

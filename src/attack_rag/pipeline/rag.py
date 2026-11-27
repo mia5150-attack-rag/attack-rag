@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Callable, Sequence
 
 from ..llm.base import LLMClient
+from ..retrieval.context_expansion import parent_event_id
 from ..retrieval.embed import Embedder
 from ..retrieval.retrieve import retrieve
 from ..retrieval.store import VectorStore
@@ -22,6 +23,76 @@ from .unguided import _approx_tokens, _extract_summary
 
 # A retrieval method: given the query text and the captures to search, it returns ranked log chunks.
 Retriever = Callable[[str, Sequence[str]], Sequence[RetrievedChunk]]
+
+# Supported retrieval methods in RagPipeline.
+METHODS = ("dense", "dense_dedup")
+
+# Volatile per-instance field prefixes stripped when checking whether two retrieved chunks carry the same
+# structural event body (e.g. repetitive Sysmon:10 svchost.exe continuation parts or PowerShell:4103 footers
+# that differ only in timestamp, PID, GUID, handle ID or sequence number).
+_VOLATILE_PREFIXES = (
+    "TimeCreated:",
+    "UtcTime:",
+    "ProcessGuid:",
+    "ProcessGUID:",
+    "SourceProcessGUID:",
+    "SourceProcessGuid:",
+    "TargetProcessGUID:",
+    "TargetProcessGuid:",
+    "ProcessId:",
+    "SourceProcessId:",
+    "TargetProcessId:",
+    "SourceThreadId:",
+    "HandleId:",
+    "SourceHandleId:",
+    "TargetHandleId:",
+    "SubjectLogonId:",
+    "TargetLogonId:",
+    "Sequence Number =",
+    "RunspaceId:",
+    "ScriptBlockId:",
+)
+
+
+def normalized_chunk_body(text: str) -> str:
+    """Return a chunk's text with volatile per-instance lines (timestamps, PIDs, GUIDs, handle IDs) omitted.
+
+    Used by `dedup_retrieved_chunks` (`retrieval.method=dense_dedup`) so near-identical repetitive chunks
+    (such as dozens of `Sysmon:10` `svchost.exe` `:part:002` ticks) do not crowd out distinct lower-ranked
+    events before `pack_to_budget`. Falls back to the full stripped text if every line was volatile.
+    """
+    kept = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(_VOLATILE_PREFIXES):
+            continue
+        kept.append(line)
+    return "\n".join(kept) if kept else text.strip()
+
+
+def dedup_retrieved_chunks(hits: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+    """Reorder retrieved candidates so distinct parent events and distinct normalized bodies come first.
+
+    Walks `hits` in similarity rank order:
+    1. Primary pass: keep the highest-ranked chunk for each unseen parent event (`event:<key>`) AND unseen
+       normalized body (`normalized_chunk_body`).
+    2. Fallback tail: append any skipped chunks in their original rank order so `pack_to_budget` can still
+       fill the token budget if a capture has fewer unique chunks than the budget holds.
+    """
+    primary: list[RetrievedChunk] = []
+    tail: list[RetrievedChunk] = []
+    seen_parents: set[str] = set()
+    seen_bodies: set[str] = set()
+    for hit in hits:
+        parent = parent_event_id(hit.chunk.chunk_id)
+        body = normalized_chunk_body(hit.chunk.text)
+        if parent not in seen_parents and body not in seen_bodies:
+            seen_parents.add(parent)
+            seen_bodies.add(body)
+            primary.append(hit)
+        else:
+            tail.append(hit)
+    return primary + tail
 
 
 class RagPipeline:
@@ -56,11 +127,18 @@ class RagPipeline:
         # Dense retrieval needs the embedding model and the vector store. A custom retriever brings its own.
         if retriever is None and (embedder is None or store is None):
             raise ValueError("dense retrieval needs an embedder and a store")
+        if retriever is None and method not in METHODS:
+            raise ValueError(f"unsupported retrieval method {method!r}; choose from {METHODS}")
         self.embedder, self.store, self.llm = embedder, store, llm
         self.prompt_text, self.top_k, self.seed = prompt_text, top_k, seed
         self.token_budget = token_budget
         self._count_tokens = count_tokens or getattr(llm, "count_tokens", None) or _approx_tokens
-        self._retriever = retriever or self._dense
+        if retriever is not None:
+            self._retriever = retriever
+        elif method == "dense_dedup":
+            self._retriever = self._dense_dedup
+        else:
+            self._retriever = self._dense
         self.method = method
         self.max_tokens, self.temperature = max_tokens, temperature
 
@@ -69,6 +147,10 @@ class RagPipeline:
         captures.
         """
         return retrieve(query, self.embedder, self.store, self.top_k, capture_ids)
+
+    def _dense_dedup(self, query: str, capture_ids: Sequence[str]) -> Sequence[RetrievedChunk]:
+        """Dense retrieval followed by parent-event and structural-body deduplication before budget packing."""
+        return dedup_retrieved_chunks(retrieve(query, self.embedder, self.store, self.top_k, capture_ids))
 
     def retrieve_context(self, query: str, capture_ids: Sequence[str]) -> list[RetrievedChunk]:
         """The evidence the model will see, in order. No model call."""

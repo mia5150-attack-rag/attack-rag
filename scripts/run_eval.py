@@ -154,11 +154,13 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
     budget = evidence_budget(cfg)
     facts = {"evidence_token_budget": budget}
     if name == "rag":  # open the index before loading the model, so a bad path fails fast
-        if cfg.retrieval["method"] != "dense":
-            sys.exit(f"retrieval.method {cfg.retrieval['method']!r} is not wired; only 'dense' is (docs/RAG_ARM.md)")
+        from attack_rag.pipeline.rag import METHODS
+        method = cfg.retrieval["method"]
+        if method not in METHODS:
+            sys.exit(f"retrieval.method {method!r} is not wired; supported methods: {', '.join(METHODS)} (docs/RAG_ARM.md)")
         embedder, store, index_facts = open_index(cfg, {q["capture_id"] for q in questions})
         check_query_lengths(embedder, questions)
-        facts.update(index_facts, retrieval_method="dense", top_k=cfg.retrieval["top_k"])
+        facts.update(index_facts, retrieval_method=method, top_k=cfg.retrieval["top_k"])
     # The model client: a stand-in for a dry run, otherwise the model named in the configuration.
     if dry_run:
         llm = DryRunClient()
@@ -174,7 +176,7 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
                                 sample_seed=cfg.unguided["sample_seed"], **common), facts
     from attack_rag.pipeline.rag import RagPipeline
     return RagPipeline(embedder, store, llm, prompt_text, top_k=cfg.retrieval["top_k"], token_budget=budget,
-                       **common), facts
+                       method=cfg.retrieval["method"], **common), facts
 
 
 def identity(args, cfg: Config, prompt_hash: str, sets, split_file: Path, query_dir: Path) -> dict:

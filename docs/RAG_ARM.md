@@ -68,7 +68,8 @@ Only `dense` is wired into `run_eval.py`; adding a method there is a few lines o
 
 | Step | Option | Code that exists | Status |
 | --- | --- | --- | --- |
-| Retrieve | Dense only | `retrieval/retrieve.py` | In use. Control arm. |
+| Retrieve | Dense only | `retrieval/retrieve.py` | In use (`retrieval.method=dense`). Control arm. |
+| Retrieve | Dense with parent-event & structural-body deduplication | `pipeline/rag.py` (`dedup_retrieved_chunks`) | Wired opt-in (`--override retrieval.method=dense_dedup`, 2026-11-26) for development testing: keeps highest-ranked part per parent event and unique normalized body before `pack_to_budget` (appending duplicate parts to the fallback tail) so repetitive `Sysmon:10` / `PowerShell` continuation parts do not crowd out distinct lower-ranked events. Uses the unchanged Chroma index. |
 | Retrieve | Keyword (BM25) and vector lists fused by reciprocal rank (E4) | `retrieval/lexical.py` | Tested on development captures; not adopted. |
 | Retrieve | Sibling parts of the top events added after the seeds (E1) | `retrieval/context_expansion.py` | Tested; not adopted. |
 | Retrieve | One-hop related events by process GUID, plus siblings (E2) | `retrieval/related_events.py` | Tested; the log says not to adopt it globally. |
