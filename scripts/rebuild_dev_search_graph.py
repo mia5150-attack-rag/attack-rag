@@ -28,6 +28,29 @@ COPY_LIMITS = {'max_absolute_vector_delta': 1e-7,
                'max_norm_delta': 1e-7, 'max_cosine_deviation': 1e-12}
 
 
+def read_capture(collection, capture, include, page_size=1000):
+    """Bound each database read; collection must remain unchanged while paging."""
+    combined = {'ids': [], **{key: [] for key in include}}
+    offset = 0
+    seen = set()
+    while True:
+        page = collection.get(where={'capture_id': capture}, include=include,
+                              limit=page_size, offset=offset)
+        ids = page['ids']
+        assert len(ids) == len(set(ids)) and not seen.intersection(ids)
+        seen.update(ids)
+        combined['ids'].extend(ids)
+        for key in include:
+            assert len(page[key]) == len(ids)
+            combined[key].extend(page[key])
+        if 'metadatas' in include:
+            assert all(m['capture_id'] == capture for m in page['metadatas'])
+        if len(ids) < page_size:
+            break
+        offset += len(ids)
+    return combined
+
+
 def verify_copy(source, copied):
     check = compare_batches(source, copied)
     assert check['documents_equal'] and check['metadata_equal'], 'Payload changed'
@@ -80,7 +103,7 @@ def main():
     save()
     # Deterministic capture order and ID order; preserve every stored payload.
     for capture in sorted(dev):
-        batch = source.get(where={'capture_id': capture}, include=['embeddings', 'documents', 'metadatas'])
+        batch = read_capture(source, capture, ['embeddings', 'documents', 'metadatas'])
         order = sorted(range(len(batch['ids'])), key=lambda i: batch['ids'][i])
         for start in range(0, len(order), 2000):
             ii = order[start:start+2000]
@@ -88,7 +111,7 @@ def main():
                 embeddings=np.asarray(batch['embeddings'])[ii].tolist(),
                 documents=[batch['documents'][i] for i in ii],
                 metadatas=[batch['metadatas'][i] for i in ii])
-        restored = dest.get(where={'capture_id': capture}, include=['embeddings', 'documents', 'metadatas'])
+        restored = read_capture(dest, capture, ['embeddings', 'documents', 'metadatas'])
         check = compare_batches(batch, restored)
         report['captures'].append({'capture_id': capture, 'parts': len(order),
             'source_payload_sha256': payload_digest(batch),
@@ -113,7 +136,7 @@ def main():
     evidence = (a.report_dir/'retrieved_evidence.jsonl').open('w')
     # Exact search only within the query's development capture, never across test data.
     for capture in sorted(dev):
-        batch = dest.get(where={'capture_id': capture}, include=['embeddings'])
+        batch = read_capture(dest, capture, ['embeddings'])
         vectors = np.asarray(batch['embeddings'], dtype=np.float32)
         norms = np.linalg.norm(vectors, axis=1)
         assert np.isfinite(vectors).all() and (norms > 0).all()

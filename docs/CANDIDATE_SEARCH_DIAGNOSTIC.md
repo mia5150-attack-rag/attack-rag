@@ -97,3 +97,18 @@ and per-capture measured maxima remain in the report. Anything outside the
 bounds still stops the run. Seven new tests cover exact/bounded copies and
 rejection of changed IDs, text, metadata, large vector differences and NaNs.
 Suite: 333 passed, one skipped. No accepted-index promotion or Qwen run.
+
+### Bounded-read retry
+
+Version 13 (`375928813`, commit `f735cf8`) stopped after 495 seconds. Five
+captures passed full copy checks (25,714; 10,332; 15,180; 2,847; 388 parts).
+Reading the sixth capture through an unbounded Chroma `get` raised
+`InternalError: too many SQL variables`. The 48-query comparison did not start.
+No successful full rebuild backup was produced; accepted artifacts are intact.
+
+The next retry pages all source reads, destination verification reads and exact
+search vector reads at 1,000 records per request. Inputs remain quiescent while
+paging; duplicate IDs, incomplete arrays and out-of-scope metadata fail closed.
+Whole-capture sorted insertion, full content checks, numeric limits and the
+final global part-count equality remain unchanged. Pagination tests cover
+empty, partial, exact-page and multi-page reads and duplicate rejection.
