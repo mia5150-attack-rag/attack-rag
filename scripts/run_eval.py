@@ -175,8 +175,9 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
         return UnguidedPipeline(llm, prompt_text, cleaned_chunks(cfg), token_budget=budget,
                                 sample_seed=cfg.unguided["sample_seed"], **common), facts
     from attack_rag.pipeline.rag import RagPipeline
+    events_loader = cleaned_chunks(cfg) if cfg.retrieval["method"] == "hybrid_field_dedup" else None
     return RagPipeline(embedder, store, llm, prompt_text, top_k=cfg.retrieval["top_k"], token_budget=budget,
-                       method=cfg.retrieval["method"], **common), facts
+                       method=cfg.retrieval["method"], events_for_capture=events_loader, **common), facts
 
 
 def identity(args, cfg: Config, prompt_hash: str, sets, split_file: Path, query_dir: Path) -> dict:

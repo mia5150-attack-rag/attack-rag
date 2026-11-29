@@ -12,6 +12,7 @@ from attack_rag.pipeline.prompt import format_context, pack_to_budget
 from attack_rag.pipeline.rag import (
     RagPipeline,
     dedup_retrieved_chunks,
+    extract_action_summary,
     normalized_chunk_body,
 )
 from attack_rag.pipeline.unguided import UnguidedPipeline
@@ -189,6 +190,70 @@ def test_dense_dedup_promotes_unique_events_ahead_of_duplicate_continuation_part
         "event:e2:part:002",
         "event:e1:part:003",
     ]
+
+
+def test_hybrid_field_dedup_surfaces_rare_attack_events_and_pid_anchors_ahead_of_dense_noise():
+    # 10 repetitive Sysmon:10 svchost.exe background chunks returned by dense search,
+    # plus whole capture events containing a rare Sysmon:8 injection and a PID 1988 (0x7c4) process event.
+    noise_chunks = [
+        LogChunk(
+            f"event:noise-{i}:part:002",
+            "cap-a",
+            f"TimeCreated: 2020-10-18 07:50:{i:02d}\nEventID: 10\nSourceImage: svchost.exe\nTargetImage: svchost.exe\nGrantedAccess: 0x1000",
+            {"capture_id": "cap-a", "event_id": 10},
+        )
+        for i in range(10)
+    ]
+    whole_noise = [
+        LogChunk(
+            f"event:noise-{i}",
+            "cap-a",
+            f"TimeCreated: 2020-10-18 07:50:{i:02d}\nEventID: 10\nSourceImage: svchost.exe\nTargetImage: svchost.exe\nGrantedAccess: 0x1000",
+            {"capture_id": "cap-a", "event_id": 10},
+        )
+        for i in range(10)
+    ]
+    inject_event = LogChunk(
+        "event:atk-inject",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:51:00\nEventID: 8\nSourceImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\nTargetImage: C:\\Windows\\System32\\notepad.exe\nStartFunction: LoadLibraryA",
+        {"capture_id": "cap-a", "event_id": 8},
+    )
+    pid_event = LogChunk(
+        "event:atk-pid1988",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:51:05\nEventID: 4688\nNewProcessId: 0x7c4\nNewProcessName: C:\\Windows\\System32\\whoami.exe\nSubjectUserName: pgustavo",
+        {"capture_id": "cap-a", "event_id": 4688},
+    )
+    all_capture_events = whole_noise + [inject_event, pid_event]
+    assert "sourceimage:" in extract_action_summary(inject_event.text)
+
+    loads = []
+
+    def loader(cid):
+        loads.append(cid)
+        return all_capture_events
+
+    rag, _, _ = make(
+        noise_chunks,
+        top_k=5,
+        token_budget=60,
+        count_tokens=words,
+        method="hybrid_field_dedup",
+        events_for_capture=loader,
+        field_top_k=3,
+    )
+    # 1. Advisory query naming T1055.001 (DLL Injection) surfaces event:atk-inject first via clue + EventID 8 rarity.
+    res_adv = rag.answer("Were any of T1055.001 (Dynamic-link Library Injection) observed?", ("cap-a",))
+    assert res_adv.evidence_chunk_ids[0] == "event:atk-inject"
+
+    # 2. Incident query naming decimal process ID 1988 surfaces hex 0x7c4 event:atk-pid1988 first, and reuses cached index.
+    res_inc = rag.answer("An alert flagged process ID 1988 and account pedro.gustavo; what occurred?", ("cap-a",))
+    assert res_inc.evidence_chunk_ids[0] == "event:atk-pid1988"
+    assert loads == ["cap-a"]
+
+    with pytest.raises(ValueError):
+        make(noise_chunks, method="hybrid_field_dedup")  # missing events_for_capture
 
 
 def test_guards():
