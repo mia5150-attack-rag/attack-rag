@@ -16,6 +16,7 @@ from ..retrieval.context_expansion import parent_event_id
 from ..retrieval.embed import Embedder
 from ..retrieval.retrieve import retrieve
 from ..retrieval.store import VectorStore
+from ..retrieval.security_rank import security_rerank
 from ..schemas import RetrievedChunk, TriageResult
 from .attribute import parse_answer_items
 from .prompt import format_context, pack_to_budget
@@ -25,7 +26,7 @@ from .unguided import _approx_tokens, _extract_summary
 Retriever = Callable[[str, Sequence[str]], Sequence[RetrievedChunk]]
 
 # Supported retrieval methods in RagPipeline.
-METHODS = ("dense", "dense_dedup")
+METHODS = ("dense", "dense_dedup", "dense_security")
 
 # Volatile per-instance field prefixes stripped when checking whether two retrieved chunks carry the same
 # structural event body (e.g. repetitive Sysmon:10 svchost.exe continuation parts or PowerShell:4103 footers
@@ -137,6 +138,8 @@ class RagPipeline:
             self._retriever = retriever
         elif method == "dense_dedup":
             self._retriever = self._dense_dedup
+        elif method == "dense_security":
+            self._retriever = self._dense_security
         else:
             self._retriever = self._dense
         self.method = method
@@ -151,6 +154,9 @@ class RagPipeline:
     def _dense_dedup(self, query: str, capture_ids: Sequence[str]) -> Sequence[RetrievedChunk]:
         """Dense retrieval followed by parent-event and structural-body deduplication before budget packing."""
         return dedup_retrieved_chunks(retrieve(query, self.embedder, self.store, self.top_k, capture_ids))
+
+    def _dense_security(self, query: str, capture_ids: Sequence[str]) -> Sequence[RetrievedChunk]:
+        return security_rerank(retrieve(query, self.embedder, self.store, self.top_k, capture_ids))
 
     def retrieve_context(self, query: str, capture_ids: Sequence[str]) -> list[RetrievedChunk]:
         """The evidence the model will see, in order. No model call."""

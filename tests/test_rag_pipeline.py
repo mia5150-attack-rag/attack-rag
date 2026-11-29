@@ -21,6 +21,18 @@ PROMPT = "Question:\n{query}\n\nLog events:\n{evidence}\n"
 ANSWER = "Summary: a dump of LSASS.\nTechniques:\nT1003.001 | OS Credential Dumping: LSASS Memory\n"
 
 
+def test_dense_security_uses_same_pool_and_promotes_payload():
+    chunks = [LogChunk(f'event:{i}', 'cap-a', 'EventID: 10') for i in range(4)]
+    chunks.append(LogChunk('event:payload', 'cap-a', 'CommandLine: example.exe --operation argument'))
+    store = FakeStore(chunks)
+    pipeline = RagPipeline(FakeEmbedder(), store, FakeLLM(), PROMPT, 5, 42,
+                           method='dense_security')
+    context = pipeline.retrieve_context('review activity', ['cap-a'])
+    assert context[0].chunk.chunk_id == 'event:payload'
+    assert {h.chunk.chunk_id for h in context} == {c.chunk_id for c in chunks}
+    assert store.calls == [(5, ('cap-a',))]
+
+
 def chunk(i, capture="cap-a", words=10):
     return LogChunk(f"event:{capture}-{i}", capture, " ".join(f"w{i}" for _ in range(words)), {"capture_id": capture})
 
