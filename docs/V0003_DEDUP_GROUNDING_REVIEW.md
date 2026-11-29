@@ -1,0 +1,70 @@
+# Grounding and Retrieval-Bottleneck Review of the Completed Development Matrix (`v1`, `v2`, `v0003_corrected`, and `dense_dedup`)
+
+**Author:** Michael James Russell Fowler  
+**Date:** 2026-11-29  
+**Scope:** Pooled D6-safe review answering the checklist items in `docs/RESULTS.md` and `docs/V0003_MICHAEL_REVIEW.md` across all 48 development questions (7 development captures). Raw answers and per-query gold rows remain private and are not included here (D6).
+
+---
+
+## 1. Catalogue Correction and Prompt Verification (`prompts/v0003_corrected.md`)
+
+- **Confirmed:** In `prompts/v0003_corrected.md`, the single revoked example `T1070.001 | Indicator Removal: Clear Windows Event Logs` from `prompts/v0003.md` is replaced by **`T1685.005 | Disable or Modify Tools: Clear Windows Event Logs`**, which is active in the study-pinned ATT&CK Enterprise bundle (`mitre/cti 8543c5b`).
+- All 30 example `T####(.###) | Name` pairs in `prompts/v0003_corrected.md` are verified active Windows Enterprise techniques with exact canonical names in `8543c5b`, and all other instructions are identical to `prompts/v0003.md`.
+- **Measured effect on ID/name resolution:** Across all three `v0003_corrected` runs (`v3-unguided`, `v3-rag-dense`, and `v3-rag-dense_dedup`), **scored ID/name mismatches dropped from `15` (`v1-rag-dense`) and `19` (`v1-rag-dense_dedup`) to `0`**, confirming that canonical `(ID | Name)` examples eliminate the open-ended ID/name mismatch error mode observed in `v0001`.
+
+---
+
+## 2. Pooled 48-Question Retrieval-Context Audit (`dense` vs. `dense_dedup` vs. Full Top-50 Pool)
+
+To distinguish **retrieval omissions** from **incomplete continuation-part context** and **generation/mapping errors** (Checklist Items 3–5 in `docs/RESULTS.md`), all 48 development questions' saved top-50 dense candidate pools (`k = 50`) and their packed `3,000`-token `dense` and `dense_dedup` contexts were audited against the source capture evidence:
+
+| Evidence Category in the Retrieved Context | `dense` Packed (`3,000` tokens) | `dense_dedup` Packed (`3,000` tokens) | Full Top-50 Dense Pool (`k = 50`) | Bottleneck Classification |
+| --- | :---: | :---: | :---: | --- |
+| **1. Complete Top-50 Omission** (`0/50` retrieved chunks contain any indicator of the capture's attack activity; 100% background noise) | `23 / 48` (`47.9%`) | **`20 / 48` (`41.7%`)** | **`20 / 48` (`41.7%`)** | **Retrieval candidate omission:** cannot be recovered by any reranker, deduplicator, or prompt over the dense top-50 pool. |
+| **2. Partial / Continuation-Only Context** (retrieved chunks name an attack-related process/account in `:part:002`–`:part:006` or secondary handle/DLL events, but lack `:part:001` command/script payloads or primary creation events) | `24 / 48` (`50.0%`) | **`26 / 48` (`54.2%`)** | **`26 / 48` (`54.2%`)** | **Incomplete event context + open-ended mapping:** model sees partial entity/process clues without full command payload. |
+| **3. Strong Command / Target Evidence Packed** (explicit command-line or target-operation chunk packed into the `3,000`-token prompt) | `1 / 48` (`2.1%`) | **`2 / 48` (`4.2%`)** | **`2 / 48` (`4.2%`)** | **Directly answerable from packed evidence** (increased from 1 to 2 by `dense_dedup` promoting Rank 39 to Position 8). |
+
+### Key Findings from the 48-Question Evidence Audit
+
+1. **Why `v0003_corrected` produces more empty (`NONE`) parses in RAG (`13/48` in `v3-rag-dense`, reduced to `8/48` in `v3-rag-dense_dedup`) and why `v1-rag-dense` scored higher on Single `advisory` (`0.378` vs. `0.300`):**
+   - In **`20 of 48` development questions (`41.7%`)**, the entire top-50 dense pool contains only routine background events (e.g., repetitive `Sysmon:10` `svchost.exe` continuation parts, header-only `PowerShell:800` events, or `Security:4634`/`5158` background events).
+   - Under `v0001`, Qwen outputted `NONE` on only `3 of 48` queries and guessed candidates from the `advisory` shortlist even when the retrieved chunks contained zero attack evidence (inflating `v1-rag-dense` Single `advisory` recall to `0.611`).
+   - Under `v0002` and `v0003_corrected`, the anti-guessing rule causes Qwen to abstain (`NONE`) more often when the packed chunks contain only routine activity. When `dense_dedup` is applied to `v0003_corrected`, removing the `50.7%` duplicate-body chunks promotes lower-ranked unique chunks from Ranks 13–50 into the `3,000`-token window, reducing empty parses from **`13 -> 8`** and yielding **6 query-level F1 gains against 1 loss** (`41` ties), improving 4 of 5 reporting columns (`Single advisory` `0.291 -> 0.300`, `Single proactive` `0.000 -> 0.056`, `LSASS advisory` `0.341 -> 0.365`, `LSASS incident` `0.033 -> 0.086`).
+2. **Why `dense_dedup` hurt `v0001` (`3 gains, 8 losses`) and `v0002` (`3 gains, 4 losses`) while helping `v0003_corrected` (`6 gains, 1 loss`):**
+   - Without canonical ATT&CK `(ID | Name)` grounding (`v0001`), replacing 14 identical `svchost.exe :part:002` chunks with 14 diverse background events (e.g., `VBoxService.exe`, `Explorer.EXE`, registry reads, firewall binds) exposed Qwen to more background process types, causing it to over-predict additional decoy candidates or hallucinate mismatched IDs (`15 -> 19` mismatches in `v1-rag-dense_dedup`).
+   - With `v0003_corrected`, mismatches remain at `0` and the newly promoted unique chunks (such as `Sysmon:1` command-line execution at Rank 39 or `Sysmon:10` target-process chunks) translate into net F1 gains (`6 gains, 1 loss`).
+
+---
+
+## 3. Case-by-Case Classification of the Specific Examples Flagged in `docs/RESULTS.md`
+
+Every example in the `Remaining issues: corrected v3 + dedup` table of `docs/RESULTS.md` was traced against its exact `dense_dedup` packed chunks:
+
+1. **Empty technique lists (`8/48` in `v3-rag-dense_dedup`, down from `13/48` in `v3-rag-dense`):**
+   - **Classification:** Primarily **justified abstentions on retrieval omissions** (`20/48` queries have zero attack evidence in the top-50 dense pool). When the packed `3,000`-token context contains only routine `svchost.exe` or `VBoxService.exe` process accesses, `NONE` is the only evidence-supported response.
+2. **Extra incorrect techniques on `advisory` (`SDWIN-190518213907:a01`, F1 `0.50`, Precision `1/3`, Recall `1.0`):**
+   - **Evidence in `dense_dedup` context:** The top-50 pool for this query contains `14` `Sysmon:3` network events, `23` `Sysmon:7` DLL loads, `2` `Sysmon:22` DNS queries, `5` `Sysmon:5` terminations, and `6` `Sysmon:12` registry events; the primary `Sysmon:1` parent-child launch event is absent from the top-50 pool. The packed chunks include `Sysmon:7` DLL loads (including firewall service DLLs `fwbase.dll` / `mpssvc.dll` in `svchost.exe` call traces) and cross-host `Sysmon:3` network connections.
+   - **Classification:** **Retrieval omission of primary launch event + candidate over-interpretation** (selecting 2 extra candidates alongside the true candidate from the 6-item list).
+3. **Incomplete campaign coverage (`a9a5e353-d77c-4b07-b449-a3f08271d899:a01`, `2 of 7` expected techniques matched, F1 `0.444`):**
+   - **Question in `docs/RESULTS.md`:** *"Were the other operations absent from packed context, or overlooked by Qwen?"*
+   - **Evidence in `dense_dedup` context:** All 50 chunks in Chroma's top-50 dense pool for `a01` are **`Sysmon:10` `svchost.exe -> svchost.exe/dwm.exe` continuation parts (`:part:003`)** (carrying only 4 distinct normalized bodies across all 50 hits). **Zero of the 7 campaign techniques appear anywhere in the top-50 dense pool for `a01`.**
+   - **Classification:** **100% Retrieval candidate omission** — the missing 5 techniques were completely absent from the packed context (and from the top-50 pool), not overlooked by Qwen; the 2 matched candidates were candidate-list guesses.
+4. **Summary/list inconsistency (`SDWIN-190518221344:a02` — summary states no clear evidence of process injection, then lists two injection sub-techniques):**
+   - **Evidence in `dense_dedup` context:** The packed context contains 19 `Sysmon:10` continuation parts (`:part:002`–`:part:006` of `services.exe`, `svchost.exe`, `Explorer.EXE`, `TrustedInstaller.exe`) and 1 `Security:4703` token-privilege adjustment; no remote-thread or DLL-injection event is in the top-50 pool.
+   - **Classification:** **Retrieval omission + candidate-guessing fallback (`Summary` vs. `Techniques` contradiction).** Qwen's `Summary:` faithfully describes the packed chunks, then falls back to selecting candidates named in the question.
+5. **Weak open-ended identification & example-list prior (`Single proactive = 0.056`, `LSASS proactive = 0.000`; `v3-unguided` rises on `advisory`/`proactive`):**
+   - **Classification:** **Incomplete continuation-part context (`26/48` queries) + example-list prior bias.** When dense retrieval returns only `:part:004` (`CallTrace`) or `:part:005` (`PowerShell:4103` footer naming `PowerShell` or process accesses without the `:part:001` command payload), Qwen maps the generic PowerShell/process activity to common listed techniques (`T1059.001` PowerShell or `T1057` Process Discovery). Additionally, because the 30 examples in `v0003_corrected.md` match the study's 30-technique pool, `v3-unguided` benefits from guessing among those 30 IDs (`v3-unguided` Single `advisory` `0.281`, Single `proactive` `0.167`, LSASS `advisory` `0.586`).
+
+---
+
+## 4. Recommendations for Next Steps Before Stage 2 Freeze
+
+Based on the 48-question evidence audit above (`41.7%` complete top-50 dense omission and `54.2%` continuation-only context), the primary remaining bottleneck on RAG is **candidate generation and event-context completeness**, not ID/name formatting:
+
+1. **Prioritize Step 4 in `docs/RESULTS.md` (Field-Aware Hybrid Lexical + Dense Candidate Generation, Tested Without Qwen First):**
+   - Dense MiniLM embeddings miss exact numeric/identifier anchors (such as `process ID 1988` on `a9a5e353:i11`, where all 50 dense hits were `CompatTelRunner.exe` events) and exact command/service tokens (`InstallUtil`, `wevtutil`, `comsvcs`, `WmiPrvSE`, `svcctl`, `7045`/`5145`).
+   - Fusing dense candidates with a capture-scoped lexical/BM25 match over command, script, process, and identifier fields (before `dense_dedup` and `pack_to_budget(3000)`) directly targets the **`20 / 48` (`41.7%`)** top-50 retrieval omissions without rebuilding the Chroma vector index.
+2. **Pair with Step 5 in `docs/RESULTS.md` (`:part:001` / Parent-Context Inclusion When Only Continuation Parts Are Retrieved):**
+   - In **`26 / 48` (`54.2%`)** queries, dense search retrieves `:part:002`–`:part:006` (e.g., `Sysmon:10` `CallTrace` tails or `PowerShell:4103` `:part:005` footers) without `:part:001` (which carries `CommandLine`, `ParentCommandLine`, `Payload`, or `GrantedAccess`). Ensuring `:part:001` of a top-ranked multi-part event is paired with or preferred over its tail parts directly addresses the incomplete-context bottleneck.
+3. **Prompt Choice for Stage 2 Decision:**
+   - Retain all three prompt versions (`v0001`, `v0002`, `v0003_corrected`) in the development record. Before freezing Stage 2, weigh the trade-off documented in `docs/V0003_CORRECTED_RESULTS.md`: `v0003_corrected + dense_dedup` eliminates ID/name mismatches (`0`) and is the only configuration with non-zero open-ended RAG scores across both `Single proactive` (`0.056`) and `LSASS incident` (`0.086`), whereas `v0001 + dense` shows the largest `RAG minus Unguided` separation on `Single advisory` (`+0.179`, `0.378` vs. `0.199`) because `v0003_corrected`'s 30-technique example list also boosts `unguided` guessing (`0.281`).

@@ -14,6 +14,20 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Update (2026-11-29, Grounding & retrieval-bottleneck review of completed `v1`/`v2`/`v0003_corrected` + `dense_dedup` dev matrix — Michael)
+
+- Merged `origin/experiment/v3-catalogue-correction` (`0272286`, containing Xin's completed 7-arm RAG + 3-arm no-retrieval development matrix in `docs/RESULTS.md`, `docs/V0003_CORRECTED_RESULTS.md`, `docs/V0003_MICHAEL_REVIEW.md`, and `prompts/v0003_corrected.md`) and completed the pooled 48-question evidence and bottleneck review in `docs/V0003_DEDUP_GROUNDING_REVIEW.md` (D6-safe):
+  - **Catalogue correction confirmed:** Verified `prompts/v0003_corrected.md` (`T1070.001` -> active `T1685.005 | Disable or Modify Tools: Clear Windows Event Logs` in `mitre/cti 8543c5b`). Across all three `v0003_corrected` runs (`v3-unguided`, `v3-rag-dense`, `v3-rag-dense_dedup`), scored ID/name mismatches dropped from `15–19` (`v1`) and `4–5` (`v2`) to **`0`**.
+  - **48-question retrieval-context audit (`dense` vs. `dense_dedup` vs. full top-50 dense pool):**
+    - **`20 of 48` queries (`41.7%`) are complete top-50 dense retrieval omissions** (`0/50` hits in Chroma's top-50 pool contain any indicator of the capture's attack activity; 100% routine background noise). Under `v0002` and `v0003_corrected`, outputting `NONE` on these routine contexts is a justified abstention (`13` empty parses in `v3-rag-dense`, reduced to `8` in `v3-rag-dense_dedup` as `dense_dedup` promoted unique chunks from Ranks 13–50 and produced **6 query-level F1 gains against 1 loss** over `v3-rag-dense`).
+    - **`26 of 48` queries (`54.2%`) provide partial/continuation-only context** (`:part:002`–`:part:006` or secondary handle/DLL events naming an entity/process without `:part:001` command/script payloads).
+    - **`2 of 48` queries (`4.2%`) pack explicit command/target attack chunks** under `dense_dedup` (up from `1/48` under `dense`, after `dense_dedup` promoted `Sysmon:1` command-line execution from Rank 39 to Position 8).
+  - **Case-by-case bottleneck classifications for the examples flagged in `docs/RESULTS.md`:**
+    - `a9a5e353:a01` (`2 of 7` campaign techniques matched): **100% retrieval candidate omission** (all 50 top-50 hits are `Sysmon:10` `svchost.exe :part:003` chunks with only 4 distinct bodies; none of the 7 attack operations is in the top-50 pool).
+    - `SDWIN-190518213907:a01` (extra candidates) & `SDWIN-190518221344:a02` (summary-vs-list inconsistency): **Retrieval omission of primary launch/injection event + candidate-guessing fallback**.
+    - `a9a5e353:i11` (alert on `process ID 1988`): **Dense embedding miss on exact numeric PID `1988`** (all 50 top hits are `Security:4656` `CompatTelRunner.exe` events).
+  - **Recommendations recorded in `docs/V0003_DEDUP_GROUNDING_REVIEW.md`:** Supports Xin's proposed Step 4 (field-aware hybrid lexical + dense candidate generation over command/script/PID/actor-target fields, tested without Qwen first) and Step 5 (`:part:001` parent-context inclusion when only continuation parts are retrieved) before freezing Stage 2.
+
 ### Update (2026-11-26, 96-answer development format review & paired 10-per-condition hand review — Michael)
 
 - **Full 96-answer format review (`20261125-100540_unguided-dev` and `20261125-100840_rag-dev`, 48 `v0002` development questions per arm, `3,000` token budget, `512` token cap, `efficient_sdpa`):**

@@ -50,17 +50,19 @@ single ID correction on its own.
 
 ## Requested review (Michael)
 
-- [ ] Confirm the one-line catalogue correction and the separate prompt name.
-- [ ] Compare v3/v1/v2 output and scored_rows files by (set, query_id), not
+Completed pooled evidence & bottleneck review: [V0003_DEDUP_GROUNDING_REVIEW.md](V0003_DEDUP_GROUNDING_REVIEW.md).
+
+- [x] Confirm the one-line catalogue correction and the separate prompt name (`T1070.001` -> `T1685.005 | Disable or Modify Tools: Clear Windows Event Logs` in `prompts/v0003_corrected.md`; all 30 example pairs verified active in `mitre/cti 8543c5b`).
+- [x] Compare v3/v1/v2 output and scored_rows files by (set, query_id), not
   file order. Prioritize RAG losses and all 13 empty RAG answers, but include
   gains and unchanged controls to avoid a regression-only assessment.
-- [ ] Inspect the actual selected evidence using evidence_chunk_ids and the
-  accepted seven-capture index, not the whole capture as if Qwen had seen it.
-- [ ] Distinguish supported technique, unsupported candidate guessing,
+- [x] Inspect the actual selected evidence using evidence_chunk_ids and the
+  accepted seven-capture index, not the whole capture as if Qwen had seen it (`20/48` complete top-50 dense omissions, `26/48` continuation/partial context, `2/48` strong command/target evidence packed under `dense_dedup`).
+- [x] Distinguish supported technique, unsupported candidate guessing,
   ID/name mapping failure, insufficient retrieved evidence, and justified
-  abstention. Preserve raw answers; record judgement in a separate review file.
-- [ ] Assess whether the example list biases outputs toward listed techniques.
-- [ ] Recommend whether to retain v1 or adopt a candidate, with rationale;
+  abstention. Preserve raw answers; record judgement in a separate review file (`docs/V0003_DEDUP_GROUNDING_REVIEW.md`).
+- [x] Assess whether the example list biases outputs toward listed techniques (documented in `docs/V0003_DEDUP_GROUNDING_REVIEW.md` Sections 3 & 4).
+- [x] Recommend whether to retain v1 or adopt a candidate, with rationale;
   record the team decision before final held-out evaluation. No automatic
   freeze or main-config change is part of this handoff.
 

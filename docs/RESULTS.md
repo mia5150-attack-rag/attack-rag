@@ -71,9 +71,11 @@ within a capture are correlated. Naming accuracy alone does not solve detection.
 
 ### Michael's priority checklist
 
+Completed pooled evidence and bottleneck review: [V0003_DEDUP_GROUNDING_REVIEW.md](V0003_DEDUP_GROUNDING_REVIEW.md) (2026-11-29, Michael).
+
 1. Review all eight empty parses, the examples above, and the one F1
    regression against corrected-v3 dense; include gains and unchanged
-   controls so the review is not selected only for failures.
+   controls so the review is not selected only for failures. *(Done: see `docs/V0003_DEDUP_GROUNDING_REVIEW.md` Sections 2–3; full raw `v3-rag-dedup` output inspection will be appended once private Dataset `xindmia/attack-rag-dev-matrix-46db9292/1` is shared on Kaggle.)*
 2. Open original outputs.jsonl, scored_rows.jsonl and manifest.json under
    evaluation/v3-rag-dedup in private Dataset
    `xindmia/attack-rag-dev-matrix-46db9292/1`. Match by (set, query_id).
