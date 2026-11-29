@@ -79,3 +79,21 @@ norm deltas and cosine deviation. It neither relaxes the existing rebuild
 gate nor approves an index. Version 12 was submitted CPU-only at commit
 `c3459b156693b56f80d84e2021617732cb76d391`; measurements and a verified
 private report backup are pending. No Qwen or test captures are involved.
+
+### Measured copy audit and bounded rebuild retry
+
+Version 12 (`375817139`) succeeded in 377 seconds. Backup
+`xindmia/attack-rag-dev-diag-ddd9e063/1` was downloaded and 15 files verified.
+All 224 sampled parts matched IDs/text/metadata exactly. Two captures' sampled
+vectors matched exactly; five had component differences at most 1.4901161e-8,
+norm differences at most 4.8629694e-8 and cosine deviation at most 8.8817852e-16.
+This supports a numerical copy explanation, not proof about every stored part.
+
+The authorized retry checks every part, with exact IDs/text/metadata and
+finite nonzero vectors. Explicit absolute limits are component delta <=1e-7,
+norm delta <=1e-7, cosine deviation <=1e-12. These bound small observed numeric
+differences; they are not an assertion of byte identity. Both payload hashes
+and per-capture measured maxima remain in the report. Anything outside the
+bounds still stops the run. Seven new tests cover exact/bounded copies and
+rejection of changed IDs, text, metadata, large vector differences and NaNs.
+Suite: 333 passed, one skipped. No accepted-index promotion or Qwen run.

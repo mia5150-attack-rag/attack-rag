@@ -14,6 +14,28 @@ import time
 import chromadb
 import numpy as np
 from sentence_transformers import SentenceTransformer
+try:
+    from scripts.audit_dev_vector_copy import compare_batches
+except ModuleNotFoundError as error:
+    if error.name != 'scripts':
+        raise
+    from audit_dev_vector_copy import compare_batches
+
+
+# Explicit absolute bounds, not relative tolerances that grow with magnitude.
+# Sampled Kaggle maxima: 1.49e-8 component, 4.87e-8 norm, 8.89e-16 cosine.
+COPY_LIMITS = {'max_absolute_vector_delta': 1e-7,
+               'max_norm_delta': 1e-7, 'max_cosine_deviation': 1e-12}
+
+
+def verify_copy(source, copied):
+    check = compare_batches(source, copied)
+    assert check['documents_equal'] and check['metadata_equal'], 'Payload changed'
+    assert len(source['ids']) == len(set(source['ids']))
+    assert len(copied['ids']) == len(set(copied['ids']))
+    for field, limit in COPY_LIMITS.items():
+        assert check[field] <= limit, f'Vector copy exceeds {field} bound'
+    return check
 
 
 def payload_digest(batch):
@@ -67,9 +89,13 @@ def main():
                 documents=[batch['documents'][i] for i in ii],
                 metadatas=[batch['metadatas'][i] for i in ii])
         restored = dest.get(where={'capture_id': capture}, include=['embeddings', 'documents', 'metadatas'])
-        fingerprint = payload_digest(batch)
-        assert fingerprint == payload_digest(restored)
-        report['captures'].append({'capture_id': capture, 'parts': len(order), 'payload_sha256': fingerprint})
+        check = compare_batches(batch, restored)
+        report['captures'].append({'capture_id': capture, 'parts': len(order),
+            'source_payload_sha256': payload_digest(batch),
+            'copied_payload_sha256': payload_digest(restored),
+            'copy_limits': COPY_LIMITS, 'copy_check': check})
+        save()  # Retain measured differences even if the integrity gate fails.
+        verify_copy(batch, restored)
         save()
         print('CAPTURE_REBUILT', capture, len(order), flush=True)
     assert dest.count() == source.count()
