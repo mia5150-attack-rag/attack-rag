@@ -61,3 +61,21 @@ distinction. Consult the new validation report before using this artifact.
 Version 11 was submitted with no accelerator, pinned to
 `4a58ad1e815d476ac873ad783d44f68982ca3601`. The existing test suite passed
 (326 passed, one skipped). Rebuild and validation results are pending.
+
+### Rebuild stopped at integrity gate; copy audit pending
+
+Version 11 (`375811029`) failed after 385.8 seconds at the first capture's
+combined payload fingerprint assertion, before the 48-query comparison.
+The experimental index is not approved. No accepted artifact changed.
+
+A local 32-part round-trip check found exact ID/text/metadata agreement but
+non-identical float32 vector values (maximum absolute delta
+`7.450580596923828e-09`). This is a local observation, not yet an explanation
+of the Kaggle failure or evidence that all copied vectors are safe.
+
+`scripts/audit_dev_vector_copy.py` measures 32 parts per development capture,
+separating ID/text/metadata checks from vector byte equality, absolute deltas,
+norm deltas and cosine deviation. It neither relaxes the existing rebuild
+gate nor approves an index. Version 12 was submitted CPU-only at commit
+`c3459b156693b56f80d84e2021617732cb76d391`; measurements and a verified
+private report backup are pending. No Qwen or test captures are involved.
