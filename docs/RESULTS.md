@@ -6,11 +6,11 @@ better. Each RAG condition contains 48 answers.
 
 ## Experiment coverage matrix
 
-| Prompt | Dense | Dense + dedup | Security-content ranking |
-| --- | --- | --- | --- |
-| v1 | Complete and verified | Complete and verified | Complete and verified |
-| v2 | Complete and verified | Complete and verified | Not tested |
-| Corrected v3 | Complete and verified | Complete and verified | Not tested |
+| Prompt | Dense | Dense + dedup | Security-content ranking | Field-aware hybrid + dedup (`hybrid_field_dedup`) |
+| --- | --- | --- | --- | --- |
+| v1 | Complete and verified | Complete and verified | Complete and verified | Not tested |
+| v2 | Complete and verified | Complete and verified | Not tested | Not tested |
+| Corrected v3 | Complete and verified | Complete and verified | Not tested | Complete and verified (`90e3b2d`) |
 
 Version 8 completed successfully; its 63 backup files were downloaded and
 checksum-verified on the Mac as well as on Kaggle. Both new arms contain
@@ -30,6 +30,7 @@ in the final comparison; do not omit it when selecting a preferred method.
 | v1 dense_security | 0.322 | 0.000 | 0.231 | 0.061 | 0.000 |
 | v1 dense_dedup | 0.248 | 0.037 | 0.167 | 0.056 | 0.000 |
 | corrected v3 dense_dedup | 0.300 | 0.056 | 0.365 | 0.000 | 0.086 |
+| **corrected v3 hybrid_field_dedup** | **0.602** | **0.250** | **0.570** | **0.162** | 0.000 |
 
 ## Completed dedup matrix findings
 
@@ -183,3 +184,31 @@ established. No new experiment was launched by this documentation update.
 Version 8 completed the missing v1/v3 dedup arms; results above are verified.
 Security ranking remains a separate
 comparison, not a third prompt or a dedup combination.
+
+## Step 4 & Step 6 execution: `v0003_corrected` + `hybrid_field_dedup` on Kaggle T4 (2026-11-29, Michael)
+
+Following Steps 2, 4, 5, and 6 above (and the 48-question CPU preflight documented in Section 5 of [V0003_DEDUP_GROUNDING_REVIEW.md](V0003_DEDUP_GROUNDING_REVIEW.md)), `retrieval.method=hybrid_field_dedup` was executed on Kaggle T4 (`CUDA_VISIBLE_DEVICES=0`, `torch==2.10.0+cu128`, `torchcodec==0.10.0`) at clean commit `90e3b2d5645f590db92c1b497872746f9d392e50` (`git_dirty: false`) against the accepted D36 development index (`34e71f6f168516b1`, `2,174` verified files) alongside a paired `v0003_corrected` no-retrieval (`unguided`) run:
+
+- **Runs & Runtime:**
+  - `20261129-213625_rag-dev` (`v0003_corrected` + `hybrid_field_dedup`): `48/48` answers, `434.3 s` (`9.0 s/answer`), `192,560` tokens in (`4,012/answer`), `3,077` tokens out (`64/answer`), longest answer `117` tokens, `0` answers at the `512` cap.
+  - `20261129-214602_unguided-dev` (`v0003_corrected`): `48/48` answers, `441.5 s` (`9.2 s/answer`), `194,680` tokens in (`4,056/answer`), `2,613` tokens out (`54/answer`), longest answer `124` tokens, `0` answers at the `512` cap.
+- **Headline & Secondary Scores (`20261129-213625_rag-dev` vs. `20261129-214602_unguided-dev`):**
+  - **Single `advisory` (6 captures, 18 queries):**
+    - Sub-technique F1: **`0.602` `[0.426, 0.796]`** (Precision `0.528`, Recall `0.778`, vs. `0.281` in `v3 unguided`, `0.300` in `v3 dense_dedup`, `0.378` in `v1 dense`, and `0.470` in the `D18` Keyword Baseline).
+    - Paired difference (`RAG minus Unguided`): **`+0.320` `[+0.111, +0.561]`** — **RAG higher on 5 of 6 captures, equal on 1, lower on 0** (95% capture-bootstrap interval excludes zero).
+    - Parent-technique F1 (`D2`): **`0.722` `[0.546, 0.889]`** vs. `0.346` in `v3 unguided` — paired difference **`+0.376` `[+0.204, +0.583]`**, **RAG higher on all 6 of 6 captures (`6 higher, 0 equal, 0 lower`)**.
+    - By candidate position (`D30`): **`0.817`** when true candidate listed first (`7` queries), **`0.546`** when listed later (`11` queries).
+    - Label-shuffle control (`D15`, 200 permutations): observed `0.602` vs. shuffled mean `0.135` (**$p = 0.005$**).
+    - Without name-specific captures (`D22`, 5 captures): rises to **`0.633` `[0.422, 0.844]`**.
+  - **Single `proactive` (6 captures, 18 queries):**
+    - Sub-technique F1: **`0.250` `[0.028, 0.500]`** (Precision `0.241`, Recall `0.278`, vs. `0.167` in `v3 unguided`, `0.056` in `v3 dense_dedup`, `0.000` in `v1/v2/v3 dense`, and `0.170` in the `D18` Keyword Baseline).
+    - Paired difference (`RAG minus Unguided`): **`+0.083` `[-0.139, +0.333]`** (`2 higher, 3 equal, 1 lower`).
+    - Label-shuffle control (`D15`): observed `0.250` vs. shuffled mean `0.090` ($p = 0.055$).
+    - Without name-specific captures (`D22`, 5 captures): rises to **`0.300` `[0.033, 0.567]`**.
+  - **LSASS campaign (1 capture, 12 queries — descriptive):**
+    - `LSASS advisory`: **`0.570`** (Precision **`0.933`**, Recall `0.429`, up from `0.365` in `v3 dense_dedup` and `0.341` in `v3 dense`).
+    - `LSASS proactive`: **`0.162`** sub-technique / **`0.210`** parent-technique / **`0.181`** expanded key (up from `0.000` in `v3 dense_dedup`, `v3 dense`, and `v2 dense`).
+    - `LSASS incident`: `0.000` (see Section 5 of `docs/V0003_DEDUP_GROUNDING_REVIEW.md`: the model's `Summary:` on `i07..i12` accurately describes `pedro.gustavo` / PID `1988` executing a payload from a download directory and running WMI/PowerShell commands, but maps user execution of a downloaded binary to `T1218.001`/`T1218.005` from the `v0003_corrected.md` example list because `T1204.002` is not in the 30-example table).
+- **Query-Level Hit Distribution & Format Hygiene Across All 48 Queries:**
+  - **`10 / 48` perfect F1 (`= 1.000`), `14 / 48` partial F1 (`0 < F1 < 1`), `24 / 48` zero F1 (`24 / 48 = 50.0%` non-zero F1**, up from `14 / 48` in `v3 dense_dedup` and `10 / 48` in `v3 dense`).
+  - Empty `NONE` parses reduced to **`2 / 48`** (`0/18` Single `advisory`, `2/18` Single `proactive`, `0/12` LSASS); D8 ID/name mismatches: **`0`** on all `advisory` and `LSASS proactive` queries (`2` total across 48 answers: `1` in Single `proactive`, `1` in LSASS `incident`).

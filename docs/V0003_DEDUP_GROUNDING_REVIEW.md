@@ -95,3 +95,22 @@ To test Step 4 and Step 5 on the 7 development captures (`100,090` cleaned event
      3. **Exact incident anchor expansion** for `process ID <N>` (matching both decimal `<N>` and hexadecimal `0x...` across Sysmon and Security logs), `account <first.last>` (matching full name, parts, and Windows SAM `flast` format), and reference timestamps `HH:MM:SS UTC` (matching `:MM:SS` across timezone offsets),
      4. **Within-capture structural rarity prior** ($\log(1 + N / \text{freq})$) prioritizing discrete state-changing Windows EventIDs (`8, 25, 7045, 4697, 1102`, process/share creations `1, 4688, 5145`, and rare cross-process/DLL events `10, 7` with $\text{freq} \le 5$).
    - The top `field_top_k=14` distinct-action whole-event candidates are placed ahead of the deduplicated Chroma dense candidates (`dedup_retrieved_chunks`) before `pack_to_budget`, so `pack_to_budget` packs the complete unsplit high-signal events first and fills any remaining budget up to `3,000` tokens with deduplicated dense hits.
+
+---
+
+## 6. Verified Kaggle T4 GPU Execution of `v0003_corrected` + `hybrid_field_dedup` (`20261129-213625_rag-dev` vs. `20261129-214602_unguided-dev`)
+
+Executed on Kaggle T4 (`CUDA_VISIBLE_DEVICES=0`, `torch==2.10.0+cu128`, `torchcodec==0.10.0`) at clean commit `90e3b2d5645f590db92c1b497872746f9d392e50` (`git_dirty: false`) against the accepted D36 development index (`34e71f6f168516b1`, `2,174` verified files):
+
+| Metric / Column (7 Dev Captures, 48 Queries/Run) | `v3` No-Retrieval (`unguided`) | `v3` RAG (`dense`) | `v3` RAG (`dense_dedup`) | **`v3` RAG (`hybrid_field_dedup`)** | Paired Diff (`hybrid_field_dedup - unguided`) |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Single `advisory` Sub-Tech F1 (P / R)** | `0.281` (`0.227 / 0.444`) | `0.291` (`0.236 / 0.444`) | `0.300` (`0.264 / 0.389`) | **`0.602` (`0.528 / 0.778`)** `[0.426, 0.796]` | **`+0.320` `[+0.111, +0.561]`** (`5 higher, 1 equal, 0 lower`) |
+| **Single `advisory` Parent-Tech F1 (`D2`)** | `0.346` | — | — | **`0.722` `[0.546, 0.889]`** | **`+0.376` `[+0.204, +0.583]`** (`6 higher, 0 equal, 0 lower`) |
+| **Single `proactive` Sub-Tech F1 (P / R)** | `0.167` (`0.139 / 0.222`) | `0.000` | `0.056` (`0.056 / 0.056`) | **`0.250` (`0.241 / 0.278`)** `[0.028, 0.500]` | **`+0.083` `[-0.139, +0.333]`** (`2 higher, 3 equal, 1 lower`) |
+| **LSASS `advisory` Sub-Tech F1 (P / R)** | `0.586` (`0.633 / 0.571`) | `0.341` (`0.444 / 0.286`) | `0.365` (`0.472 / 0.333`) | **`0.570` (`0.933 / 0.429`)** | `-0.016` (1 compound capture) |
+| **LSASS `proactive` Sub / Parent / Expanded F1** | `0.111 / 0.111 / 0.095` | `0.000` | `0.000` | **`0.162 / 0.210 / 0.181`** | **`+0.051 / +0.098 / +0.085`** (1 compound capture) |
+| **LSASS `incident` Sub-Tech F1** | `0.000` | `0.033` | `0.086` | `0.000` | `0.000` |
+| **Query-level F1 (`=1.0 / 0<F1<1 / =0.0`)** | `4 / 12 / 32` | `2 / 8 / 38` | `3 / 11 / 34` | **`10 / 14 / 24` (`24/48` non-zero)** | **`+10` non-zero queries vs. `dense_dedup`** |
+| **Empty parses (`NONE`) / Cap hits (`512`)** | `3 / 0` | `13 / 0` | `8 / 0` | **`2 / 0`** | — |
+| **D8 ID/Name mismatches** | `0` | `0` | `0` | **`2` (`0` on `advisory`)** | — |
+| **Runtime (`48` answers on Kaggle T4)** | `441.5 s` (`9.2 s/ans`) | `369.5 s` | `395.9 s` | **`434.3 s` (`9.0 s/ans`)** | — |
