@@ -15,6 +15,7 @@ def main():
     args = ap.parse_args()
     tokenizer = AutoTokenizer.from_pretrained('Qwen/Qwen2.5-7B-Instruct', revision='a09a35458c702b33eeacc393d103063234e8bc28')
     count = lambda text: len(tokenizer.encode(text, add_special_tokens=False))
+    render = lambda chunks: format_context([RetrievedChunk(c, 0.0) for c in chunks])
     output = args.validation_dir/'security-ranking-audit.jsonl'
     records = []
     for line in (args.validation_dir/'retrieved_evidence.jsonl').read_text().splitlines():
@@ -28,11 +29,11 @@ def main():
         assert all(h.chunk.capture_id == row['capture_id'] for h in ranked)
         before = pack_to_budget([h.chunk for h in hits],count,3000)
         after = pack_to_budget([h.chunk for h in ranked],count,3000)
-        assert count(format_context(after)) <= 3000
+        assert count(render(after)) <= 3000
         a,b = [c.chunk_id for c in before], [c.chunk_id for c in after]
         records.append(dict(query_id=row['query_id'],capture_id=row['capture_id'],before=a,after=b,
                             added=sorted(set(b)-set(a)),lost=sorted(set(a)-set(b)),
-                            before_tokens=count(format_context(before)),after_tokens=count(format_context(after)),
+                            before_tokens=count(render(before)),after_tokens=count(render(after)),
                             ranked=[dict(id=h.chunk.chunk_id,features=evidence_features(h.chunk.text)) for h in ranked]))
     assert len(records)==48 and len({r['capture_id'] for r in records})==7
     with output.open('x') as f:
