@@ -53,6 +53,44 @@ Execution commit `bfa768d8f1bfb33ca26263c3e885eacccbbfd8f7`, saved version 8,
 script `375783550`, runtime 1,565.3 seconds (about 26 minutes 5 seconds).
 Original backup download: `~/Downloads/archive-6`; all 63 files verified.
 
+## Remaining issues: corrected v3 + dedup (Michael review)
+
+AI-assisted output/scoring inspection, not human grounding sign-off. Across
+48 answers: **3 perfect F1, 11 partial F1, 34 zero F1**. These are query-level
+capture-label scores, not an independent event-level detection rate; questions
+within a capture are correlated. Naming accuracy alone does not solve detection.
+
+| Issue | Observed development example | Review needed |
+| --- | --- | --- |
+| Empty technique lists | 8/48 answers have empty parses, including NONE responses. | Check whether each is justified by insufficient selected evidence or a missed technique despite sufficient evidence. |
+| Extra incorrect techniques | SDWIN-190518213907:a01 lists WMI, Thread Execution Hijacking and Disable or Modify System Firewall; precision 1/3, recall 1, F1 0.5. | Distinguish candidate guessing from genuinely supported additional behavior; do not equate capture labels with exhaustive event truth. |
+| Incomplete campaign coverage | a9a5e353-d77c-4b07-b449-a3f08271d899:a01 matches 2 of 7 expected techniques; precision 1, recall 2/7, F1 0.444. | Were the other operations absent from packed context, or overlooked by Qwen? |
+| Summary/list inconsistency | SDWIN-190518221344:a02 says no clear evidence of process injection, then lists two injection sub-techniques. | Review both the summary and list against the same selected chunks. This is stronger evidence of inconsistency than a benign-activity statement alone: legitimate activity can share an ATT&CK behavior. |
+| Weak open-ended identification | Single proactive F1 is 0.056; LSASS proactive is 0.000. Outputs repeatedly select PowerShell or Process Discovery instead of matching expected labels. | Check actual operations and actor-target relationships, not executable names alone. A zero label score does not prove every observed behavior was fabricated. |
+| Format not universally complete | a9a5e353-d77c-4b07-b449-a3f08271d899:i11 emits a bare T1047 without its name. | Zero scored ID/name mismatches does not mean every answer meets the requested ID-plus-name layout. Preserve raw output and record separately. |
+
+### Michael's priority checklist
+
+1. Review all eight empty parses, the examples above, and the one F1
+   regression against corrected-v3 dense; include gains and unchanged
+   controls so the review is not selected only for failures.
+2. Open original outputs.jsonl, scored_rows.jsonl and manifest.json under
+   evaluation/v3-rag-dedup in private Dataset
+   `xindmia/attack-rag-dev-matrix-46db9292/1`. Match by (set, query_id).
+3. Resolve evidence_chunk_ids against the accepted development index.
+   Judge only the chunks Qwen actually received first; use the full capture
+   separately to investigate what retrieval missed, not as if it were input.
+4. Record independently: label agreement; evidence sufficiency; whether the
+   predicted behavior is supported; summary/list consistency; format. Mark
+   uncertain cases explicitly. Do not manually change answers or scoring.
+5. Classify likely bottleneck as retrieval omission, incomplete event context,
+   interpretation/mapping, evaluation-label coverage, or unresolved. This
+   classification guides our next experiment; it is not established by F1 alone.
+
+Raw answers and event text remain private. This Git push does not grant
+Dataset access; request a separately approved private handoff if needed.
+No prompt adoption, final freeze or held-out evaluation is implied.
+
 ## Security-content ranking: completed, not recommended for adoption
 
 The v1 `dense_security` heuristic promotes structured command/script payloads
