@@ -10,6 +10,7 @@ import pytest
 
 from attack_rag.pipeline.prompt import format_context, pack_to_budget
 from attack_rag.pipeline.rag import (
+    TECHNIQUE_CLUES,
     RagPipeline,
     dedup_retrieved_chunks,
     extract_action_summary,
@@ -254,6 +255,47 @@ def test_hybrid_field_dedup_surfaces_rare_attack_events_and_pid_anchors_ahead_of
 
     with pytest.raises(ValueError):
         make(noise_chunks, method="hybrid_field_dedup")  # missing events_for_capture
+
+
+def test_technique_clues_cover_all_committed_search_patterns_and_distinguish_subtechniques():
+    import csv
+    from pathlib import Path
+
+    csv_path = Path(__file__).resolve().parent.parent / "docs" / "technique_search_patterns.csv"
+    with csv_path.open(encoding="utf-8", newline="") as f:
+        pattern_ids = {row["technique_id"] for row in csv.DictReader(f)}
+    assert pattern_ids <= set(TECHNIQUE_CLUES.keys())
+
+    # Asking specifically for T1218.004 (InstallUtil) must prefer InstallUtil over Mshta (T1218.005) or netsh (T1686)
+    mshta_ev = LogChunk(
+        "event:mshta",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:00\nEventID: 1\nImage: C:\\Windows\\System32\\mshta.exe\nCommandLine: mshta.exe payload.hta",
+        {"capture_id": "cap-a", "event_id": 1},
+    )
+    installutil_ev = LogChunk(
+        "event:installutil",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:01\nEventID: 1\nImage: C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\InstallUtil.exe\nCommandLine: InstallUtil.exe /u GruntHTTP.dll",
+        {"capture_id": "cap-a", "event_id": 1},
+    )
+    fw_ev = LogChunk(
+        "event:fw",
+        "cap-a",
+        "TimeCreated: 2020-10-18 07:50:02\nEventID: 1\nImage: C:\\Windows\\System32\\netsh.exe\nCommandLine: netsh advfirewall set allprofiles state off",
+        {"capture_id": "cap-a", "event_id": 1},
+    )
+    rag, _, _ = make(
+        [mshta_ev],
+        top_k=2,
+        token_budget=60,
+        count_tokens=words,
+        method="hybrid_field_dedup",
+        events_for_capture=lambda _cid: [mshta_ev, installutil_ev, fw_ev],
+        field_top_k=2,
+    )
+    assert rag.answer("Check T1218.004 (InstallUtil) on host.", ("cap-a",)).evidence_chunk_ids[0] == "event:installutil"
+    assert rag.answer("Check T1686 (Disable or Modify System Firewall) on host.", ("cap-a",)).evidence_chunk_ids[0] == "event:fw"
 
 
 def test_guards():

@@ -52,32 +52,70 @@ ACTION_FIELD_PREFIXES = (
     "StartFunction:",
 )
 
-# Public MITRE ATT&CK Enterprise Windows telemetry indicators by parent technique ID, used only when a
-# query itself names candidate T#### IDs (advisory verification queries) to bridge English technique names
-# and raw Windows event fields.
+# Public MITRE ATT&CK Enterprise Windows telemetry indicators aligned directly to the pre-split
+# `docs/technique_search_patterns.csv` table (`01f6567`, 2026-10-12). Used only when a query itself names
+# candidate T####(.###) IDs (advisory verification queries), matching the exact sub-technique ID when present
+# and falling back to the parent ID only when a parent ID is named.
 TECHNIQUE_CLUES: dict[str, tuple[str, ...]] = {
-    "T1003": ("lsass.exe", "comsvcs.dll", "minidump", "0x1fffff", "0x1410", "0x1010", "sam", "ntds.dit", "sekurlsa", "vaultcmd"),
-    "T1021": ("5145", "admin$", "c$", "ipc$", "7045", "4697", "winrm", "wsmprovhost", "mstsc", "rdp"),
-    "T1033": ("whoami.exe", "quser", "qwinsta"),
-    "T1047": ("wmic.exe", "wmiprvse.exe", "wbem", "-embedding"),
-    "T1053": ("schtasks.exe", "at.exe", "taskeng.exe"),
-    "T1055": ("eventid: 8", "eventid: 25", "startmodule", "startfunction", "createremotethread", "0x1fffff"),
-    "T1057": ("tasklist.exe", "get-process"),
-    "T1059": ("powershell.exe", "cmd.exe", "-enc", "hostapplication", "4103", "4104", "cscript.exe", "wscript.exe"),
-    "T1070": ("1102", "wevtutil.exe", "clear-eventlog"),
-    "T1078": ("4624", "4625", "4648", "logontype"),
-    "T1082": ("systeminfo", "hostname.exe", "dxdiag.exe"),
-    "T1112": ("reg.exe", "eventid: 12", "eventid: 13", "targetobject"),
-    "T1134": ("token", "impersonat", "seimpersonateprivilege"),
-    "T1204": ("explorer.exe", "cmd.exe", "powershell.exe"),
-    "T1218": ("installutil.exe", "rundll32.exe", "regsvr32.exe", "mshta.exe", "msbuild.exe", "cmstp.exe", "msiexec.exe"),
-    "T1543": ("7045", "4697", "sc.exe", "servicename"),
-    "T1547": ("currentversion\\run", "runonce"),
-    "T1558": ("4768", "4769", "4771", "rc4", "ticket"),
-    "T1562": ("1102", "wevtutil.exe", "mpcmdrun", "set-mppreference", "sc.exe", "auditpol"),
-    "T1569": ("7045", "4697", "services.exe"),
-    "T1685": ("1102", "wevtutil.exe", "clear-eventlog"),
+    # Sub-techniques from docs/technique_search_patterns.csv (+ T1059.001, T1685.005, and revoked aliases)
+    "T1003.001": ("lsass.exe", "comsvcs", "minidump", ".dmp", "sekurlsa", "mimikatz", "nanodump", "dumpert", "sharpdump", "out-minidump", "procdump", "0x1010", "0x1410", "0x1fffff"),
+    "T1003.002": ("reg", "save", "sam", "lsadump::sam", "powerdump", "get-passhashes", "esentutl", "harddiskvolumeshadowcopy"),
+    "T1003.003": ("ntdsutil", "ntds.dit", "vssadmin", "win32_shadowcopy", "shadowcopy", "ninjacopy", "eventid: 216", "eventid: 325", "eventid: 326", "eventid: 327"),
+    "T1003.004": ("policy\\secrets", "lsadump::secrets", "lsadump::lsa", "hklm\\security", "save"),
+    "T1003.006": ("1131f6aa", "1131f6ad", "89e95b76", "dcsync", "getncchanges", "drsuapi", "eventid: 4662"),
+    "T1012": ("reg", "query", "get-itemproperty", "get-childitem"),
+    "T1021.002": ("admin$", "c$", "ipc$", "eventid: 5140", "eventid: 5145", "psexec", "psexesvc", "svcctl", "smbexec", "eventid: 7045", "eventid: 4697"),
+    "T1021.003": ("mmc20", "shellwindows", "shellbrowserwindow", "excel.application", "executeexcel4macro", "registerxll", "-embedding", "135"),
+    "T1021.006": ("wsmprovhost", "5985", "5986", "enter-pssession", "invoke-command", "new-pssession", "winrs"),
+    "T1033": ("whoami", "quser", "query user", "env:username", "getcurrent"),
+    "T1041": ("eventid: 3", "uploadfile", "uploaddata", "-method post", "exfil"),
+    "T1047": ("wmiprvse", "wmic", "win32_process", "invoke-wmimethod", "invoke-cimmethod", "activescripteventconsumer", "commandlineeventconsumer", "__eventfilter", "wmi-activity"),
+    "T1055.001": ("eventid: 8", "loadlibrary", "createremotethread", "mavinject", "dllinjection", "startmodule", "startfunction"),
+    "T1055.002": ("eventid: 8", "eventid: 25", "reflectivepeinjection", "peinjection", "virtualallocex", "writeprocessmemory", "0x1fffff", "0x1f3fff"),
+    "T1055.003": ("eventid: 8", "setthreadcontext", "suspendthread", "psinject"),
+    "T1057": ("tasklist", "get-process", "process list"),
+    "T1059.001": ("powershell", "-enc", "hostapplication", "eventid: 4103", "eventid: 4104"),
+    "T1082": ("systeminfo", "hostname", "get-computerinfo", "win32_operatingsystem", "dxdiag"),
+    "T1105": ("certutil", "urlcache", "bitsadmin", "start-bitstransfer", "invoke-webrequest", "downloadfile", "downloadstring", "wget", "curl", "eventid: 11"),
+    "T1134.001": ("token::elevate", "incognito", "impersonat", "duplicatetoken", "getsystem", "steal_token", "logontype: 9"),
+    "T1204.002": ("explorer.exe", "winword.exe", "excel.exe", "outlook.exe", "powerpnt.exe", ".docm", ".xlsm", ".hta", ".lnk", ".iso", ".scr"),
+    "T1218.001": ("hh.exe", ".chm"),
+    "T1218.002": ("control.exe", ".cpl", "control_rundll"),
+    "T1218.003": ("cmstp",),
+    "T1218.004": ("installutil",),
+    "T1218.005": ("mshta", ".hta", "vbscript:", "javascript:"),
+    "T1218.010": ("regsvr32", "scrobj.dll", ".sct"),
+    "T1218.011": ("rundll32",),
+    "T1543.003": ("eventid: 7045", "eventid: 4697", "sc.exe", "new-service", "imagepath", "servicename"),
+    "T1685.001": ("auditpol", "wevtutil", "eventid: 1102", "eventid: 1100", "eventid: 4719", "eventid: 104", "eventlog", "minint"),
+    "T1562.002": ("auditpol", "wevtutil", "eventid: 1102", "eventid: 1100", "eventid: 4719", "eventid: 104", "eventlog", "minint"),
+    "T1685.005": ("wevtutil", "clear-eventlog", "eventid: 1102", "eventid: 104"),
+    "T1070.001": ("wevtutil", "clear-eventlog", "eventid: 1102", "eventid: 104"),
+    "T1686": ("netsh", "advfirewall", "firewall", "set-netfirewall", "new-netfirewallrule", "disable-netfirewall", "firewallpolicy", "firewallrules"),
+    "T1562.004": ("netsh", "advfirewall", "firewall", "set-netfirewall", "new-netfirewallrule", "disable-netfirewall", "firewallpolicy", "firewallrules"),
+    # Parent-level fallbacks when a query names a 4-digit parent technique ID without a sub-technique suffix
+    "T1003": ("lsass.exe", "comsvcs", "minidump", "sekurlsa", "sam", "ntdsutil", "ntds.dit", "dcsync", "eventid: 4662", "0x1fffff", "0x1410", "0x1010"),
+    "T1021": ("admin$", "c$", "ipc$", "eventid: 5140", "eventid: 5145", "eventid: 7045", "eventid: 4697", "wsmprovhost", "-embedding"),
+    "T1055": ("eventid: 8", "eventid: 25", "startmodule", "startfunction", "createremotethread", "mavinject", "0x1fffff"),
+    "T1059": ("powershell", "cmd.exe", "-enc", "hostapplication", "eventid: 4103", "eventid: 4104", "cscript.exe", "wscript.exe"),
+    "T1070": ("eventid: 1102", "eventid: 104", "wevtutil", "clear-eventlog"),
+    "T1134": ("token::elevate", "incognito", "impersonat", "duplicatetoken", "getsystem", "logontype: 9"),
+    "T1204": ("explorer.exe", "winword.exe", "excel.exe", "outlook.exe", ".lnk", ".hta"),
+    "T1218": ("installutil", "rundll32", "regsvr32", "mshta", "msbuild", "cmstp", "hh.exe", "control.exe"),
+    "T1543": ("eventid: 7045", "eventid: 4697", "sc.exe", "new-service", "servicename"),
+    "T1562": ("eventid: 1102", "wevtutil", "auditpol", "netsh", "advfirewall", "mpcmdrun", "set-mppreference"),
+    "T1685": ("auditpol", "wevtutil", "clear-eventlog", "eventid: 1102", "eventid: 1100", "eventid: 4719", "eventid: 104"),
 }
+
+# Tool, utility, and share tokens across all 6 technique families from `docs/technique_search_patterns.csv`,
+# used as a uniform structural tie-breaker on rare process/share events.
+_STRUCTURAL_TOOL_TOKENS: tuple[str, ...] = (
+    "powershell", "cmd.exe", "wmiprvse", "wmic", "wsmprovhost", "msbuild", "installutil",
+    "wevtutil", "auditpol", "netsh", "advfirewall", "rundll32", "regsvr32", "mshta", "cmstp",
+    "hh.exe", "control.exe", "mavinject", "ntdsutil", "vssadmin", "esentutl", "certutil",
+    "bitsadmin", "reg.exe", "sc.exe", "psexec", "admin$", "ipc$", "c$", "whoami", "tasklist",
+    "systeminfo", "-enc",
+)
 
 _QUERY_STOPWORDS = frozenset({
     "the", "and", "for", "with", "from", "that", "this", "what", "which", "were", "was", "are",
@@ -88,7 +126,7 @@ _QUERY_STOPWORDS = frozenset({
     "involving", "starting", "system", "process", "execution", "access",
 })
 _TOKEN_RE = re.compile(r"[a-z0-9_.$\\/-]{3,}")
-_TECHNIQUE_ID_RE = re.compile(r"\b(T\d{4})(?:\.\d{3})?\b")
+_TECHNIQUE_ID_RE = re.compile(r"\b(T\d{4})(?:\.(\d{3}))?\b")
 _PID_ANCHOR_RE = re.compile(r"\bprocess id\s+(\d+)\b")
 _ACCOUNT_ANCHOR_RE = re.compile(r"\baccount\s+([a-z0-9_.-]+)\b")
 _TIME_ANCHOR_RE = re.compile(r"\b(\d{2}):(\d{2}:\d{2})\s+utc\b")
@@ -198,7 +236,10 @@ class _CaptureFieldIndex:
 
         clue_terms: set[str] = set()
         for match in _TECHNIQUE_ID_RE.finditer(query):
-            for clue in TECHNIQUE_CLUES.get(match.group(1), ()):
+            parent_id, sub_id = match.group(1), match.group(2)
+            full_id = f"{parent_id}.{sub_id}" if sub_id else parent_id
+            clues = TECHNIQUE_CLUES.get(full_id) or TECHNIQUE_CLUES.get(parent_id, ())
+            for clue in clues:
                 clue_terms.add(clue.lower())
 
         extra_exact: set[str] = set()
@@ -254,14 +295,14 @@ class _CaptureFieldIndex:
                     anchor_score += 20.0 * rarity
 
             struct_prior = 0.0
-            if eid in (8, 25, 7045, 4697, 1102):
+            if eid in (8, 25, 7045, 4697, 1102, 1100, 4719, 104, 4662, 19, 20, 21):
                 struct_prior = 6.0 * rarity
-            elif eid in (1, 4688, 5145):
+            elif eid in (1, 4688, 5140, 5145):
                 struct_prior = 2.0 * rarity
-                if any(p in asum for p in ("powershell", "cmd.exe", "wmiprvse", "msbuild", "installutil", "wevtutil", "rundll32", "admin$", "ipc$", "c$", "whoami", "-enc")):
+                if any(p in asum for p in _STRUCTURAL_TOOL_TOKENS):
                     struct_prior += 3.5 * rarity
-            elif eid in (10, 7) and freq <= 5:
-                if "lsass.exe" in asum or "comsvcs.dll" in asum or "0x1fffff" in tl:
+            elif eid in (10, 7, 11, 12, 13) and freq <= 5:
+                if any(k in asum or k in tl for k in ("lsass.exe", "comsvcs", "0x1fffff", "0x1f3fff", "ntds.dit", "policy\\secrets", "firewallpolicy", "services\\eventlog")):
                     struct_prior = 4.5 * rarity
                 else:
                     struct_prior = 0.8 * rarity
