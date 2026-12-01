@@ -212,3 +212,38 @@ Following Steps 2, 4, 5, and 6 above (and the 48-question CPU preflight document
 - **Query-Level Hit Distribution & Format Hygiene Across All 48 Queries:**
   - **`10 / 48` perfect F1 (`= 1.000`), `14 / 48` partial F1 (`0 < F1 < 1`), `24 / 48` zero F1 (`24 / 48 = 50.0%` non-zero F1**, up from `14 / 48` in `v3 dense_dedup` and `10 / 48` in `v3 dense`).
   - Empty `NONE` parses reduced to **`2 / 48`** (`0/18` Single `advisory`, `2/18` Single `proactive`, `0/12` LSASS); D8 ID/name mismatches: **`0`** on all `advisory` and `LSASS proactive` queries (`2` total across 48 answers: `1` in Single `proactive`, `1` in LSASS `incident`).
+
+---
+
+## Stage 2 frozen held-out test evaluation (59 test captures, 466 queries/arm — 2026-11-30, Michael)
+
+Executed once on a single Kaggle T4 (`CUDA_VISIBLE_DEVICES=0`, `torch==2.10.0+cu128`, `torchcodec==0.10.0`) at clean frozen commit `4751495136999cd63e40886cfe316c3dbf63d7c8` (`git_dirty: false`) against the verified 59-capture Stage 1 test index (`fa10450efb3ce959`, `1,889,365` parts across `59` captures / `698,692` events; all `14,898` SHA-256 hashes verified via `unpack_opaque`) with `prompt.version=v0003_corrected`, `retrieval.context_token_budget=3000`, `llm.max_tokens=512`, and `llm.attention_backend=efficient_sdpa`:
+
+- **Runs & Runtime (`1,398` held-out test answers = `466` per arm: `390` `v0002` + `76` `check_v1`):**
+  - `20261130-195430_rag-test` (`hybrid_field_dedup` — primary RAG): `466/466` answers, `5,072.8 s` (`84.5 min`, `10.9 s/ans`), `1,874,022` tokens in, `30,254` tokens out, longest `441` (`0` at `512` cap).
+  - `20261130-212140_rag-test` (`dense_dedup` — `D16` pure-vector ablation): `466/466` answers, `4,376.5 s` (`72.9 min`, `9.4 s/ans`), `1,866,513` tokens in, `26,080` tokens out, longest `479` (`0` at `512` cap).
+  - `20261130-223620_unguided-test` (`unguided` — `D12` no-retrieval baseline): `466/466` answers, `4,864.6 s` (`81.1 min`, `10.4 s/ans`), `1,893,655` tokens in, `25,705` tokens out, longest `512` (`1` at `512` cap).
+
+### Main test set (`v0002`, 390 queries across 59 test captures: 53 single-technique, 6 LSASS)
+
+| Condition | Single `advisory` F1 (`53` caps) | Single `advisory` Parent F1 (`D2`) | Single `proactive` F1 (`53` caps) | LSASS `advisory` F1 (`6` caps) | LSASS `proactive` F1 (`6` caps) | LSASS `incident` F1 (`6` caps) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Random chance (same answer size) | `0.275 [0.259, 0.290]` | — | `0.002` | `0.299 [0.196, 0.404]` | `0.006` | `0.004` |
+| Keyword baseline (`D18`, TF-IDF `k=3`) | **`0.450 [0.42, 0.47]`** | **`0.550`** | `0.100 [0.06, 0.16]` ($p=0.075$) | **`0.490 [0.43, 0.57]`** | **`0.180`** ($p=1.0$) | **`0.180`** ($p=1.0$) |
+| No-retrieval (`unguided`) | `0.269 [0.203, 0.340]` | `0.343 [0.279, 0.415]` | `0.044 [0.006, 0.088]` ($p=0.134$) | `0.332 [0.288, 0.376]` | `0.037 [0.010, 0.069]` | `0.015 [0.005, 0.027]` |
+| Pure vector RAG (`dense_dedup`, `D16`) | `0.305 [0.233, 0.376]` | `0.395 [0.323, 0.467]` | `0.080 [0.031, 0.136]` ($p=0.005$) | `0.205 [0.106, 0.303]` | `0.018 [0.000, 0.038]` | `0.010 [0.000, 0.030]` |
+| **Hybrid field RAG (`hybrid_field_dedup`)** | **`0.438 [0.351, 0.523]`** | **`0.522 [0.441, 0.594]`** | **`0.174 [0.092, 0.266]`** ($p=0.005$) | **`0.351 [0.232, 0.498]`** | **`0.048 [0.029, 0.059]`** | **`0.049 [0.025, 0.068]`** |
+
+### Paired capture-bootstrap differences (`v0002`, 2,000 resamples, `seed=5150`)
+
+- **`hybrid_field_dedup` minus `unguided` (Primary Claim):**
+  - Single `advisory`: **`+0.168 [+0.091, +0.244]`** (`33H / 8E / 12L`; Parent-level: **`+0.179 [+0.098, +0.257]`**, `36H / 4E / 13L`).
+  - Single `proactive`: **`+0.130 [+0.048, +0.221]`** (`13H / 37E / 3L`; Expanded-key `D24`: **`+0.114 [+0.057, +0.177]`**, `24H / 25E / 4L`).
+  - LSASS `advisory` / `proactive` / `incident`: `+0.019 [-0.101, +0.146]` / `+0.011 [-0.018, +0.040]` / **`+0.034 [+0.020, +0.044]`** (`5H / 1E / 0L`).
+- **`dense_dedup` minus `unguided` (Vector-Only Baseline):**
+  - Single `advisory`: `+0.036 [-0.030, +0.105]` (`21H / 16E / 16L`); Single `proactive`: `+0.036 [-0.005, +0.083]`; LSASS `advisory`: `-0.127 [-0.236, -0.035]` (`0H / 1E / 5L`).
+- **`hybrid_field_dedup` minus `dense_dedup` (`D16` Retrieval Ablation):**
+  - Single `advisory`: **`+0.132 [+0.051, +0.210]`** (`32H / 8E / 13L`); Single `proactive`: `+0.094 [-0.004, +0.201]`; LSASS `advisory`: **`+0.146 [+0.080, +0.214]`** (**`6H / 0E / 0L`**); LSASS `proactive`: **`+0.030 [+0.009, +0.052]`** (`4H / 1E / 1L`); LSASS `incident`: **`+0.039 [+0.018, +0.059]`** (**`5H / 1E / 0L`**).
+- **Controls (`D15`, `D22`) & Human Check Set (`check_v1`, `D33`, 76 queries across 29 test captures):**
+  - Excluding name-specific captures (`D22`, `45` single-technique captures), `hybrid_field_dedup` holds at **`0.425 [0.331, 0.510]`** on Single `advisory` (vs. `0.285` `unguided`) and **`0.149 [0.070, 0.237]`** on Single `proactive` (vs. `0.052` `unguided` and `0.070` `D18` Keyword).
+  - On `check_v1`, Single `advisory` rises from `0.213` (`unguided`) and `0.242` (`dense_dedup`) to **`0.351`** (`hybrid_field_dedup`, Parent-level **`0.435`**, `+0.109 [+0.022, +0.225]` over `dense_dedup` with `4H/19E/0L`); open-ended `check_v1` columns rise from `0.000 / 0.000 / 0.000` (`unguided`) to `0.051` (`0.079` expanded, `+0.064 [+0.017, +0.121]`) / **`0.112 [+0.051, +0.174]`** / **`0.066 [+0.037, +0.086]`** (`5H/1E/0L`).

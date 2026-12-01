@@ -14,6 +14,21 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Stage 2 held-out test evaluation completed (2026-11-30 — Michael)
+
+- **Stage 2 freeze & single held-out test run (`D5`, `D6`, `D12`, `D16`, `D20`, `D38`, `D40`):**
+  - Frozen configuration at clean commit `4751495136999cd63e40886cfe316c3dbf63d7c8` (`git_dirty: false`): `prompt.version=v0003_corrected`, `retrieval.context_token_budget=3000`, `llm.max_tokens=512`, `llm.attention_backend=efficient_sdpa`, `PyTorch 2.10.0+cu128` + CPU `torchcodec==0.10.0`, against the verified 59-capture Stage 1 test index (`fa10450efb3ce959`, `1,889,365` parts across `59` captures / `698,692` events; all `14,898` SHA-256 hashes verified).
+  - Executed all **466 held-out test questions** (`390` `v0002` main set + `76` `check_v1` hand-written check set) across all three conditions (**`1,398` answers total**, `3h 58m` total T4 generation time):
+    1. `20261130-195430_rag-test` (`retrieval.method=hybrid_field_dedup` — primary RAG): `5,072.8 s` (`10.9 s/ans`), `0 / 466` at `512` cap (max `441`).
+    2. `20261130-212140_rag-test` (`retrieval.method=dense_dedup` — `D16` pure-vector ablation): `4,376.5 s` (`9.4 s/ans`), `0 / 466` at `512` cap (max `479`).
+    3. `20261130-223620_unguided-test` (`unguided` — `D12` no-retrieval baseline): `4,864.6 s` (`10.4 s/ans`), `1 / 466` at `512` cap.
+- **Headline Held-Out Test Results (`v0002`, 59 test captures — full tables in `docs/RESULTS.md`):**
+  - **Single `advisory` (`53` captures):** `unguided` `0.269 [0.203, 0.340]`, `dense_dedup` `0.305 [0.233, 0.376]`, **`hybrid_field_dedup` `0.438 [0.351, 0.523]`** (Parent-level **`0.522 [0.441, 0.594]`**; `D18` Keyword `0.450 [0.42, 0.47]`). Paired `hybrid_field_dedup - unguided` = **`+0.168 [+0.091, +0.244]`** (`33H/8E/12L`; Parent **`+0.179 [+0.098, +0.257]`**). `D16` ablation `hybrid_field_dedup - dense_dedup` = **`+0.132 [+0.051, +0.210]`** (`32H/8E/13L`).
+  - **Single `proactive` (`53` captures):** `unguided` `0.044 [0.006, 0.088]` (label-shuffle $p=0.134$, n.s.), `dense_dedup` `0.080 [0.031, 0.136]`, **`hybrid_field_dedup` `0.174 [0.092, 0.266]`** (Parent-level **`0.190`**, label-shuffle **$p=0.005$**, surpassing `D18` Keyword `0.100` [$p=0.075$, n.s.] by `+74%`, and by `+113%` [`0.149` vs. `0.070`] without name-specific captures under `D22`). Paired `hybrid_field_dedup - unguided` = **`+0.130 [+0.048, +0.221]`** (`13H/37E/3L`; Expanded-key **`+0.114 [+0.057, +0.177]`**, `24H/25E/4L`).
+  - **LSASS campaigns (`6` captures):** `hybrid_field_dedup` scores `0.351` (`P=0.667`, beating `dense_dedup` `0.205` by **`+0.146 [+0.080, +0.214]`** on **all `6/6` campaigns**) / `0.048` (`+0.030 [+0.009, +0.052]` over `dense_dedup`) / **`0.049`** (`+0.034 [+0.020, +0.044]` over `unguided`, `5H/1E/0L`, and `+0.039 [+0.018, +0.059]` over `dense_dedup`, `5H/1E/0L`).
+  - **Check set (`check_v1`, `D33`, 76 human queries):** Preserves the exact system ordering (`unguided` `0.213` -> `dense_dedup` `0.242` -> **`hybrid_field_dedup` `0.351`**, Parent `0.435`, on Single `advisory`; open-ended `0.000/0.000/0.000` in `unguided` vs. `0.051 [0.079 exp] / 0.112 / 0.066` in `hybrid_field_dedup`).
+- **Next (Report & Presentation):** With the single frozen test run complete, the `D6` pre-test blinding gate is lifted; pooled `scores.json`, `manifest.json`, `comparison_*.json`, and the 20 generated NeurIPS `.tex` report tables (`report_test_hybrid_field_dedup/` and `report_test_dense_dedup/`) are packaged for Michel (`make_report_assets.py` figure + report drafting).
+
 ### Update (2026-11-29, Grounding & retrieval-bottleneck review of completed `v1`/`v2`/`v0003_corrected` + `dense_dedup` dev matrix — Michael)
 
 - Merged `origin/experiment/v3-catalogue-correction` (`0272286`, containing Xin's completed 7-arm RAG + 3-arm no-retrieval development matrix in `docs/RESULTS.md`, `docs/V0003_CORRECTED_RESULTS.md`, `docs/V0003_MICHAEL_REVIEW.md`, and `prompts/v0003_corrected.md`) and completed the pooled 48-question evidence and bottleneck review in `docs/V0003_DEDUP_GROUNDING_REVIEW.md` (D6-safe):
