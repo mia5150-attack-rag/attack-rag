@@ -247,3 +247,23 @@ Executed once on a single Kaggle T4 (`CUDA_VISIBLE_DEVICES=0`, `torch==2.10.0+cu
 - **Controls (`D15`, `D22`) & Human Check Set (`check_v1`, `D33`, 76 queries across 29 test captures):**
   - Excluding name-specific captures (`D22`, `45` single-technique captures), `hybrid_field_dedup` holds at **`0.425 [0.331, 0.510]`** on Single `advisory` (vs. `0.285` `unguided`) and **`0.149 [0.070, 0.237]`** on Single `proactive` (vs. `0.052` `unguided` and `0.070` `D18` Keyword).
   - On `check_v1`, Single `advisory` rises from `0.213` (`unguided`) and `0.242` (`dense_dedup`) to **`0.351`** (`hybrid_field_dedup`, Parent-level **`0.435`**, `+0.109 [+0.022, +0.225]` over `dense_dedup` with `4H/19E/0L`); open-ended `check_v1` columns rise from `0.000 / 0.000 / 0.000` (`unguided`) to `0.051` (`0.079` expanded, `+0.064 [+0.017, +0.121]`) / **`0.112 [+0.051, +0.174]`** / **`0.066 [+0.037, +0.086]`** (`5H/1E/0L`).
+
+### Paired 10-question held-out test hand review (`D15`, `seed=5150` — 2026-11-30, Michael)
+
+Sampled via `sample_for_review(..., n=10, seed=5150)` across all `466` held-out test outputs (`5` `check_v1` + `5` `v0002` rows across `9` test captures: `2` `advisory`, `6` `proactive`, `2` `incident`; `30` reviewed answers total across the three arms; raw sheets kept private outside Git under `D6`):
+
+| Metric / Observation (`10` paired test questions) | No-Retrieval (`unguided`) | Pure Vector RAG (`dense_dedup`) | Hybrid Field RAG (`hybrid_field_dedup`) | Combined (`30` answers) |
+| --- | :---: | :---: | :---: | :---: |
+| Pretraining capture memorization without prompt evidence (`D15`) | `0 / 10` | `0 / 10` | `0 / 10` | **`0 / 30`** |
+| Packed `3,000`-token window contains primary attack action | `0 / 10` | `0 / 10` | **`10 / 10` (`100%`)** | `10 / 30` |
+| `Summary:` faithfully describes literal packed chunks (no fabricated events) | `9 / 10` | `9 / 10` | **`10 / 10`** | **`28 / 30`** |
+| `answer_supported_by_evidence = yes` (total) | `1 / 10` *(1 `NONE`)* | `3 / 10` *(3 `NONE`)* | `1 / 10` *(1 positive)* | `5 / 30` |
+| `answer_supported_by_evidence = partial` (positive attack grounded) | `0 / 10` | `0 / 10` | **`3 / 10`** | `3 / 30` |
+| **Positive attack behavior grounded in chunks & summary (`yes` + `partial`, excl. `NONE`)** | **`0 / 10`** | **`0 / 10`** | **`4 / 10`** | `4 / 30` |
+| `answer_supported_by_evidence = no` | `9 / 10` | `7 / 10` | `6 / 10` | `22 / 30` |
+| Format hygiene (`Summary+Techniques` only / no mixed `NONE` / D8 ID-name mismatches) | `9/10` / `10/10` / `0` | `10/10` / `10/10` / `0` | `10/10` / `9/10` / `1` | `29/30` / `29/30` / `1` |
+
+- **Key qualitative findings from the test hand review:**
+  1. **No evidence of pretraining label recall (`0 / 30`):** Whenever `unguided` or `dense_dedup` missed the capture's attack events (`10 / 10` in both arms), Qwen never recalled the capture's published label; when it failed to abstain with `NONE`, it fell back to generic open-ended priors (`T1055.001`, `T1057`, `T1047`) scoring `0.000`.
+  2. **Retrieval bottleneck solved on held-out captures (`0 / 10 -> 10 / 10`):** Across the blind 10-question test draw, `hybrid_field_dedup` packed the capture's explicit command-line, registry, share-access, or process-access attack events in all `10 / 10` cases, independently confirming the `18.8% -> 97.9%` development retrieval jump.
+  3. **Remaining bottleneck is 4-bit 7B open-ended interpretation (`6 / 10` `no` in `hybrid_field_dedup`):** Eight of the ten sampled rows are open-ended (`6 proactive`, `2 incident`). When attack indicators use self-explanatory commands or tools (e.g., LSASS dump tool, `REG ADD` disabling EventLog, `netsh advfirewall` + log-clear events, `cmd.exe` discovery commands), Qwen summarizes the attack accurately (`4 / 10` positive attack grounding vs. `0 / 10` in both baselines). When attack indicators involve subtle Windows internals or unfamiliar C2/LOLBin binaries without candidate descriptions (e.g., `IPC$/svcctl` share access, WMI-spawned custom binaries, or Windows Update proxy execution), 4-bit Qwen2.5-7B describes them in `Summary:` as routine administrative activity and defaults to generic fallback IDs (`T1055.001` / `T1047` / `NONE`).
