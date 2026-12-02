@@ -1,0 +1,16 @@
+\begin{table}[t]
+  \caption{F1 at sub-technique level on the test split, published labels (check\_v1). Mean by capture with 95\% bootstrap interval.}
+  \label{tab:main-check-v1}
+  \centering
+  \small
+  \begin{tabular}{llllll}
+    \toprule
+    Condition & Single, advisory & Single, proactive & LSASS, advisory & LSASS, proactive & LSASS, incident \\
+    \midrule
+    No-retrieval & 0.21 [0.08, 0.37] & 0.00 [0.00, 0.00] & 0.22 [0.08, 0.38] & 0.00 [0.00, 0.00] & 0.00 [0.00, 0.00] \\
+    RAG & 0.24 [0.09, 0.41] & 0.09 [0.00, 0.22] & 0.17 [0.05, 0.30] & 0.00 [0.00, 0.00] & 0.04 [0.01, 0.08] \\
+    RAG minus No-retrieval & +0.03 [-0.15, +0.21] & +0.09 [+0.00, +0.22] & -0.05 [-0.33, +0.19] & +0.00 [+0.00, +0.00] & +0.04 [+0.01, +0.08] \\
+    Captures & 23 & 23 & 6 & 6 & 6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

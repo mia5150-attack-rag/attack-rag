@@ -1,0 +1,20 @@
+\begin{table}[t]
+  \caption{Controls on the test split (check\_v1): headline F1, chance line and label-shuffle control.}
+  \label{tab:controls-check-v1}
+  \centering
+  \small
+  \begin{tabular}{lllllll}
+    \toprule
+    Condition & Row & Single, advisory & Single, proactive & LSASS, advisory & LSASS, proactive & LSASS, incident \\
+    \midrule
+    No-retrieval & Observed & 0.21 [0.08, 0.37] & 0.00 [0.00, 0.00] & 0.22 [0.08, 0.38] & 0.00 [0.00, 0.00] & 0.00 [0.00, 0.00] \\
+     & Random answer, same size & 0.19 & 0.00 & 0.22 & 0.00 & 0.00 \\
+     & Shuffled labels & 0.06 [0.00, 0.14] & 0.02 [0.00, 0.09] & 0.18 [0.16, 0.23] & 0.01 [0.00, 0.03] & 0.01 [0.00, 0.02] \\
+     & p & 0.005 & 1.000 & 0.045 & 1.000 & 1.000 \\
+    RAG & Observed & 0.35 [0.19, 0.52] & 0.05 [0.00, 0.14] & 0.25 [0.07, 0.44] & 0.11 [0.05, 0.17] & 0.07 [0.04, 0.09] \\
+     & Random answer, same size & 0.26 & 0.00 & 0.18 & 0.01 & 0.00 \\
+     & Shuffled labels & 0.06 [0.00, 0.15] & 0.05 [0.00, 0.12] & 0.21 [0.18, 0.25] & 0.12 [0.11, 0.14] & 0.07 [0.06, 0.07] \\
+     & p & 0.005 & 0.408 & 0.065 & 0.632 & 0.910 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

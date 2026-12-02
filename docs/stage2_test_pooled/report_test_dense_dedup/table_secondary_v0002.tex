@@ -1,0 +1,20 @@
+\begin{table}[t]
+  \caption{Secondary views of F1 on the test split (v0002).}
+  \label{tab:secondary-v0002}
+  \centering
+  \small
+  \begin{tabular}{lllllll}
+    \toprule
+    View & Condition & Single, advisory & Single, proactive & LSASS, advisory & LSASS, proactive & LSASS, incident \\
+    \midrule
+    Technique level & No-retrieval & 0.34 [0.28, 0.42] & 0.07 [0.02, 0.12] & 0.36 [0.30, 0.42] & 0.06 [0.01, 0.11] & 0.03 [0.00, 0.05] \\
+     & RAG & 0.40 [0.32, 0.47] & 0.11 [0.06, 0.17] & 0.28 [0.19, 0.40] & 0.02 [0.00, 0.04] & 0.03 [0.00, 0.06] \\
+    Expanded answer key & No-retrieval & 0.27 [0.20, 0.34] & 0.05 [0.02, 0.09] & 0.33 [0.29, 0.38] & 0.06 [0.02, 0.10] & 0.03 [0.01, 0.06] \\
+     & RAG & 0.31 [0.23, 0.38] & 0.10 [0.05, 0.15] & 0.20 [0.11, 0.30] & 0.04 [0.01, 0.10] & 0.01 [0.00, 0.03] \\
+    IDs only & No-retrieval & 0.27 [0.20, 0.34] & 0.04 [0.01, 0.09] & 0.33 [0.29, 0.38] & 0.04 [0.01, 0.07] & 0.02 [0.00, 0.03] \\
+     & RAG & 0.31 [0.23, 0.38] & 0.08 [0.03, 0.14] & 0.20 [0.11, 0.30] & 0.02 [0.00, 0.04] & 0.01 [0.00, 0.03] \\
+    Without name-specific captures & No-retrieval & 0.28 [0.21, 0.37] & 0.05 [0.01, 0.10] & -- & -- & -- \\
+     & RAG & 0.32 [0.24, 0.40] & 0.09 [0.04, 0.16] & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}

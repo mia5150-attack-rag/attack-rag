@@ -1,0 +1,144 @@
+{
+  "run_id": "20261130-223620_unguided-test",
+  "status": "completed",
+  "started_at": "2026-11-30T22:36:20.849820+00:00",
+  "started_epoch": 1796078180.8498468,
+  "config_hash": "018f070cf8a4",
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw": "data/raw",
+      "processed": "/tmp/stage1-test-restored/processed",
+      "labels": "data/labels",
+      "eval": "data/eval",
+      "runs": "/kaggle/working/stage2-test-jqjqpqzi/evaluation",
+      "prompts": "prompts",
+      "storage_root": null
+    },
+    "data": {
+      "subsample_fraction": 1.0,
+      "max_captures": null,
+      "capture_allowlist": null
+    },
+    "embedding": {
+      "provider": "sentence-transformers",
+      "model": null,
+      "device": "cpu",
+      "local_files_only": false
+    },
+    "vector_store": {
+      "provider": "chroma",
+      "index_dir": null,
+      "collection": "cleaned_events"
+    },
+    "retrieval": {
+      "method": "dense",
+      "top_k": 50,
+      "context_token_budget": 3000
+    },
+    "llm": {
+      "provider": "local",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "quantization": "4bit",
+      "attention_backend": "efficient_sdpa",
+      "adapter_path": null,
+      "temperature": 0.0,
+      "max_tokens": 512
+    },
+    "unguided": {
+      "event_sample_token_budget": null,
+      "sample_seed": 42
+    },
+    "prompt": {
+      "version": "v0003_corrected"
+    },
+    "evaluation": {
+      "seeds": [
+        42
+      ],
+      "hand_review_sample": 10
+    },
+    "runtime": {
+      "platform": "kaggle"
+    }
+  },
+  "prompt_hash": "bc3b9ce5f73415c60fe465638aa7e075cfcc77c66f857f948b9aac45475a7d78",
+  "seed": 42,
+  "git_sha": "4751495",
+  "git_dirty": false,
+  "runtime_platform": "kaggle",
+  "python": "3.13.16",
+  "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "packages": {
+    "pyyaml": "6.0.3",
+    "chromadb": "1.5.9",
+    "sentence-transformers": "5.4.1",
+    "transformers": "5.0.0",
+    "accelerate": "1.13.0",
+    "bitsandbytes": "0.50.2",
+    "peft": "0.19.1",
+    "datasets": "5.0.0",
+    "trl": "1.14.0",
+    "anthropic": null,
+    "matplotlib": "3.10.0",
+    "pytest": "8.4.2",
+    "ruff": "0.15.11",
+    "torch": "2.10.0+cu128"
+  },
+  "evaluation": {
+    "system": "unguided",
+    "split": "test",
+    "sets": [
+      "v0002",
+      "check_v1"
+    ],
+    "dry_run": false,
+    "config_hash": "018f070cf8a4",
+    "prompt_hash": "bc3b9ce5f73415c60fe465638aa7e075cfcc77c66f857f948b9aac45475a7d78",
+    "git_sha": "4751495",
+    "split_sha256": "a3f376e58d83e8d89c14c88293918b1a7c3ffaaecd8a930364371078e06aa231",
+    "query_files_sha256": {
+      "v0002": "ec9332e64b61432b501a4c1e4ff8de671413c22c3393fb99d845fe9661a89f5c",
+      "check_v1": "077b3e128e7fb1af2be5faed8132eeda4443284b8d911c11cd679c05316df59c"
+    }
+  },
+  "sessions": [
+    {
+      "started_at": "2026-11-30T22:36:20.872215+00:00",
+      "git_dirty": false,
+      "status": "completed",
+      "ended_at": "2026-11-30T23:58:12.679573+00:00",
+      "seconds": 4866.5,
+      "total": 466,
+      "already_done": 0,
+      "answered": 466,
+      "remaining": 0
+    }
+  ],
+  "system_facts": {
+    "evidence_token_budget": 3000,
+    "attention_backend_requested": "efficient_sdpa",
+    "attention_implementation": "attack_rag_efficient_sdpa_v1",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "transformers_version": "5.0.0",
+    "budget_counted_with": "model tokenizer"
+  },
+  "ended_at": "2026-11-30T23:58:12.673123+00:00",
+  "wall_seconds": 4911.823,
+  "gpu": {
+    "name": "Tesla T4",
+    "peak_memory_bytes": 6414622720
+  },
+  "tokens_in": 1893655,
+  "tokens_out": 25705,
+  "generation": {
+    "answers": 466,
+    "answers_with_usage": 466,
+    "seconds": 4864.6,
+    "tokens_in": 1893655,
+    "tokens_out": 25705,
+    "output_cap": 512,
+    "tokens_out_longest": 512,
+    "answers_at_output_cap": 1
+  }
+}

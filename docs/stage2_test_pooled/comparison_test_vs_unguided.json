@@ -1,0 +1,930 @@
+{
+  "split": "test",
+  "baseline": "20261130-223620_unguided-test",
+  "sets": {
+    "v0002": {
+      "20261130-195430_rag-test": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.43752620545073373,
+            "baseline": 0.26930218628331837,
+            "difference": 0.16822401916741536,
+            "lo": 0.09056603773584904,
+            "hi": 0.2444444444444444,
+            "higher": 33,
+            "equal": 8,
+            "lower": 12
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.17435359888190077,
+            "baseline": 0.04402515723270441,
+            "difference": 0.13032844164919638,
+            "lo": 0.048218029350104816,
+            "hi": 0.22117400419287211,
+            "higher": 13,
+            "equal": 37,
+            "lower": 3
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.3507014590347924,
+            "baseline": 0.33202260702260705,
+            "difference": 0.01867885201218535,
+            "lo": -0.10070546737213402,
+            "hi": 0.14555876222542888,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.04797979797979798,
+            "baseline": 0.03708513708513709,
+            "difference": 0.010894660894660893,
+            "lo": -0.018205868205868215,
+            "hi": 0.03956228956228956,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.0487505776721463,
+            "baseline": 0.015235690235690236,
+            "difference": 0.033514887436456066,
+            "lo": 0.019625998547567178,
+            "hi": 0.04357298474945534,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.5215932914046121,
+            "baseline": 0.34276729559748426,
+            "difference": 0.17882599580712788,
+            "lo": 0.09832285115303982,
+            "hi": 0.2574423480083857,
+            "higher": 36,
+            "equal": 4,
+            "lower": 13
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.19047619047619047,
+            "baseline": 0.0660377358490566,
+            "difference": 0.12443845462713386,
+            "lo": 0.03009883198562443,
+            "hi": 0.22656483977238695,
+            "higher": 15,
+            "equal": 33,
+            "lower": 5
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.40193602693602687,
+            "baseline": 0.3624238415905083,
+            "difference": 0.039512185345518626,
+            "lo": -0.07777777777777779,
+            "hi": 0.15284591951258605,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.04797979797979798,
+            "baseline": 0.05728715728715728,
+            "difference": -0.009307359307359306,
+            "lo": -0.06149591149591149,
+            "hi": 0.03855218855218855,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.05011223344556678,
+            "baseline": 0.025336700336700334,
+            "difference": 0.024775533108866443,
+            "lo": 0.009203142536475875,
+            "hi": 0.03950617283950617,
+            "higher": 4,
+            "equal": 1,
+            "lower": 1
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.43752620545073373,
+            "baseline": 0.26930218628331837,
+            "difference": 0.16822401916741536,
+            "lo": 0.09056603773584904,
+            "hi": 0.2444444444444444,
+            "higher": 33,
+            "equal": 8,
+            "lower": 12
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.16592293101727065,
+            "baseline": 0.051901766996106616,
+            "difference": 0.11402116402116401,
+            "lo": 0.05697813716681641,
+            "hi": 0.17709394030148748,
+            "higher": 24,
+            "equal": 25,
+            "lower": 4
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.3507014590347924,
+            "baseline": 0.33202260702260705,
+            "difference": 0.01867885201218535,
+            "lo": -0.10070546737213402,
+            "hi": 0.14555876222542888,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.046657046657046654,
+            "baseline": 0.05775335775335775,
+            "difference": -0.0110963110963111,
+            "lo": -0.06613756613756615,
+            "hi": 0.037941687941687945,
+            "higher": 2,
+            "equal": 0,
+            "lower": 4
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.045845869530080054,
+            "baseline": 0.031125356125356125,
+            "difference": 0.01472051340472393,
+            "lo": -0.021576879910213242,
+            "hi": 0.040327671029425416,
+            "higher": 4,
+            "equal": 1,
+            "lower": 1
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.43752620545073373,
+            "baseline": 0.26930218628331837,
+            "difference": 0.16822401916741536,
+            "lo": 0.09056603773584904,
+            "hi": 0.2444444444444444,
+            "higher": 33,
+            "equal": 8,
+            "lower": 12
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.17435359888190077,
+            "baseline": 0.04402515723270441,
+            "difference": 0.13032844164919638,
+            "lo": 0.048218029350104816,
+            "hi": 0.22117400419287211,
+            "higher": 13,
+            "equal": 37,
+            "lower": 3
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.3507014590347924,
+            "baseline": 0.33202260702260705,
+            "difference": 0.01867885201218535,
+            "lo": -0.10070546737213402,
+            "hi": 0.14555876222542888,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.04797979797979798,
+            "baseline": 0.03708513708513709,
+            "difference": 0.010894660894660893,
+            "lo": -0.018205868205868215,
+            "hi": 0.03956228956228956,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.0487505776721463,
+            "baseline": 0.015235690235690236,
+            "difference": 0.033514887436456066,
+            "lo": 0.019625998547567178,
+            "hi": 0.04357298474945534,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        }
+      },
+      "20261130-212140_rag-test": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.30539083557951485,
+            "baseline": 0.26930218628331837,
+            "difference": 0.036088649296196464,
+            "lo": -0.03009883198562445,
+            "hi": 0.1045822102425876,
+            "higher": 21,
+            "equal": 16,
+            "lower": 16
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.08027444253859349,
+            "baseline": 0.04402515723270441,
+            "difference": 0.03624928530588908,
+            "lo": -0.004821802935010481,
+            "hi": 0.08332380407852105,
+            "higher": 9,
+            "equal": 42,
+            "lower": 2
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.20454144620811288,
+            "baseline": 0.33202260702260705,
+            "difference": -0.12748116081449412,
+            "lo": -0.2357263107263107,
+            "hi": -0.03549382716049381,
+            "higher": 0,
+            "equal": 1,
+            "lower": 5
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.01750841750841751,
+            "baseline": 0.03708513708513709,
+            "difference": -0.019576719576719578,
+            "lo": -0.051322751322751325,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 4,
+            "lower": 2
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.010101010101010102,
+            "baseline": 0.015235690235690236,
+            "difference": -0.005134680134680134,
+            "lo": -0.021296296296296296,
+            "hi": 0.010101010101010102,
+            "higher": 1,
+            "equal": 3,
+            "lower": 2
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.3953878406708595,
+            "baseline": 0.34276729559748426,
+            "difference": 0.05262054507337525,
+            "lo": -0.019916142557652,
+            "hi": 0.1280922431865828,
+            "higher": 24,
+            "equal": 12,
+            "lower": 17
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.11302785265049416,
+            "baseline": 0.0660377358490566,
+            "difference": 0.04699011680143755,
+            "lo": -0.008984725965858049,
+            "hi": 0.1097634022162324,
+            "higher": 12,
+            "equal": 37,
+            "lower": 4
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.28289241622574957,
+            "baseline": 0.3624238415905083,
+            "difference": -0.07953142536475873,
+            "lo": -0.16148789482122816,
+            "hi": 0.00297619047619041,
+            "higher": 1,
+            "equal": 1,
+            "lower": 4
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.01750841750841751,
+            "baseline": 0.05728715728715728,
+            "difference": -0.039778739778739775,
+            "lo": -0.08018278018278018,
+            "hi": -0.0037037037037037034,
+            "higher": 0,
+            "equal": 3,
+            "lower": 3
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.026879910213243544,
+            "baseline": 0.025336700336700334,
+            "difference": 0.0015432098765432109,
+            "lo": -0.016666666666666666,
+            "hi": 0.0212962962962963,
+            "higher": 1,
+            "equal": 4,
+            "lower": 1
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.30539083557951485,
+            "baseline": 0.26930218628331837,
+            "difference": 0.036088649296196464,
+            "lo": -0.03009883198562445,
+            "hi": 0.1045822102425876,
+            "higher": 21,
+            "equal": 16,
+            "lower": 16
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.09622533301778584,
+            "baseline": 0.051901766996106616,
+            "difference": 0.04432356602167923,
+            "lo": -0.0012294483992597233,
+            "hi": 0.09197148065072594,
+            "higher": 18,
+            "equal": 30,
+            "lower": 5
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.20454144620811288,
+            "baseline": 0.33202260702260705,
+            "difference": -0.12748116081449412,
+            "lo": -0.2357263107263107,
+            "hi": -0.03549382716049381,
+            "higher": 0,
+            "equal": 1,
+            "lower": 5
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.044261294261294264,
+            "baseline": 0.05775335775335775,
+            "difference": -0.013492063492063494,
+            "lo": -0.04894179894179895,
+            "hi": 0.01455026455026454,
+            "higher": 1,
+            "equal": 3,
+            "lower": 2
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.014102564102564103,
+            "baseline": 0.031125356125356125,
+            "difference": -0.01702279202279202,
+            "lo": -0.04259259259259259,
+            "hi": 0.004273504273504274,
+            "higher": 1,
+            "equal": 2,
+            "lower": 3
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "captures": 53,
+            "run": 0.30539083557951485,
+            "baseline": 0.26930218628331837,
+            "difference": 0.036088649296196464,
+            "lo": -0.03009883198562445,
+            "hi": 0.1045822102425876,
+            "higher": 21,
+            "equal": 16,
+            "lower": 16
+          },
+          "single proactive": {
+            "captures": 53,
+            "run": 0.08027444253859349,
+            "baseline": 0.04402515723270441,
+            "difference": 0.03624928530588908,
+            "lo": -0.004821802935010481,
+            "hi": 0.08332380407852105,
+            "higher": 9,
+            "equal": 42,
+            "lower": 2
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.20454144620811288,
+            "baseline": 0.33202260702260705,
+            "difference": -0.12748116081449412,
+            "lo": -0.2357263107263107,
+            "hi": -0.03549382716049381,
+            "higher": 0,
+            "equal": 1,
+            "lower": 5
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.01750841750841751,
+            "baseline": 0.03708513708513709,
+            "difference": -0.019576719576719578,
+            "lo": -0.051322751322751325,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 4,
+            "lower": 2
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.010101010101010102,
+            "baseline": 0.015235690235690236,
+            "difference": -0.005134680134680134,
+            "lo": -0.021296296296296296,
+            "hi": 0.010101010101010102,
+            "higher": 1,
+            "equal": 3,
+            "lower": 2
+          }
+        }
+      }
+    },
+    "check_v1": {
+      "20261130-195430_rag-test": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.3507246376811594,
+            "baseline": 0.21304347826086958,
+            "difference": 0.13768115942028986,
+            "lo": -0.06231884057971015,
+            "hi": 0.33188405797101445,
+            "higher": 8,
+            "equal": 11,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.05138339920948617,
+            "baseline": 0.0,
+            "difference": 0.05138339920948617,
+            "lo": 0.0,
+            "hi": 0.1383399209486166,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.2526455026455027,
+            "baseline": 0.2238095238095238,
+            "difference": 0.028835978835978864,
+            "lo": -0.18306878306878305,
+            "hi": 0.26693121693121696,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.1123931623931624,
+            "baseline": 0.0,
+            "difference": 0.1123931623931624,
+            "lo": 0.05128205128205127,
+            "hi": 0.17350427350427347,
+            "higher": 4,
+            "equal": 2,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.06565656565656565,
+            "baseline": 0.0,
+            "difference": 0.06565656565656565,
+            "lo": 0.037037037037037035,
+            "hi": 0.08641975308641976,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.43478260869565216,
+            "baseline": 0.32173913043478264,
+            "difference": 0.11304347826086955,
+            "lo": -0.09275362318840581,
+            "hi": 0.3159420289855072,
+            "higher": 8,
+            "equal": 10,
+            "lower": 5
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.05590062111801242,
+            "baseline": 0.0,
+            "difference": 0.05590062111801242,
+            "lo": 0.0,
+            "hi": 0.14285714285714285,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.3002645502645503,
+            "baseline": 0.28095238095238095,
+            "difference": 0.019312169312169326,
+            "lo": -0.2232804232804233,
+            "hi": 0.26931216931216934,
+            "higher": 2,
+            "equal": 2,
+            "lower": 2
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.1123931623931624,
+            "baseline": 0.0,
+            "difference": 0.1123931623931624,
+            "lo": 0.05128205128205127,
+            "hi": 0.17350427350427347,
+            "higher": 4,
+            "equal": 2,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.07491582491582492,
+            "baseline": 0.020202020202020204,
+            "difference": 0.054713804713804715,
+            "lo": 0.030022446689113354,
+            "hi": 0.0718294051627385,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.3507246376811594,
+            "baseline": 0.21304347826086958,
+            "difference": 0.13768115942028986,
+            "lo": -0.06231884057971015,
+            "hi": 0.33188405797101445,
+            "higher": 8,
+            "equal": 11,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.07898550724637682,
+            "baseline": 0.014492753623188408,
+            "difference": 0.0644927536231884,
+            "lo": 0.017391304347826087,
+            "hi": 0.1210144927536232,
+            "higher": 5,
+            "equal": 18,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.2526455026455027,
+            "baseline": 0.2238095238095238,
+            "difference": 0.028835978835978864,
+            "lo": -0.18306878306878305,
+            "hi": 0.26693121693121696,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.10341880341880343,
+            "baseline": 0.03333333333333333,
+            "difference": 0.07008547008547009,
+            "lo": 4.625929269271485e-18,
+            "hi": 0.1311965811965812,
+            "higher": 3,
+            "equal": 2,
+            "lower": 1
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.06076639409972743,
+            "baseline": 0.0,
+            "difference": 0.06076639409972743,
+            "lo": 0.03479236812570146,
+            "hi": 0.0801667468334135,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.3507246376811594,
+            "baseline": 0.21304347826086958,
+            "difference": 0.13768115942028986,
+            "lo": -0.06231884057971015,
+            "hi": 0.33188405797101445,
+            "higher": 8,
+            "equal": 11,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.05138339920948617,
+            "baseline": 0.0,
+            "difference": 0.05138339920948617,
+            "lo": 0.0,
+            "hi": 0.1383399209486166,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.2526455026455027,
+            "baseline": 0.2238095238095238,
+            "difference": 0.028835978835978864,
+            "lo": -0.18306878306878305,
+            "hi": 0.26693121693121696,
+            "higher": 2,
+            "equal": 1,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.1123931623931624,
+            "baseline": 0.0,
+            "difference": 0.1123931623931624,
+            "lo": 0.05128205128205127,
+            "hi": 0.17350427350427347,
+            "higher": 4,
+            "equal": 2,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.06565656565656565,
+            "baseline": 0.0,
+            "difference": 0.06565656565656565,
+            "lo": 0.037037037037037035,
+            "hi": 0.08641975308641976,
+            "higher": 5,
+            "equal": 1,
+            "lower": 0
+          }
+        }
+      },
+      "20261130-212140_rag-test": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.24202898550724636,
+            "baseline": 0.21304347826086958,
+            "difference": 0.02898550724637681,
+            "lo": -0.14927536231884056,
+            "hi": 0.21159420289855072,
+            "higher": 4,
+            "equal": 15,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.08695652173913043,
+            "baseline": 0.0,
+            "difference": 0.08695652173913043,
+            "lo": 0.0,
+            "hi": 0.21739130434782608,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.16984126984126982,
+            "baseline": 0.2238095238095238,
+            "difference": -0.05396825396825395,
+            "lo": -0.3333333333333333,
+            "hi": 0.19206349206349208,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.0,
+            "baseline": 0.0,
+            "difference": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 6,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.04081996434937611,
+            "baseline": 0.0,
+            "difference": 0.04081996434937611,
+            "lo": 0.010101010101010102,
+            "hi": 0.0790255496137849,
+            "higher": 3,
+            "equal": 3,
+            "lower": 0
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.26811594202898553,
+            "baseline": 0.32173913043478264,
+            "difference": -0.053623188405797106,
+            "lo": -0.2710144927536232,
+            "hi": 0.15942028985507245,
+            "higher": 4,
+            "equal": 14,
+            "lower": 5
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.08695652173913043,
+            "baseline": 0.0,
+            "difference": 0.08695652173913043,
+            "lo": 0.0,
+            "hi": 0.21739130434782608,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.25912698412698415,
+            "baseline": 0.28095238095238095,
+            "difference": -0.02182539682539682,
+            "lo": -0.25396825396825395,
+            "hi": 0.1984126984126984,
+            "higher": 2,
+            "equal": 2,
+            "lower": 2
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.0,
+            "baseline": 0.0,
+            "difference": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 6,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.043434343434343436,
+            "baseline": 0.020202020202020204,
+            "difference": 0.023232323232323233,
+            "lo": 0.0020202020202020193,
+            "hi": 0.046464646464646465,
+            "higher": 3,
+            "equal": 3,
+            "lower": 0
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.24202898550724636,
+            "baseline": 0.21304347826086958,
+            "difference": 0.02898550724637681,
+            "lo": -0.14927536231884056,
+            "hi": 0.21159420289855072,
+            "higher": 4,
+            "equal": 15,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.07329192546583851,
+            "baseline": 0.014492753623188408,
+            "difference": 0.05879917184265011,
+            "lo": -0.01656314699792961,
+            "hi": 0.16645962732919253,
+            "higher": 3,
+            "equal": 19,
+            "lower": 1
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.16984126984126982,
+            "baseline": 0.2238095238095238,
+            "difference": -0.05396825396825395,
+            "lo": -0.3333333333333333,
+            "hi": 0.19206349206349208,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.03333333333333333,
+            "baseline": 0.03333333333333333,
+            "difference": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 6,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.05780359990886306,
+            "baseline": 0.0,
+            "difference": 0.05780359990886306,
+            "lo": 0.02121212121212121,
+            "hi": 0.0933849775955039,
+            "higher": 4,
+            "equal": 2,
+            "lower": 0
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "captures": 23,
+            "run": 0.24202898550724636,
+            "baseline": 0.21304347826086958,
+            "difference": 0.02898550724637681,
+            "lo": -0.14927536231884056,
+            "hi": 0.21159420289855072,
+            "higher": 4,
+            "equal": 15,
+            "lower": 4
+          },
+          "single proactive": {
+            "captures": 23,
+            "run": 0.08695652173913043,
+            "baseline": 0.0,
+            "difference": 0.08695652173913043,
+            "lo": 0.0,
+            "hi": 0.21739130434782608,
+            "higher": 2,
+            "equal": 21,
+            "lower": 0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "run": 0.16984126984126982,
+            "baseline": 0.2238095238095238,
+            "difference": -0.05396825396825395,
+            "lo": -0.3333333333333333,
+            "hi": 0.19206349206349208,
+            "higher": 3,
+            "equal": 0,
+            "lower": 3
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "run": 0.0,
+            "baseline": 0.0,
+            "difference": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "higher": 0,
+            "equal": 6,
+            "lower": 0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "run": 0.04081996434937611,
+            "baseline": 0.0,
+            "difference": 0.04081996434937611,
+            "lo": 0.010101010101010102,
+            "hi": 0.0790255496137849,
+            "higher": 3,
+            "equal": 3,
+            "lower": 0
+          }
+        }
+      }
+    }
+  }
+}

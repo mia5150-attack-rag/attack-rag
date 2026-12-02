@@ -1,0 +1,34 @@
+{
+  "split": "test",
+  "sets": [
+    "v0002",
+    "check_v1"
+  ],
+  "files": [
+    "table_main_v0002.tex",
+    "table_secondary_v0002.tex",
+    "table_controls_v0002.tex",
+    "table_items_v0002.tex",
+    "table_splits_v0002.tex",
+    "table_main_check_v1.tex",
+    "table_secondary_check_v1.tex",
+    "table_controls_check_v1.tex",
+    "table_items_check_v1.tex",
+    "table_splits_check_v1.tex"
+  ],
+  "comparison_baseline": "20261130-223620_unguided-test",
+  "runs": [
+    {
+      "run_id": "20261130-223620_unguided-test",
+      "system": "unguided",
+      "dry_run": false,
+      "partial": false
+    },
+    {
+      "run_id": "20261130-195430_rag-test",
+      "system": "rag",
+      "dry_run": false,
+      "partial": false
+    }
+  ]
+}

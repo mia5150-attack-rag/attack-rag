@@ -1,0 +1,979 @@
+{
+  "run_id": "20261130-223620_unguided-test",
+  "system": "unguided",
+  "split": "test",
+  "dry_run": false,
+  "attack_sha256": "f7eaf37fe53b50404084fe1fe67237278f7317e61c11ad550295722d13ede259",
+  "sets": {
+    "v0002": {
+      "coverage": {
+        "gold": 390,
+        "answered": 390,
+        "missing": 0,
+        "unexpected": 0
+      },
+      "views": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "mean": 0.26930218628331837,
+            "lo": 0.20338424678047318,
+            "hi": 0.33983228511530394,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.04402515723270441,
+            "lo": 0.006289308176100628,
+            "hi": 0.08805031446540881,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.33202260702260705,
+            "lo": 0.2883597883597883,
+            "hi": 0.37550905884239216,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.03708513708513709,
+            "lo": 0.010101010101010102,
+            "hi": 0.06883116883116884,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.015235690235690236,
+            "lo": 0.004629629629629629,
+            "hi": 0.02676767676767677,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "precision": {
+          "single advisory": {
+            "mean": 0.2162473794549266,
+            "lo": 0.15649895178197065,
+            "hi": 0.28071278825995805,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.041928721174004195,
+            "lo": 0.006289308176100628,
+            "hi": 0.08176100628930817,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.7259259259259259,
+            "lo": 0.5037037037037037,
+            "hi": 0.9259259259259259,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.12962962962962962,
+            "lo": 0.018518518518518517,
+            "hi": 0.24074074074074073,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.0625,
+            "lo": 0.006944444444444444,
+            "hi": 0.11805555555555554,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "recall": {
+          "single advisory": {
+            "mean": 0.4339622641509434,
+            "lo": 0.33962264150943394,
+            "hi": 0.5345911949685535,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.05031446540880503,
+            "lo": 0.006289308176100628,
+            "hi": 0.10062893081761005,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.25145502645502643,
+            "lo": 0.2064814814814815,
+            "hi": 0.31084656084656087,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.025617283950617284,
+            "lo": 0.005555555555555556,
+            "hi": 0.05339506172839506,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.00933641975308642,
+            "lo": 0.002777777777777778,
+            "hi": 0.016280864197530862,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "mean": 0.34276729559748426,
+            "lo": 0.27861635220125786,
+            "hi": 0.41509433962264153,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.0660377358490566,
+            "lo": 0.018867924528301886,
+            "hi": 0.12264150943396226,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.3624238415905083,
+            "lo": 0.3005852172518839,
+            "hi": 0.41570867404200745,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.05728715728715728,
+            "lo": 0.011111111111111112,
+            "hi": 0.11457431457431456,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.025336700336700334,
+            "lo": 0.004629629629629629,
+            "hi": 0.051010101010101006,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "mean": 0.26930218628331837,
+            "lo": 0.20338424678047318,
+            "hi": 0.33983228511530394,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.051901766996106616,
+            "lo": 0.018867924528301886,
+            "hi": 0.09147449336128581,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.33202260702260705,
+            "lo": 0.2883597883597883,
+            "hi": 0.37550905884239216,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.05775335775335775,
+            "lo": 0.019658119658119658,
+            "hi": 0.09841269841269841,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.031125356125356125,
+            "lo": 0.008903133903133903,
+            "hi": 0.06018518518518518,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "mean": 0.26930218628331837,
+            "lo": 0.20338424678047318,
+            "hi": 0.33983228511530394,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.04402515723270441,
+            "lo": 0.006289308176100628,
+            "hi": 0.08805031446540881,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.33202260702260705,
+            "lo": 0.2883597883597883,
+            "hi": 0.37550905884239216,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.03708513708513709,
+            "lo": 0.010101010101010102,
+            "hi": 0.06883116883116884,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.015235690235690236,
+            "lo": 0.004629629629629629,
+            "hi": 0.02676767676767677,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "F1 random, same answer size": {
+          "single advisory": {
+            "mean": 0.2564370570030947,
+            "lo": 0.23528052311071176,
+            "hi": 0.27647050014974545,
+            "captures": 53,
+            "queries": 159
+          },
+          "single proactive": {
+            "mean": 0.0020307249827192504,
+            "lo": 0.0019289991824025735,
+            "hi": 0.0021229732240002123,
+            "captures": 53,
+            "queries": 159
+          },
+          "LSASS advisory": {
+            "mean": 0.31698896909033997,
+            "lo": 0.2451685826866202,
+            "hi": 0.3814123376623377,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS proactive": {
+            "mean": 0.00414980458932639,
+            "lo": 0.0031539018880791035,
+            "hi": 0.005548832711279969,
+            "captures": 6,
+            "queries": 18
+          },
+          "LSASS incident": {
+            "mean": 0.0026038336956058475,
+            "lo": 0.0011476402562900453,
+            "hi": 0.004361476935316597,
+            "captures": 6,
+            "queries": 36
+          }
+        },
+        "F1 without name-specific captures (D22)": {
+          "single advisory": {
+            "mean": 0.2845855379188712,
+            "lo": 0.20814814814814817,
+            "hi": 0.36754850088183416,
+            "captures": 45,
+            "queries": 135
+          },
+          "single proactive": {
+            "mean": 0.05185185185185186,
+            "lo": 0.011111111111111112,
+            "hi": 0.10370370370370371,
+            "captures": 45,
+            "queries": 135
+          },
+          "LSASS advisory": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          },
+          "LSASS proactive": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          },
+          "LSASS incident": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          }
+        }
+      },
+      "incident_by_anchor_type": {
+        "process": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "captures": 6,
+          "queries": 12
+        },
+        "time": {
+          "mean": 0.015151515151515152,
+          "lo": 0.0,
+          "hi": 0.04545454545454545,
+          "captures": 6,
+          "queries": 12
+        },
+        "user": {
+          "mean": 0.030555555555555555,
+          "lo": 0.0,
+          "hi": 0.06666666666666667,
+          "captures": 6,
+          "queries": 12
+        }
+      },
+      "item_counts": {
+        "single advisory": {
+          "answers": 159,
+          "empty_answers": 19,
+          "kept_by_id": 303,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 3,
+          "off_list": 12,
+          "duplicates": 3
+        },
+        "single proactive": {
+          "answers": 159,
+          "empty_answers": 11,
+          "kept_by_id": 171,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 2,
+          "off_list": 0,
+          "duplicates": 0
+        },
+        "LSASS advisory": {
+          "answers": 18,
+          "empty_answers": 1,
+          "kept_by_id": 44,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 0,
+          "off_list": 1,
+          "duplicates": 0
+        },
+        "LSASS proactive": {
+          "answers": 18,
+          "empty_answers": 1,
+          "kept_by_id": 22,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 1,
+          "off_list": 0,
+          "duplicates": 0
+        },
+        "LSASS incident": {
+          "answers": 36,
+          "empty_answers": 16,
+          "kept_by_id": 27,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 1,
+          "off_list": 0,
+          "duplicates": 0
+        }
+      },
+      "advisory_answer_position": {
+        "single": {
+          "true_listed_first": {
+            "mean": 0.3747747747747748,
+            "lo": 0.2653153153153153,
+            "hi": 0.490990990990991,
+            "captures": 37,
+            "queries": 47
+          },
+          "true_listed_later": {
+            "mean": 0.23195970695970697,
+            "lo": 0.162530525030525,
+            "hi": 0.30644078144078146,
+            "captures": 52,
+            "queries": 112
+          },
+          "decoy_first_queries": 112,
+          "decoy_first_and_named": 49
+        },
+        "LSASS": {
+          "true_listed_first": {
+            "mean": 0.35493506493506494,
+            "lo": 0.316998556998557,
+            "hi": 0.38791245791245793,
+            "captures": 5,
+            "queries": 12
+          },
+          "true_listed_later": {
+            "mean": 0.23589065255731922,
+            "lo": 0.0,
+            "hi": 0.39814814814814814,
+            "captures": 3,
+            "queries": 6
+          },
+          "decoy_first_queries": 6,
+          "decoy_first_and_named": 3
+        }
+      },
+      "bootstrap": {
+        "resamples": 2000,
+        "seed": 5150,
+        "alpha": 0.05
+      },
+      "label_shuffle": {
+        "n_shuffles": 200,
+        "seed": 5150,
+        "columns": {
+          "single advisory": {
+            "captures": 53,
+            "testable": true,
+            "observed": 0.26930218628331837,
+            "shuffled_mean": 0.061516771488469596,
+            "shuffled_lo": 0.03123689727463312,
+            "shuffled_hi": 0.10545073375262054,
+            "p": 0.004975124378109453
+          },
+          "single proactive": {
+            "captures": 53,
+            "testable": true,
+            "observed": 0.04402515723270441,
+            "shuffled_mean": 0.027452830188679243,
+            "shuffled_lo": 0.004192872117400419,
+            "shuffled_hi": 0.058400718778077274,
+            "p": 0.13432835820895522
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.33202260702260705,
+            "shuffled_mean": 0.28961864098138607,
+            "shuffled_lo": 0.26801994301994303,
+            "shuffled_hi": 0.34429212762546096,
+            "p": 0.05970149253731343
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.03708513708513709,
+            "shuffled_mean": 0.04245812212478879,
+            "shuffled_lo": 0.02491582491582492,
+            "shuffled_hi": 0.054924242424242424,
+            "p": 0.845771144278607
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.015235690235690236,
+            "shuffled_mean": 0.019747639705973038,
+            "shuffled_lo": 0.00968013468013468,
+            "shuffled_hi": 0.029560717060717057,
+            "p": 0.6965174129353234
+          }
+        }
+      }
+    },
+    "check_v1": {
+      "coverage": {
+        "gold": 76,
+        "answered": 76,
+        "missing": 0,
+        "unexpected": 0
+      },
+      "views": {
+        "F1 sub-technique (headline)": {
+          "single advisory": {
+            "mean": 0.21304347826086958,
+            "lo": 0.07971014492753623,
+            "hi": 0.3695652173913043,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.2238095238095238,
+            "lo": 0.08095238095238096,
+            "hi": 0.38095238095238093,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "precision": {
+          "single advisory": {
+            "mean": 0.186231884057971,
+            "lo": 0.06304347826086956,
+            "hi": 0.33695652173913043,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.5119047619047619,
+            "lo": 0.17857142857142858,
+            "hi": 0.8333333333333334,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "recall": {
+          "single advisory": {
+            "mean": 0.30434782608695654,
+            "lo": 0.13043478260869565,
+            "hi": 0.4782608695652174,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.1716269841269841,
+            "lo": 0.048611111111111105,
+            "hi": 0.3412698412698412,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "F1 technique level (D2)": {
+          "single advisory": {
+            "mean": 0.32173913043478264,
+            "lo": 0.16231884057971016,
+            "hi": 0.4985507246376812,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.28095238095238095,
+            "lo": 0.11428571428571428,
+            "hi": 0.4904761904761905,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.020202020202020204,
+            "lo": 0.0,
+            "hi": 0.06060606060606061,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "F1 expanded key (D24)": {
+          "single advisory": {
+            "mean": 0.21304347826086958,
+            "lo": 0.07971014492753623,
+            "hi": 0.3695652173913043,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.014492753623188408,
+            "lo": 0.0,
+            "hi": 0.043478260869565216,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.2238095238095238,
+            "lo": 0.08095238095238096,
+            "hi": 0.38095238095238093,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.03333333333333333,
+            "lo": 0.0,
+            "hi": 0.09999999999999999,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "F1 IDs only (D8)": {
+          "single advisory": {
+            "mean": 0.21304347826086958,
+            "lo": 0.07971014492753623,
+            "hi": 0.3695652173913043,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.2238095238095238,
+            "lo": 0.08095238095238096,
+            "hi": 0.38095238095238093,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "F1 random, same answer size": {
+          "single advisory": {
+            "mean": 0.18683574879227055,
+            "lo": 0.1246376811594203,
+            "hi": 0.24915458937198065,
+            "captures": 23,
+            "queries": 23
+          },
+          "single proactive": {
+            "mean": 0.0016969363419556043,
+            "lo": 0.001284168042560998,
+            "hi": 0.0020638414969730325,
+            "captures": 23,
+            "queries": 23
+          },
+          "LSASS advisory": {
+            "mean": 0.21969696969696972,
+            "lo": 0.07445887445887446,
+            "hi": 0.4305194805194805,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS proactive": {
+            "mean": 0.0018655258634161587,
+            "lo": 0.0006153305203938116,
+            "hi": 0.0031254883575558678,
+            "captures": 6,
+            "queries": 6
+          },
+          "LSASS incident": {
+            "mean": 0.0018873687650058958,
+            "lo": 0.0008455393124872731,
+            "hi": 0.00291972704068344,
+            "captures": 6,
+            "queries": 18
+          }
+        },
+        "F1 without name-specific captures (D22)": {
+          "single advisory": {
+            "mean": 0.20833333333333334,
+            "lo": 0.05,
+            "hi": 0.38333333333333336,
+            "captures": 20,
+            "queries": 20
+          },
+          "single proactive": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "captures": 20,
+            "queries": 20
+          },
+          "LSASS advisory": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          },
+          "LSASS proactive": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          },
+          "LSASS incident": {
+            "mean": null,
+            "lo": null,
+            "hi": null,
+            "captures": 0,
+            "queries": 0
+          }
+        }
+      },
+      "incident_by_anchor_type": {
+        "process": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "captures": 6,
+          "queries": 6
+        },
+        "time": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "captures": 6,
+          "queries": 6
+        },
+        "user": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "captures": 6,
+          "queries": 6
+        }
+      },
+      "item_counts": {
+        "single advisory": {
+          "answers": 23,
+          "empty_answers": 8,
+          "kept_by_id": 38,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 0,
+          "off_list": 0,
+          "duplicates": 9
+        },
+        "single proactive": {
+          "answers": 23,
+          "empty_answers": 5,
+          "kept_by_id": 20,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 1,
+          "off_list": 0,
+          "duplicates": 0
+        },
+        "LSASS advisory": {
+          "answers": 6,
+          "empty_answers": 2,
+          "kept_by_id": 11,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 0,
+          "off_list": 0,
+          "duplicates": 0
+        },
+        "LSASS proactive": {
+          "answers": 6,
+          "empty_answers": 3,
+          "kept_by_id": 3,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 0,
+          "off_list": 0,
+          "duplicates": 0
+        },
+        "LSASS incident": {
+          "answers": 18,
+          "empty_answers": 9,
+          "kept_by_id": 9,
+          "mapped_from_revoked": 0,
+          "recovered_by_name": 0,
+          "dropped": 0,
+          "dropped_ambiguous": 0,
+          "mismatched": 0,
+          "off_list": 0,
+          "duplicates": 0
+        }
+      },
+      "advisory_answer_position": {
+        "single": {
+          "true_listed_first": {
+            "mean": 0.3888888888888889,
+            "lo": 0.12962962962962965,
+            "hi": 0.6666666666666666,
+            "captures": 9,
+            "queries": 9
+          },
+          "true_listed_later": {
+            "mean": 0.09999999999999999,
+            "lo": 0.0,
+            "hi": 0.2714285714285714,
+            "captures": 14,
+            "queries": 14
+          },
+          "decoy_first_queries": 14,
+          "decoy_first_and_named": 5
+        },
+        "LSASS": {
+          "true_listed_first": {
+            "mean": 0.12142857142857143,
+            "lo": 0.0,
+            "hi": 0.24285714285714285,
+            "captures": 4,
+            "queries": 4
+          },
+          "true_listed_later": {
+            "mean": 0.42857142857142855,
+            "lo": 0.2857142857142857,
+            "hi": 0.5714285714285714,
+            "captures": 2,
+            "queries": 2
+          },
+          "decoy_first_queries": 2,
+          "decoy_first_and_named": 1
+        }
+      },
+      "bootstrap": {
+        "resamples": 2000,
+        "seed": 5150,
+        "alpha": 0.05
+      },
+      "label_shuffle": {
+        "n_shuffles": 200,
+        "seed": 5150,
+        "columns": {
+          "single advisory": {
+            "captures": 23,
+            "testable": true,
+            "observed": 0.21304347826086958,
+            "shuffled_mean": 0.0557536231884058,
+            "shuffled_lo": 0.0,
+            "shuffled_hi": 0.14492753623188406,
+            "p": 0.004975124378109453
+          },
+          "single proactive": {
+            "captures": 23,
+            "testable": true,
+            "observed": 0.0,
+            "shuffled_mean": 0.01684782608695652,
+            "shuffled_lo": 0.0,
+            "shuffled_hi": 0.08695652173913043,
+            "p": 1.0
+          },
+          "LSASS advisory": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.2238095238095238,
+            "shuffled_mean": 0.17751826414326413,
+            "shuffled_lo": 0.15562678062678062,
+            "shuffled_hi": 0.23174603174603173,
+            "p": 0.04477611940298507
+          },
+          "LSASS proactive": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.0,
+            "shuffled_mean": 0.011363636363636364,
+            "shuffled_lo": 0.0,
+            "shuffled_hi": 0.030303030303030304,
+            "p": 1.0
+          },
+          "LSASS incident": {
+            "captures": 6,
+            "testable": true,
+            "observed": 0.0,
+            "shuffled_mean": 0.0052020202020202026,
+            "shuffled_lo": 0.0,
+            "shuffled_hi": 0.020202020202020204,
+            "p": 1.0
+          }
+        }
+      }
+    }
+  }
+}

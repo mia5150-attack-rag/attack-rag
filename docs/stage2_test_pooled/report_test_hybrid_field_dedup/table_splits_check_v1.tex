@@ -1,0 +1,19 @@
+\begin{table}[t]
+  \caption{Headline F1 by incident anchor type and by answer position on the test split (check\_v1).}
+  \label{tab:splits-check-v1}
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Queries & No-retrieval & RAG \\
+    \midrule
+    LSASS incident, anchor: process & 0.00 [0.00, 0.00] & 0.00 [0.00, 0.00] \\
+    LSASS incident, anchor: time & 0.00 [0.00, 0.00] & 0.04 [0.00, 0.11] \\
+    LSASS incident, anchor: user & 0.00 [0.00, 0.00] & 0.16 [0.06, 0.25] \\
+    Single advisory, true technique listed first & 0.39 [0.13, 0.67] & 0.56 [0.33, 0.79] \\
+    Single advisory, true technique listed later & 0.10 [0.00, 0.27] & 0.21 [0.04, 0.43] \\
+    LSASS advisory, true technique listed first & 0.12 [0.00, 0.24] & 0.27 [0.00, 0.54] \\
+    LSASS advisory, true technique listed later & 0.43 [0.29, 0.57] & 0.22 [0.00, 0.44] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

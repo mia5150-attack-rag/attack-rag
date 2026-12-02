@@ -1,0 +1,5 @@
+{
+  "rag_hybrid_field_dedup": "/kaggle/working/stage2-test-jqjqpqzi/evaluation/20261130-195430_rag-test",
+  "rag_dense_dedup": "/kaggle/working/stage2-test-jqjqpqzi/evaluation/20261130-212140_rag-test",
+  "unguided": "/kaggle/working/stage2-test-jqjqpqzi/evaluation/20261130-223620_unguided-test"
+}
