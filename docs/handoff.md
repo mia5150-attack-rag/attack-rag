@@ -14,6 +14,40 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Search diagnostic status for report limitations (2026-12-01 — Xin, AI-assisted)
+
+- **Development shortfall confirmed:** five of 48 development questions returned
+  only 36 raw Chroma candidates at requested k=50, although their capture held
+  388 parts. This was measured before deduplication/token-budget packing and
+  reproduced on Kaggle (version `375804985`, Chroma 1.5.9). Raising search effort
+  to ef_search 10,000 did not remove it. Root cause remains unresolved; do not
+  attribute it to embeddings, corruption or a specific Chroma bug as established.
+- **Rebuild experiment finished:** after preserving failed attempts and fixing
+  the diagnostic's byte-exact vector-copy check and unbounded database reads,
+  CPU-only Kaggle version `375935284` at `d519528` completed. All 276,228 parts
+  across seven development captures passed exact ID/text/metadata and bounded
+  vector checks; all 48 questions returned k=5/10/20/50 as requested. Exact-top-50
+  ID overlap improved on 28 questions, worsened on 12 and tied on eight (mean
+  18.1 -> 28.1/50). Duplicate-vector ties can affect ID overlap. Thus a fresh
+  graph removed the count shortfall but was not established as a consistently
+  better retriever or adopted. No Qwen rerun or accepted-index replacement.
+  Private backup `xindmia/attack-rag-dev-diag-b3c65a05/1`: all 25 file hashes
+  independently verified after download. Full experiment history/code remains
+  on `experiment/security-evidence-ranking`.
+- **30 November test-run shortfall: NOT YET VERIFIED.** Main records the frozen
+  test index `fa10450efb3ce959` and 466 questions per condition, but no actual-run
+  pre-packing candidate-count artifact/private result backup reference was found
+  during this review. Requested Michael's saved retrieval pools/counts and
+  private backup access. `outputs.jsonl` records packed `evidence_chunk_ids`,
+  not raw candidate counts; fewer than 50 packed chunks is normal under the
+  3,000-token budget and is not evidence of this defect. Any fresh count-only
+  replay must be labelled post-hoc, not an observation of the original run.
+- **Report boundary:** the development observation raises a possible limitation
+  of the dense comparison, but occurrence on test and its effect on F1 or the
+  hybrid-vs-dense difference are unknown. Even all-50 counts would rule out only
+  this count symptom, not poor nearest-neighbour ranking. Preserve the frozen
+  test answers/scores; do not silently rebuild, retune or rerun attribution.
+
 ### Stage 2 held-out test evaluation completed (2026-11-30 — Michael)
 
 - **Stage 2 freeze & single held-out test run (`D5`, `D6`, `D12`, `D16`, `D20`, `D38`, `D40`):**
