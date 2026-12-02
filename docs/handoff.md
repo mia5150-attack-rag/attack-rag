@@ -34,19 +34,6 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
   Private backup `xindmia/attack-rag-dev-diag-b3c65a05/1`: all 25 file hashes
   independently verified after download. Full experiment history/code remains
   on `experiment/security-evidence-ranking`.
-- **30 November test-run shortfall: NOT YET VERIFIED.** Main records the frozen
-  test index `fa10450efb3ce959` and 466 questions per condition, but no actual-run
-  pre-packing candidate-count artifact/private result backup reference was found
-  during this review. Requested Michael's saved retrieval pools/counts and
-  private backup access. `outputs.jsonl` records packed `evidence_chunk_ids`,
-  not raw candidate counts; fewer than 50 packed chunks is normal under the
-  3,000-token budget and is not evidence of this defect. Any fresh count-only
-  replay must be labelled post-hoc, not an observation of the original run.
-- **Report boundary:** the development observation raises a possible limitation
-  of the dense comparison, but occurrence on test and its effect on F1 or the
-  hybrid-vs-dense difference are unknown. Even all-50 counts would rule out only
-  this count symptom, not poor nearest-neighbour ranking. Preserve the frozen
-  test answers/scores; do not silently rebuild, retune or rerun attribution.
 
 ### Stage 2 held-out test evaluation completed (2026-11-30 — Michael)
 
