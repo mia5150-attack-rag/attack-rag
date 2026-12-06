@@ -61,12 +61,14 @@ in the code.
 - A script's opening docstring is printed as its command-line help. It may be rewritten, and the checker lists it.
 - Markers that steer tools, such as `# noqa`, stay as they are.
 
-## 4. Files to leave until the index builds are finished
+## 4. Files left as their authors wrote them
 
 The index build records the SHA-256 of six source files in the identity of each index
 (`scripts/index_cleaned_otrf.py`). Editing even a comment in one of them gives a later index build a different
-identity from the development index already on Kaggle. These files are left alone until the index for the test
-captures is built:
+identity from the indexes used in the report, and `scripts/verify_d36_source_compatibility.py` requires five of them
+to match the build byte for byte. These files were first held back until the index for the test captures was built.
+On 2026-12-06 Michel decided to leave them untouched for good, so that the code submitted with the report is the code
+that built the indexes. `docs/INDEX_CODE_GUIDE.md` explains each of them in the report's terms instead.
 
 `src/attack_rag/ingest/chunk.py`, `src/attack_rag/ingest/field_policy.py`, `src/attack_rag/ingest/token_split.py`,
 `src/attack_rag/retrieval/embed.py`, `src/attack_rag/ingest/index_runtime.py`, `scripts/index_cleaned_otrf.py`.
@@ -75,7 +77,7 @@ captures is built:
 
 | Part of the repository | Status on 2026-11-19 |
 | --- | --- |
-| `src/attack_rag/` (28 files with code) | Done, except the five source files in section 4. Full treatment: file opening, every function, a comment per step. |
+| `src/attack_rag/` (28 files with code) | Done, except the five source files in section 4, which are covered by `docs/INDEX_CODE_GUIDE.md`. Full treatment: file opening, every function, a comment per step. |
 | Entry-point scripts (`run_eval.py`, `score_run.py`, `compare_runs.py`, `convert_keyword_run.py`, `run_keyword_baseline.py`, `clean_otrf_data.py`, `build_queries.py`) | Done. Opening "Role in the study", function notes and numbered steps in `main`. |
 | Data and split scripts (`select_otrf_captures.py`, `verify_otrf_data.py`, `draw_split.py`, `draw_check_sample.py`, `check_query_pool.py`, `measure_timestamp_offsets.py`, `name_family_check.py`) | Done. Function notes and numbered steps, with decision numbers (D5, D22, D26, D27, D33, D36). |
 | The other 32 scripts | Header only: a "Role in the study" paragraph in front of the existing opening text. The body comments are unchanged. `scripts/index_cleaned_otrf.py` is held back (section 4). |
