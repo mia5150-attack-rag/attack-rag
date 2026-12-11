@@ -1,7 +1,10 @@
-"""Role in the study: stage 1 of the evaluation. It puts the frozen queries of one split to one condition (no-retrieval
-or RAG) and saves the answers (report Section 4.3; D37).
+"""Role in the study: stage 1 of the evaluation, generation. It puts the frozen questions of one split to one model
+condition and saves the answers (report Section 4.1 and Appendix C; D37).
 
-Generation stage of the evaluation: put the frozen questions of one split to one system.
+The three model conditions of the report (Section 3.2) are run as:
+  no-retrieval        --system unguided
+  vector search       --system rag --override retrieval.method=dense_dedup
+  combined retrieval  --system rag --override retrieval.method=hybrid_field_dedup
 
 Writes <runs>/<run id>/outputs.jsonl (one line per answered question) and manifest.json. Reads questions
 and the split only, never labels. Score the run afterwards with scripts/score_run.py.
@@ -14,8 +17,10 @@ Usage, from the repository root:
   python scripts/run_eval.py --system unguided --split dev --dry-run --limit 5 ...      # plumbing check, no model
   python scripts/run_eval.py --system rag --split test --allow-test ...                 # once per frozen configuration
 
-Both arms take one evidence budget, retrieval.context_token_budget (D12). The RAG arm's method and
-options are in docs/RAG_ARM.md.
+Every model condition takes one evidence budget, retrieval.context_token_budget (D12). The code calls a
+condition a system or an arm, and calls both retrieval conditions the RAG arm; its methods are described in
+src/attack_rag/pipeline/rag.py and docs/RAG_ARM.md. The settings of the reported test runs are in the README
+and in report Appendix C.
 
 Question sets: dev runs the main set (v0002); test runs the main set and the check set (D5, D33).
 A resumed run must match the first session's config hash, prompt hash, split, system and commit.
@@ -78,7 +83,12 @@ def load_split(path: Path) -> dict[str, str]:
 
 
 def cleaned_chunks(cfg: Config):
-    """capture_id -> the capture's cleaned events as LogChunks (one per event, expanded field policy)."""
+    """capture_id -> the capture's cleaned events as LogChunks (one per whole event, expanded field policy).
+
+    Two conditions read events this way instead of through the index: the no-retrieval condition samples from
+    them, and the keyword search of the combined condition scores them (report Appendix F, "The evidence units
+    differ").
+    """
     from attack_rag.ingest.chunk import chunk_cleaned_event, read_cleaned_events
     root = cfg.path("processed") / "otrf"
 
@@ -92,7 +102,7 @@ def cleaned_chunks(cfg: Config):
 
 
 def evidence_budget(cfg: Config) -> int:
-    """One evidence budget for both arms (D12)."""
+    """The evidence budget, one value for every model condition (D12; 3,000 tokens in the report)."""
     shared, own = cfg.retrieval["context_token_budget"], cfg.unguided["event_sample_token_budget"]
     if shared is None and own is None:
         sys.exit("no evidence budget set; pass --override retrieval.context_token_budget=<model tokens> (D12)")
@@ -147,10 +157,14 @@ def check_query_lengths(embedder, questions) -> None:
 
 
 def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache: bool, questions):
-    """Returns (system, facts for the run manifest)."""
+    """Build one model condition. Returns (system, facts for the run manifest).
+
+    `name` is `unguided` for the no-retrieval condition or `rag` for a retrieval condition; for `rag`, the
+    setting retrieval.method selects vector search or combined retrieval.
+    """
     if name == "keyword":
         sys.exit("the keyword baseline runs from scripts/run_keyword_baseline.py (method fixed in D18)")
-    # The token budget shared by both model conditions (D12).
+    # The evidence budget shared by the model conditions (D12).
     budget = evidence_budget(cfg)
     facts = {"evidence_token_budget": budget}
     if name == "rag":  # open the index before loading the model, so a bad path fails fast
@@ -175,6 +189,8 @@ def build_system(name: str, cfg: Config, prompt_text: str, dry_run: bool, cache:
         return UnguidedPipeline(llm, prompt_text, cleaned_chunks(cfg), token_budget=budget,
                                 sample_seed=cfg.unguided["sample_seed"], **common), facts
     from attack_rag.pipeline.rag import RagPipeline
+    # The combined condition also needs the capture's whole cleaned events, for its keyword search. The other
+    # retrieval methods read the index only.
     events_loader = cleaned_chunks(cfg) if cfg.retrieval["method"] == "hybrid_field_dedup" else None
     return RagPipeline(embedder, store, llm, prompt_text, top_k=cfg.retrieval["top_k"], token_budget=budget,
                        method=cfg.retrieval["method"], events_for_capture=events_loader, **common), facts
