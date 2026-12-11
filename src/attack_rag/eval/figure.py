@@ -1,5 +1,6 @@
-"""Figure of the main comparison (report Section 4.3): headline F1 of each condition per use case, with its
-confidence interval, the chance line and the label-shuffle line (D16, D15).
+"""Figure of the main comparison: headline F1 of each condition per use case, with its confidence interval, the
+chance line and the label-shuffle line (D16, D15). The final report does not include this figure; it gives the
+same comparison as Table 1 (report Section 4.2) and the two reference lines in the text and Appendix E.3.
 
 One point per condition and use case: the mean F1 by capture with its 95% bootstrap interval (D3). Two short
 reference lines sit at each point: the expected F1 of a random answer of the same size, and the mean F1 of the same

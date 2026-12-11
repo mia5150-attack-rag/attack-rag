@@ -1,14 +1,15 @@
-"""Role in the study: writes the tables and the figure of the final report from scored runs, so that no number in
-the report is typed by hand (report Section 4; D16, D15).
+"""Role in the study: writes the tables of the final report from scored runs, so that no number in the report is
+typed by hand (report Section 4.2, Table 1; Appendix G.1, Table G1; D16, D15). It can also draw a figure of the main
+comparison, which the final report does not include.
 
-Tables and figure of the final report.
+Tables of the final report, and the optional figure.
 
 Reads pooled files only: scores.json of each run (written by scripts/score_run.py) and, with --comparison, the
 file written by scripts/compare_runs.py --out. It does not read scored_rows.jsonl, outputs or labels, and prints
 no capture IDs, so the query writer may run it (D6).
 
 For each query set it writes, to --out-dir:
-  table_main_<set>.tex       headline F1 per condition and use case, and the difference rows (report Table 4)
+  table_main_<set>.tex       headline F1 per condition and use case, and the difference rows (report Table 1)
   table_secondary_<set>.tex  technique level, expanded answer key, IDs only, without name-specific captures
   table_controls_<set>.tex   observed score, chance line and label-shuffle control per condition
   table_items_<set>.tex      answer-item counts (D8)

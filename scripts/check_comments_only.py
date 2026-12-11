@@ -1,4 +1,8 @@
-"""Check that a change touched only comments and docstrings.
+"""Role in the study: a tool for the code review, with no part in the experiment (D39). The code is submitted with
+the report, and its comments were rewritten in the report's terms after the code was written; this script shows
+that such a rewrite changed comments and docstrings only.
+
+Check that a change touched only comments and docstrings.
 
 Purpose: the code comments are being rewritten for human review (docs/GLOSSARY.md, "Comment rules").
 This script proves that such a rewrite changed no code. It compares every changed Python file between

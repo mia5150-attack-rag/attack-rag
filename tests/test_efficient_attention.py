@@ -1,4 +1,9 @@
-"""CPU semantic tests with a stand-in kernel context, not CUDA acceptance."""
+"""What these tests check: the attention setting of the reported runs (llm/efficient_attention.py; report Appendix C).
+On small made-up tensors, the function gives the same output as standard attention, refuses inputs it cannot
+handle and refuses to run without a GPU. They run on a CPU with a stand-in for the routine selection, and do not test GPU
+memory.
+
+CPU semantic tests with a stand-in kernel context, not CUDA acceptance."""
 from contextlib import contextmanager
 from types import SimpleNamespace
 

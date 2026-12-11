@@ -1,3 +1,7 @@
+"""What these tests check: the acceptance check of the test index (scripts/validate_test_index_integrity.py) runs
+without any search, and the unattended build job (scripts/run_kaggle_test_index_unattended.py) never starts an
+evaluation run (D5, D19). They run without the project's capture data, a model or a GPU.
+"""
 import json
 from pathlib import Path
 import sys

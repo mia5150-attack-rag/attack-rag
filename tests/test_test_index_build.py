@@ -1,3 +1,7 @@
+"""What these tests check: the safeguards of the test-index build (scripts/run_kaggle_test_index.py; D5, D19): the
+build takes the test captures only, stops if a frozen input has changed or if the build authorization is not the
+recorded one, and runs no search. They run without the project's capture data, a model or a GPU.
+"""
 import csv
 import json
 from pathlib import Path

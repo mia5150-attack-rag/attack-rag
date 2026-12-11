@@ -1,9 +1,10 @@
-"""Tables of the final report, built from scored runs (report Section 4, Tables 3 and 4, and Sections 4.4 and 4.5;
-D16, D15).
+"""Tables of the final report, built from scored runs (report Section 4.2, Table 1; Appendix G.1, Table G1;
+Appendix E.3 for the controls; D16, D15).
 
 Every number in the report's tables is taken from a file that a script wrote, so that no number is typed by hand
-(README, "The numbers in the report must match the manifests"). This module turns the pooled scores of the
-conditions (keyword baseline, no-retrieval, RAG) into tables and writes them as LaTeX for the NeurIPS template.
+(README, "The numbers in the report must match the manifests"). This module turns the pooled scores of the conditions
+(keyword baseline, no-retrieval, and one retrieval condition, system `rag`) into tables and writes them as LaTeX for
+the NeurIPS template.
 
 Inputs are pooled files only: the scores.json that scripts/score_run.py writes for each run, and the comparison
 file that scripts/compare_runs.py writes with --out. Neither holds capture IDs or answers, so the query writer may
@@ -48,7 +49,8 @@ def system_name(scores: Mapping) -> str:
 
 
 def order_runs(runs: Sequence[Mapping]) -> list[Mapping]:
-    """The runs in the row order of the report: keyword baseline, no-retrieval, RAG, then any other system."""
+    """The runs in the row order of the report: keyword baseline, no-retrieval, a retrieval condition (system
+    `rag`), then any other system."""
     rank = {s: i for i, s in enumerate(SYSTEM_ORDER)}
     return sorted(runs, key=lambda s: (rank.get(s["system"], len(rank)), s["system"], s["run_id"]))
 
@@ -86,8 +88,8 @@ def _heads() -> list[str]:
 
 
 def main_table(runs: Sequence[Mapping], set_name: str, comparison: Mapping | None = None) -> dict:
-    """The main table of the report (Table 4): the headline F1 of each condition per use case, and the difference
-    between conditions.
+    """The main table of the report (Table 1, Section 4.2): the headline F1 of each condition per use case, and the
+    difference between conditions.
 
     runs: the scores.json content of one run per condition. comparison: the content of the file written by
     scripts/compare_runs.py --out; each run it compares with its baseline run adds one difference row, paired by
@@ -119,8 +121,9 @@ def main_table(runs: Sequence[Mapping], set_name: str, comparison: Mapping | Non
 
 
 def secondary_table(runs: Sequence[Mapping], set_name: str) -> dict:
-    """The secondary results (report Section 4.4): the same scores under the other match level, the expanded answer
-    key, IDs only, and without the name-specific captures (D2, D24, D8, D22). One row per view and condition.
+    """The secondary results (report Section 4.3; Appendix G.1, Table G1): the same scores under the other match
+    level, the expanded answer key, IDs only, and without the name-specific captures (D2, D24, D8, D22). One row per
+    view and condition.
     """
     check_runs(runs, set_name)
     rows = []
@@ -134,8 +137,8 @@ def secondary_table(runs: Sequence[Mapping], set_name: str) -> dict:
 
 
 def controls_table(runs: Sequence[Mapping], set_name: str) -> dict:
-    """The controls on each condition (report Section 4.5): the observed headline F1, the chance line and the
-    label-shuffle control (D15).
+    """The controls on each condition (report Section 4.1 and Appendix E.3): the observed headline F1, the chance line
+    and the label-shuffle control (D15).
 
     Per condition: the observed score, the expected score of a random answer of the same size, the mean and the
     2.5% to 97.5% range of the score under shuffled labels, and p, the share of shuffles at or above the observed
@@ -163,8 +166,8 @@ def controls_table(runs: Sequence[Mapping], set_name: str) -> dict:
 
 
 def items_table(runs: Sequence[Mapping], set_name: str) -> dict:
-    """Answer-format statistics (report Section 4.4; D8): how the items of the answers were resolved, per condition
-    and reporting column.
+    """Answer-format statistics (report Appendix G.1, "Answer format"; D8): how the items of the answers were
+    resolved, per condition and reporting column.
     """
     check_runs(runs, set_name)
     rows = []
@@ -178,8 +181,9 @@ def items_table(runs: Sequence[Mapping], set_name: str) -> dict:
 
 
 def splits_table(runs: Sequence[Mapping], set_name: str) -> dict:
-    """Two splits of the headline F1 (report Sections 4.4 and 4.5): incident queries by anchor type (D25), and
-    advisory queries by whether the true technique is listed first among the candidates (D30).
+    """Two splits of the headline F1 (report Appendix G.1, "Incident anchors" and "Answer position"): incident queries
+    by anchor type (D25), and advisory queries by whether the true technique is listed first among the candidates
+    (D30).
     """
     check_runs(runs, set_name)
     runs = order_runs(runs)

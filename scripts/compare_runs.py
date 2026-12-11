@@ -1,5 +1,5 @@
 """Role in the study: produces the main results table and the difference between conditions that the claim rests on
-(report Section 4.3; D16).
+(report Section 3.4 for the method; Sections 4.2 and 4.3 and Appendix G.2 for the results; D16).
 
 Results table and paired comparison for scored runs.
 
@@ -7,7 +7,8 @@ Each run must have been scored with scripts/score_run.py (scores.json and scored
 directory). Prints the headline F1 of every run, then, for each run in --runs, its difference from the
 baseline run, paired by capture, with a bootstrap interval over captures (D3). Pooled numbers only.
 
-For the project's claim, the baseline is the no-retrieval run and --runs holds the RAG run:
+For the project's claim, the baseline is the no-retrieval run and --runs holds the run of a retrieval condition
+(system `rag`):
   python scripts/compare_runs.py --baseline runs/<unguided run> --runs runs/<rag run> runs/<keyword run>_as_run
 
 All runs must be on the same split and cover the same questions. Cells read: difference [95% interval],

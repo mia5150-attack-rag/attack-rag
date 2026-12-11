@@ -1,7 +1,7 @@
 # Glossary and comment rules
 
-Status: in progress, 2026-11-19 (Michel, with an AI assistant). Merged to `main` at `bda3d59`; proposed as D39. For
-review by Michael and Xin (handoff item 30).
+Status: first pass 2026-11-19 (Michel, with an AI assistant), merged to `main` at `bda3d59` (D39). Updated
+2026-12-10 to the terms and section numbers of the final report (section 6).
 
 Purpose: the code is submitted with the report, so a reader should be able to follow it with the proposal and the
 report open beside it. Comments use the words of the proposal and the report. Where the code uses a different name,
@@ -9,27 +9,35 @@ the comment says so once.
 
 ## 1. Terms
 
-The left column is the wording of the proposal. Comments use it. The middle column is what the same thing is called
-in the code.
+The left column is the wording of the proposal and, where the final report uses a different word, of the report.
+Comments use it. The middle column is what the same thing is called in the code.
 
 | Term in the proposal and report | Name in the code | Meaning |
 | --- | --- | --- |
 | Technique attribution | `TriageResult`, `answer_items` | Naming the MITRE ATT&CK techniques that a set of log events shows. The task of the study. |
 | Capture | `capture_id` | One recorded simulated attack from the Mordor/OTRF dataset, with its log events and its ATT&CK labels. The unit of evidence (D1, D3). |
 | Event | `LogEvent`, cleaned event, envelope | One log record of a capture, after cleaning. |
-| Log chunk | `LogChunk`, chunk, part | The unit of text that is embedded and retrieved. One event per chunk; an event too long for the embedding model is split into parts (D9, `docs/CHUNKING_POLICY.md`). |
-| Query | query, question | One analyst-style question about one capture. The proposal says "query"; the report draft sometimes says "question". |
+| Log chunk; part (report) | `LogChunk`, chunk, part | The unit of text that is embedded and retrieved. One event per chunk; an event too long for the embedding model is split into parts (D9, `docs/CHUNKING_POLICY.md`). The report says "indexed part" for a unit in the index and "whole event" for an event that was not split. |
+| Question (report); query (proposal) | `query`, question | One analyst-style question about one capture. The proposal says "query"; the final report says "question". |
 | Query-capture pair | `(query_id, capture_id)` | The unit that is scored (D1). |
 | Use case | `use` | Advisory, proactive review or incident. Results are reported per use case and never pooled. |
 | Candidate list | `candidates` | The techniques an advisory query names: the true ones plus decoys (D32). |
 | Decoy | decoy | A technique in a candidate list that did not occur in the capture. |
 | Incident anchor | `anchor_type` | The starting point an incident query gives: a user, a process or a time (D25, D31). |
-| Condition | system, arm | One of the things compared: keyword baseline, no-retrieval and RAG. The LoRA/PEFT-adapted model is not run (D13, cut 2026-11-21). |
+| Condition | system, arm | One of the four systems compared in the report (Section 3.2): the keyword baseline, and three model conditions: no-retrieval, vector search and combined retrieval. The LoRA/PEFT-adapted model is not run (D13, cut 2026-11-21). |
 | Keyword baseline | `baseline/keyword.py`, system `keyword` | Word matching of capture text against ATT&CK technique descriptions. No model (D18). |
-| No-retrieval (unguided prompting) | `UnguidedPipeline`, system `unguided` | The model sees the query plus a random sample of the capture's events, with the same token budget as RAG (D12). |
-| RAG (retrieval-augmented generation) | `RagPipeline`, system `rag` | The model sees the query plus the log chunks that a search retrieved for it. |
-| Retrieval, top-k | `retrieve`, `top_k` | Finding the k chunks most similar to the query. Dense retrieval compares embedding vectors (D38). |
-| Token budget | `retrieval.context_token_budget`, evidence budget | The amount of log text shown to the model per query, in model tokens. One value for both model conditions (D12). |
+| No-retrieval (unguided prompting) | `UnguidedPipeline`, system `unguided` | The model sees the question plus a random sample of the capture's events, with the same evidence budget as the retrieval conditions (D12). |
+| RAG (retrieval-augmented generation); retrieval condition (report) | `RagPipeline`, system `rag`, RAG arm | The model sees the question plus log evidence that a search selected for it. The report has two retrieval conditions, both run as system `rag` and told apart by `retrieval.method`. |
+| Vector search (report); dense retrieval | `retrieval.method=dense_dedup`; `retrieve`, `top_k` | The question is embedded and the 50 indexed parts of its capture nearest to it are taken, then repeated material is moved back. The retrieval ablation (report Section 4.3; D16). `retrieval.method=dense` is the same search without the reordering step (D38). |
+| Combined retrieval, combined condition (report) | `retrieval.method=hybrid_field_dedup` | A keyword search over the capture's whole events placed ahead of the vector-search results. The retrieval condition of the main comparison (report Section 4.2; D38). |
+| Keyword search (report) | `_CaptureFieldIndex`, `rank_candidates` in `pipeline/rag.py` | The first step of the combined condition: every whole event of the capture is scored on question terms, cue terms, exact anchor matches and the rarity of its action (report Appendix F). Not the keyword baseline. |
+| Cue terms, table of search patterns (report) | `TECHNIQUE_CLUES`; `docs/technique_search_patterns.csv` | Strings that Windows logs typically contain when a technique is used. Looked up for the candidate techniques named in an advisory question. |
+| Moving repeated material back (report) | `dedup_retrieved_chunks`, `normalized_chunk_body` | Keeping first the highest-ranked part of each event and of each distinct event body; the rest follow. |
+| Evidence list, packing routine (report) | `pack_to_budget` in `pipeline/prompt.py` | The ordered evidence a condition selects, and the shared step that adds whole pieces in order up to the evidence budget. |
+| Evidence budget (report); token budget (proposal) | `retrieval.context_token_budget` | The amount of log evidence placed in a prompt, in model tokens. One value for all model conditions: 3,000 (D12). |
+| Answer cap (report) | `llm.max_tokens` | The most tokens the model may write per answer: 512 (D40). |
+| Attention setting (report Appendix C) | `llm.attention_backend=efficient_sdpa`, `llm/efficient_attention.py` | How the attention step is computed on the T4, chosen so that long prompts fit in memory. |
+| Expanded answer key (report) | `labels_expanded` | The published labels plus the techniques judged present but unlabelled (D24). |
 | Frozen and LoRA/PEFT-adapted | `adapter_path` null or set | The base model as released, and the same model after fine-tuning (D7). Only the frozen model is run: the tuned arm was cut on 2026-11-21 (D13). |
 | Development and test captures | split `dev`, `test` | The 7 captures used while building and tuning, and the 59 captures run once per frozen configuration (D5). |
 | Check set | `check_v1` | The hand-written queries used to confirm results on the generated set (D33). |
@@ -96,3 +104,25 @@ For the authors to check:
 - Comments still say "question" in a few places where the code's own variable is named `questions`.
 
 The first three files (`baseline/keyword.py`, `llm/cache.py`, `retrieval/lexical.py`) were the pilot that set the style.
+
+## 6. Update of 2026-12-10: the final report's terms and sections
+
+Done by Michel with an AI assistant, comments and docstrings only, checked with `scripts/check_comments_only.py`
+(0 code differences) and the tests (313 passed, 8 skipped, before and after).
+
+- **Code written after the first pass.** `pipeline/rag.py` (the vector-search and combined conditions) and
+  `llm/efficient_attention.py` have the full treatment; `scripts/run_eval.py` names the command for each reported
+  condition. Seven scripts and seven test files that had no "Role in the study" or "What these tests check" opening
+  now have one: the test-index build and its checks, the attention diagnostic, the 22 Nov pilot, the source
+  guard, and this pass's own checker.
+- **Report section numbers.** References to the November report outline (Sections 4.4 and 4.5, Tables 3 and 4)
+  were replaced with the final report's numbering in `eval/report.py`, `eval/figure.py`, `scripts/score_run.py`,
+  `scripts/compare_runs.py`, `scripts/make_report_assets.py` and `scripts/run_keyword_baseline.py`.
+- **Terms.** The table in section 1 gained the report's terms: question, vector search, combined retrieval,
+  keyword search, cue terms, evidence list, evidence budget, answer cap, attention setting.
+- **Not changed.** The six files of section 4, and `src/attack_rag/ingest/clean.py`, whose hash is part of the
+  index recipe (`configs/index_freeze.json`). Elsewhere, comments written on 19 Nov keep the proposal's words
+  ("query", "RAG", "token budget"); section 1 gives the report's word for each. The bodies of the supporting
+  scripts keep their authors' comments, as in the first pass.
+- **Still for the author:** the two "Author to confirm:" notes in `eval/retrieval_regression.py` and
+  `retrieval/context_expansion.py` (Xin).

@@ -1,4 +1,10 @@
-"""Run the opt-in eight-answer development pilot and verify a private backup.
+"""Role in the study: the eight-answer pilot of 2026-11-22 on the development captures (docs/handoff.md, entries of
+that date). It checked that generation completes on one T4 with the `efficient_sdpa` attention setting at both
+evidence budgets then under consideration (D12) and with the 512-token answer cap (D40), and that the outputs can
+be backed up and restored. It is a feasibility check on two questions, not an accuracy comparison, and none of its
+numbers are in the report.
+
+Run the opt-in eight-answer development pilot and verify a private backup.
 
 Kaggle only, clean named commit, seven development captures. Notebook supplies
 MIGRATION_KAGGLE_TOKEN privately to this process; ordinary model children do not

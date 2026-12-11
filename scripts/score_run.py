@@ -1,5 +1,5 @@
 """Role in the study: stage 2 of the evaluation. It scores the saved answers of one run with the study's metric and runs
-the label-shuffle control (proposal Section 4, Table 1; report Sections 4.3 to 4.5; D37).
+the label-shuffle control (proposal Section 4, Table 1; report Sections 3.4 and 4.1, and Appendix E.3; D37).
 
 Scoring stage of the evaluation: score one run's outputs.jsonl and print pooled results.
 

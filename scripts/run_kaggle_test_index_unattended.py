@@ -1,4 +1,9 @@
-"""Foreground unattended Stage 1 build, integrity acceptance and private backup.
+"""Role in the study: runs the test-index build as one unattended Kaggle job: the build
+(scripts/run_kaggle_test_index.py), the integrity check (scripts/validate_test_index_integrity.py), and a private
+backup that is downloaded again and verified. This is the job whose duration the report gives for the index
+(Appendix G.3, "Index"; D19 amendment of 2026-11-22). No evaluation question, label or language model is used.
+
+Foreground unattended Stage 1 build, integrity acceptance and private backup.
 
 Run only from the dedicated owner-private Kaggle notebook via Save & Run All.
 No historical trial cells, labels, evaluation queries or Qwen are executed.

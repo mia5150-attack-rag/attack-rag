@@ -1,4 +1,10 @@
-"""Engineering-only test-index acceptance. No queries, labels or similarity search."""
+"""Role in the study: the acceptance check of the test index before it is used (report Appendix C; D19 amendment of
+2026-11-22: "engineering integrity checks only" before the evaluation settings were frozen). It compares what the
+index holds with the cleaned events it was built from: the counts of events and parts, and a sample of stored
+parts and their vectors. It runs no search and reads no question or label, so it
+shows that the index is complete and intact, and says nothing about retrieval quality.
+
+Engineering-only test-index acceptance. No queries, labels or similarity search."""
 import argparse
 from datetime import datetime, timezone
 from importlib.metadata import version

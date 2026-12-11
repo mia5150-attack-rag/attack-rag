@@ -1,4 +1,9 @@
-"""Source guards permit the documented comment rewrite, never policy changes."""
+"""What these tests check: the reproducibility guard scripts/verify_d36_source_compatibility.py (D36, D39). An index
+is accepted when the source files that determine its content match the build, a comment-only difference is
+allowed for ingest/clean.py alone, and a change of cleaning logic is refused. They run without the project's
+capture data, a model or a GPU.
+
+Source guards permit the documented comment rewrite, never policy changes."""
 import hashlib
 
 import pytest

@@ -1,5 +1,5 @@
-"""Role in the study: runs the keyword baseline, the condition that uses no language model, and scores it
-(proposal Section 4; report Section 4.2; D18). It produced the baseline numbers reported for the test
+"""Role in the study: runs the keyword baseline, the condition that uses no language model, and scores it (proposal
+Section 4; report Sections 3.2 and 4.2, and Appendix D; D18). It produced the baseline numbers reported for the test
 captures.
 
 Run the keyword baseline (D18) on one split of the frozen query sets and print pooled results.

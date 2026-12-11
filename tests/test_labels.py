@@ -1,4 +1,8 @@
-"""Unit tests for attack_rag.eval.labels."""
+"""What these tests check: the loader of the published capture labels (eval/labels.py), the answer key of the study
+(D1): technique and sub-technique numbers are joined into one ID, and labels are read from the dataset's metadata
+files. One test reads the committed metadata under data/labels/otrf/.
+
+Unit tests for attack_rag.eval.labels."""
 from __future__ import annotations
 
 from pathlib import Path

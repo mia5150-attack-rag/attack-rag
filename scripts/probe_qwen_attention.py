@@ -1,4 +1,9 @@
-"""Synthetic attention diagnostic for the Qwen T4 memory investigation.
+"""Role in the study: an engineering diagnostic behind the attention setting of the reported runs
+(`llm.attention_backend=efficient_sdpa`, report Appendix C; src/attack_rag/llm/efficient_attention.py). It measures
+the memory of the attention step on made-up tensors of a chosen length on the T4, to find out why long prompts ran
+out of memory. It loads no model and reads no project data, and it produces no result of the study.
+
+Synthetic attention diagnostic for the Qwen T4 memory investigation.
 
 No models, captures, questions, labels, credentials or network access. This is
 not an evaluation result or a substitute for a real-model pilot. Separate child

@@ -1,4 +1,8 @@
-"""CPU-only guard tests; these do not validate CUDA kernels or full model memory."""
+"""What these tests check: the safeguards of the attention memory diagnostic (scripts/probe_qwen_attention.py): the
+tested length is bounded, the diagnostic takes no model or data, and an existing record is not overwritten. They
+run on a CPU and do not test GPU memory.
+
+CPU-only guard tests; these do not validate CUDA kernels or full model memory."""
 import argparse
 import importlib.util
 from pathlib import Path

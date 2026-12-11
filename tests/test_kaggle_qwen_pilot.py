@@ -1,4 +1,8 @@
-"""CPU-only pilot command guards. No models, data, GPU or storage calls."""
+"""What these tests check: the safeguards of the development pilot script (scripts/run_kaggle_qwen_pilot.py): every
+pilot condition uses the same attention setting and answer cap (D7, D40), and a condition outside the pilot's
+scope is refused. They run without the project's capture data, a model or a GPU.
+
+CPU-only pilot command guards. No models, data, GPU or storage calls."""
 import importlib.util
 from pathlib import Path
 

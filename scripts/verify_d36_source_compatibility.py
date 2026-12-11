@@ -1,4 +1,9 @@
-"""Check a saved D36 index against its original build and the evaluation checkout.
+"""Role in the study: a reproducibility guard for the development index (report Appendix C; D36, D39). For a saved
+index, it confirms that the source files that determine the index's content are the
+same in the checkout that runs the evaluation as in the commit that built the index. This is why those files are
+left unedited (docs/GLOSSARY.md section 4, docs/INDEX_CODE_GUIDE.md).
+
+Check a saved D36 index against its original build and the evaluation checkout.
 
 This does not edit the index or read event evidence. Original manifest hashes must
 match Git blobs at the pinned build. Current src files must match those bytes,
