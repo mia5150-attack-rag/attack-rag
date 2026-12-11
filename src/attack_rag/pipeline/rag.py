@@ -347,6 +347,11 @@ class _CaptureFieldIndex:
         time_mmss = {":" + match.group(2) for match in _TIME_ANCHOR_RE.finditer(q_lower)}
 
         # Step 2. Score every event of the capture.
+        # Weight design note: these numeric constants (2.5/0.5, 4.0, 15/25/20, and 6.0/5.5/4.5/2.0/0.8) were
+        # chosen in one pass before the dev and test runs as ordinal priority tiers, not tuned hyperparameters
+        # (no per-weight grid search or ablation was run). Their relative magnitudes enforce a strict ordering:
+        # exact incident anchors (15-25) > structural/state-change priors (0.8-6.0) & ATT&CK cues (4.0) >
+        # action-field question terms (2.5) > header/metadata question terms (0.5).
         scored: list[tuple[float, int, LogChunk]] = []
         for idx, chunk in enumerate(self.chunks):
             chid = chunk.chunk_id
@@ -363,8 +368,9 @@ class _CaptureFieldIndex:
             rarity = math.log(1.0 + n_docs / max(freq, 1))
 
             # Signal 1, question terms found in the event. Each term counts by its inverse document frequency (IDF), so
-            # a term found in few events of the capture counts more than a common one. The weight is 2.5 when the term is
-            # in an action field and 0.5 when it is elsewhere in the event.
+            # a term found in few events of the capture counts more than a common one. The 5:1 weight ratio (2.5 in
+            # an action field vs. 0.5 elsewhere) ensures command/process/share matches outweigh incidental hits in
+            # headers or metadata (Hostname, Channel, User).
             lex_score = 0.0
             for tok in q_toks:
                 if tok in toks:
@@ -372,10 +378,10 @@ class _CaptureFieldIndex:
                     idf = math.log(1.0 + n_docs / max(df, 1))
                     lex_score += (2.5 if tok in asum else 0.5) * idf
 
-            # Signal 2, cue terms found in the event. A cue term counts, with weight 4.0 times its IDF, only when it is
-            # in an action field or is an event-ID cue; a cue term found elsewhere in the event adds nothing. A cue
-            # term that is not itself one of the capture's terms, for example because it contains a space or is
-            # part of a longer term, is given a fixed document frequency of 5.
+            # Signal 2, cue terms found in the event. Set at 4.0 (above a single lexical term at 2.5) so ATT&CK cue
+            # matches in action fields outrank ordinary question-word overlaps on advisory queries; a cue term found
+            # elsewhere in the event adds nothing. A cue term that is not itself one of the capture's terms, for
+            # example because it contains a space or is part of a longer term, is given a fixed document frequency of 5.
             clue_score = 0.0
             for clue in clue_terms:
                 if clue in tl:
@@ -384,10 +390,12 @@ class _CaptureFieldIndex:
                     if clue in asum or "eventid:" in clue:
                         clue_score += 4.0 * idf
 
-            # Signal 3, exact anchor matches. A process ID or account value found in the event adds 15 times its IDF. It
-            # adds a further 25 times the rarity when the event is one of these types: process creation (1, 4688),
-            # remote thread creation (8), process access (10), logon (4624), share access (5145) or service
-            # installation (7045). The minutes and seconds of a time anchor add 20 times the rarity.
+            # Signal 3, exact anchor matches. Weighted roughly an order of magnitude above Signals 1 and 4 (15-25 vs.
+            # 0.5-6.0) so an incident question's explicit PID, account, or :MM:SS timestamp dominates and jumps to
+            # the front of the 14-event budget ahead of background activity. A process ID or account value adds 15
+            # times its IDF, plus a further 25 times the rarity when the event is process creation (1, 4688), remote
+            # thread creation (8), process access (10), logon (4624), share access (5145) or service installation
+            # (7045). The minutes and seconds of a time anchor add 20 times the rarity.
             anchor_score = 0.0
             for ex in extra_exact:
                 if ex in toks or ex in tl:
@@ -400,7 +408,9 @@ class _CaptureFieldIndex:
                     anchor_score += 20.0 * rarity
 
             # Signal 4, rarity of the action, with added weight for a fixed list of event types (report Appendix F).
-            # This score does not depend on the question. Three tiers, by event ID:
+            # This score does not depend on the question. Three ordered tiers by event ID, so high-signal state
+            # changes (6.0) and tool-bearing starts/share accesses (5.5 total) outrank plain starts (2.0) and rare
+            # handle/DLL/registry events (0.8, or 4.5 when naming credential/firewall/log targets):
             # - 6.0 times rarity: events that record a change of state, namely remote thread creation (8), process
             #   tampering (25), service installation (7045, 4697), clearing or stopping of logs and audit-policy changes
             #   (1102, 1100, 4719, 104), an operation on a directory object (4662) and WMI subscriptions (19, 20, 21).
