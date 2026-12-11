@@ -14,6 +14,18 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Code comments aligned with the final report (2026-12-10, Michel, with an AI assistant)
+
+- Comments and docstrings only; `scripts/check_comments_only.py` reports 0 code differences, 313 tests pass
+  (8 skipped), as before. Commits `3e505c1` and `5945b5d`.
+- Code written after the 19 Nov pass now has the treatment: `pipeline/rag.py`, `llm/efficient_attention.py`,
+  `scripts/run_eval.py`; openings added to seven scripts and seven test files. Report section and table numbers
+  updated to the final report. Details: `docs/GLOSSARY.md` section 6.
+- Not touched: the six index-identity files and `ingest/clean.py` (hashed in `configs/index_freeze.json`).
+- Report submission moved to Fri 11 Dec (reported by Michel). Team meets 11 Dec to finalize.
+- Open: tag `final-report` (cited in Appendix C, not yet created); Xin's two "Author to confirm" notes and her
+  script headers; Michael to confirm or note the rationale for the keyword-search weights.
+
 ### Search diagnostic status for report limitations (2026-12-01 — Xin, AI-assisted)
 
 - **Development shortfall confirmed:** five of 48 development questions returned
@@ -791,7 +803,7 @@ Points that need the team:
 | 28 | ~~Label-shuffle check of the 3 Nov keyword test run, without rerunning it: `convert_keyword_run.py` on the local `runs/keyword/test-<stamp>`, then `score_run.py`. Record on D18~~ Done 2026-11-21; result on D18 | Michel |
 | 29 | Review the 19 Nov interface changes (`schemas.py`, config keys, runner and control signatures; listed in the 2026-11-19 update) and D37, D38. 2026-11-26: reviewed and confirmed by Michael | Michael, Xin |
 | 30 | Review the rewritten comments in your own modules (2026-11-19 later update): correct anything that misdescribes the code, resolve the three "Author to confirm:" notes, and check the retrieval-experiment script headers. Confirm or amend D39 and `docs/GLOSSARY.md`. 2026-11-26: Michael confirmed his modules and resolved the `llm/cache.py` note; Xin's two notes and script headers remain open | Michael, Xin |
-| 31 | After the last index build: rewrite the comments in the six held index-identity files, and run `scripts/check_comments_only.py` before committing | Michel |
+| 31 | After the last index build: rewrite the comments in the six held index-identity files, and run `scripts/check_comments_only.py` before committing. Superseded 2026-12-06: the six files stay untouched; see `docs/INDEX_CODE_GUIDE.md` | Michel |
 | 32 | After the development run: build the report tables and figure with `scripts/make_report_assets.py` on the three scored runs and check the LaTeX in the NeurIPS template | Michel |
 | 33 | ~~Look at the events and index parts of 3,000 to 4,000 Qwen tokens on the development captures (`docs/RAG_ARM.md` section 4, "Pieces larger than the budget"): what they are, whether attack evidence sits in them, and whether the search can retrieve them. The query writer does not read events (D6)~~ Done 2026-11-21 by Michael: all oversized index parts come from a ~5,150-char unbroken Base64 `-enc` stager in 3 Empire development captures (98.8% repetitive `PowerShell:4103` beacon ticks); readable technique evidence sits in 120–700 token events, so skipping `> 3,000`-token parts at a 3,000 budget loses no attack evidence and filters out opaque Base64 blobs (see 2026-11-21 update above) | Xin, Michael |
 
