@@ -9,9 +9,15 @@ decide whether a setting is adopted.
 def compare_evidence(before, after):
     """List the reference evidence gained and lost when moving from one retrieval result to another.
 
-    `before` and `after` each describe one result: the reference events it hit, the reference events it
-    covered completely, and the outcome of each evidence probe. Author to confirm: the exact meaning of
-    "hit", "complete" and "probe" is defined in the experiment protocol and should be stated here.
+    `before` and `after` describe the evidence selected within the context budget.
+    A reference event is "hit" if at least one of its chunks was selected; it is
+    "complete" if all of its indexed sibling chunks were selected. Neither means
+    that the model detected the attack. An evidence probe is a named reference
+    field check: it succeeds when the selected chunks' source spans cover that
+    field's entire reference span (compare_dev_retrieval.evaluate and
+    audit_reference_fields.field_coverage), not merely when its event is hit.
+    This function compares the supplied event-ID lists and probe booleans; it
+    does not inspect logs, run the probes or call a language model itself.
     """
     result = {}
     # For the two lists of reference events: which were gained, which were lost.

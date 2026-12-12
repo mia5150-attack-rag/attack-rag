@@ -1,8 +1,9 @@
 """Role in the study: builds the vector index of the 59 test captures on Kaggle, the index the reported test runs
 search (report Appendix C, "test index fa10450efb3ce959"; Appendix G.3, "Index"; D19 and its amendment of
 2026-11-22). It cleans the test captures and indexes them with the frozen index recipe (configs/index_freeze.json).
-It reads no evaluation question and no label, runs no search and calls no language model, so building the index
-could not influence the evaluation settings (D5). Steps and acceptance: docs/KAGGLE_TEST_INDEX_BUILD.md.
+It reads no evaluation question or technique label, runs no similarity search and calls no generation model;
+it does run the embedding model. This separates index construction from test-answer evaluation (D5), but is
+not itself proof against every possible source of leakage. Steps and acceptance: docs/KAGGLE_TEST_INDEX_BUILD.md.
 
 Stage 1 engineering-only test-index build. No questions, labels or Qwen.
 

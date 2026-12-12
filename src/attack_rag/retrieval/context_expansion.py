@@ -66,8 +66,13 @@ def sibling_candidates(ranked: Sequence[LogChunk], siblings: Mapping[str, Sequen
 def render_context(chunks: Sequence[LogChunk]) -> str:
     # Chunk IDs and file paths are kept in the run's own records and never placed in text the model could
     # see.
-    """Render chunks as numbered evidence blocks. Author to confirm: this experimental layout ("[Evidence 1]")
-    differs from the layout of the reported systems (pipeline/prompt.format_context, "[1]").
+    """Render the development experiments' evidence as "[Evidence 1]" blocks.
+
+    This is a separate experimental renderer, not the reported systems' formatter:
+    pipeline/prompt.format_context uses "[1]" and strips surrounding chunk whitespace.
+    pack_context counts this renderer's actual output when applying the experiment's
+    budget, so its token counts need not match those of the reported format. Only
+    block numbers and chunk text are rendered; chunk IDs stay in the run records.
     """
     return "\n\n".join(f"[Evidence {i}]\n{chunk.text}" for i, chunk in enumerate(chunks, 1))
 

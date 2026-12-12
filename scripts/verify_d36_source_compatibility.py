@@ -1,7 +1,9 @@
 """Role in the study: a reproducibility guard for the development index (report Appendix C; D36, D39). For a saved
 index, it confirms that the source files that determine the index's content are the
-same in the checkout that runs the evaluation as in the commit that built the index. This is why those files are
-left unedited (docs/GLOSSARY.md section 4, docs/INDEX_CODE_GUIDE.md).
+byte-identical in the evaluation checkout and the pinned build, with one narrow exception: clean.py may differ
+only in comments/docstrings, checked by both AST and code tokens. Recorded operational-script hashes are
+verified against the original Git blobs, not required to match current scripts. It does not compare embeddings
+or test retrieval quality. See docs/GLOSSARY.md section 4 and docs/INDEX_CODE_GUIDE.md.
 
 Check a saved D36 index against its original build and the evaluation checkout.
 

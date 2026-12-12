@@ -93,8 +93,14 @@ that built the indexes. `docs/INDEX_CODE_GUIDE.md` explains each of them in the 
 | Notebooks | Not touched. |
 
 For the authors to check:
-- Places marked "Author to confirm:" in the code: ~~`llm/cache.py` (storage choice)~~ (confirmed by Michael 2026-11-26: one JSON file per key), `eval/retrieval_regression.py`
-  (meaning of hit, complete and probe), `retrieval/context_expansion.py` (evidence layout of the experiments).
+- Author confirmations: `llm/cache.py` confirmed by Michael 2026-11-26 (one JSON file per key).
+  Xin's review, 2026-12-11, resolved `eval/retrieval_regression.py` (hit = any reference-event part;
+  complete = all sibling parts; probe = complete reference-field span coverage) and
+  `retrieval/context_expansion.py` (experimental `[Evidence n]` layout versus reported `[n]`, with
+  each packer counting its own rendered context). Reviewed the six Kaggle build, unattended-run,
+  integrity, pilot, attention-probe and D36 source-check headers; corrected overstatements about
+  model use, integrity guarantees and the source-compatibility exception. The attention-probe header
+  required no change. Seven Python files changed only in comments/docstrings; 38 focused tests passed.
 - The headers of the retrieval-experiment scripts and their tests were written from each file's own opening line, its
   test names and the experiment documents, without a full reading of the code. Xin should correct any that miss the
   point: `audit_command_coverage.py`, `audit_reference_fields.py`, `audit_timestamp_search_differences.py`,
