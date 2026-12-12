@@ -14,6 +14,37 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
 
 ## Team
 
+### Final report version and repository tag (2026-12-11, Michel, with an AI assistant)
+
+The team met on 11 Dec to finalize. This entry closes the project record; the tag `final-report`, which report
+Appendix C cites, is on the commit that adds this entry.
+
+- **Comment reviews by the authors, done.** Michael recorded how the keyword-search weights in `pipeline/rag.py`
+  were chosen: in one pass, as ordered priority tiers, with no per-weight search or ablation (`2e0e8e4`). Xin
+  resolved her two "Author to confirm:" notes and corrected the openings of her Kaggle scripts (`550ca47`). Both
+  commits change comments and docstrings only (`scripts/check_comments_only.py`: 0 code differences; 313 tests
+  pass, 8 skipped). This completes item 30. Two leftovers were tidied in the commit of this entry: a sentence in
+  the opening of `scripts/validate_test_index_integrity.py` and a stale line in `docs/GLOSSARY.md` section 6.
+- **Report.** The LaTeX version of 6 Dec was rebuilt on 11 Dec with two changes and no others, confirmed by a
+  text comparison of the two PDFs: the opening of Section 4.2 now reads "Combined retrieval improves on
+  no-retrieval in both single-technique use cases, while vector search alone does not (Table 1; Section 4.3)",
+  and Appendix B now names Gemini as the AI assistant Michael used. The body still ends on page 6. The report
+  files are kept outside the repository.
+- **Decided at the meeting (reported by Michel).** The AI-tools paragraph and the page count are final. One
+  question raised on 10 Dec is left as it is: the cue terms of the keyword search are matched as substrings, so an
+  event-ID cue such as `eventid: 8` could also match a longer event ID. This was not checked against the data.
+  The code was frozen before the test run (D5) and stays unchanged, and the report does not discuss it.
+- **Code is as frozen.** `python scripts/check_comments_only.py --base 4751495` compares every Python file with the
+  Stage 2 freeze commit: 25 files changed, 0 with code differences. Everything committed since the test run is
+  comments, docstrings or documentation.
+- **Not recorded here:** the submission itself. Whoever submits should add the date below.
+
+#### Member status at close
+
+- **Michel:** comment passes of 19 Nov and 10 Dec, report drafting and the LaTeX version, this entry and the tag.
+- **Michael:** test run of 30 Nov, Stage 2 scores and hand review, weights rationale (11 Dec).
+- **Xin:** index builds, Chroma shortfall diagnosis (1 Dec), author review of comments and script openings (11 Dec).
+
 ### Code comments aligned with the final report (2026-12-10, Michel, with an AI assistant)
 
 - Comments and docstrings only; `scripts/check_comments_only.py` reports 0 code differences, 313 tests pass
@@ -23,7 +54,7 @@ Team: Michel Hebert, Michael James Russell Fowler, Xin Deng.
   updated to the final report. Details: `docs/GLOSSARY.md` section 6.
 - Not touched: the six index-identity files and `ingest/clean.py` (hashed in `configs/index_freeze.json`).
 - Report submission moved to Fri 11 Dec (reported by Michel). Team meets 11 Dec to finalize.
-- Open: tag `final-report` (cited in Appendix C, not yet created); Xin's two "Author to confirm" notes and her
+- Open at the time (all closed on 11 Dec, see the entry above): tag `final-report` (cited in Appendix C, not yet created); Xin's two "Author to confirm" notes and her
   script headers; Michael to confirm or note the rationale for the keyword-search weights.
 
 ### Search diagnostic status for report limitations (2026-12-01 — Xin, AI-assisted)

@@ -130,5 +130,7 @@ Done by Michel with an AI assistant, comments and docstrings only, checked with 
   index recipe (`configs/index_freeze.json`). Elsewhere, comments written on 19 Nov keep the proposal's words
   ("query", "RAG", "token budget"); section 1 gives the report's word for each. The bodies of the supporting
   scripts keep their authors' comments, as in the first pass.
-- **Still for the author:** the two "Author to confirm:" notes in `eval/retrieval_regression.py` and
-  `retrieval/context_expansion.py` (Xin).
+- **Author reviews, 2026-12-11.** Xin resolved the two "Author to confirm:" notes in
+  `eval/retrieval_regression.py` and `retrieval/context_expansion.py` and corrected the openings of her Kaggle
+  scripts (`550ca47`). Michael recorded how the keyword-search weights were chosen in `pipeline/rag.py`
+  (`2e0e8e4`). No "Author to confirm:" note remains in the code.
