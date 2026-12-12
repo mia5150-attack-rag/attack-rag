@@ -37,7 +37,8 @@ Appendix C cites, is on the commit that adds this entry.
 - **Code is as frozen.** `python scripts/check_comments_only.py --base 4751495` compares every Python file with the
   Stage 2 freeze commit: 25 files changed, 0 with code differences. Everything committed since the test run is
   comments, docstrings or documentation.
-- **Not recorded here:** the submission itself. Whoever submits should add the date below.
+- **Submitted.** Michel submitted the final report on Fri 11 Dec 2026. The tag `final-report` is on `b23173f`; this
+  line was added afterwards, in a later commit that changes nothing else.
 
 #### Member status at close
 
